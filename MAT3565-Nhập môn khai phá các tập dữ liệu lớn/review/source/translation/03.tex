@@ -1,0 +1,25 @@
+% !TeX root = main.tex
+\problem{3}{Tìm các tập tương tự bằng MinHash}{Băm nhạy cảm với vị trí (LSH) • Thực hành MinHash}{4–5}
+Mỗi tài liệu được biểu diễn bằng một tập mã shingle thuộc tập vũ trụ $\{a,b,c,d,e,f,g,h\}$. Dùng sáu tập dưới đây. Các mã đã được trích xuất nên không cần tách từ.
+\tstart{clcl}
+Tập & Phần tử & Tập & Phần tử\\
+S1 & a, b, c, d & S4 & e, f, g, h\\
+S2 & a, b, c, e & S5 & a, c, e, g\\
+S3 & a, b, c, d, e & S6 & b, d, f, h\tend
+\tstart{clcl}
+Hoán vị & Thứ tự hạng tăng dần & Hoán vị & Thứ tự hạng tăng dần\\
+p1 & a, b, c, d, e, f, g, h & p4 & f, d, b, h, a, e, c, g\\
+p2 & h, g, f, e, d, c, b, a & p5 & b, e, h, c, f, a, g, d\\
+p3 & c, a, g, e, b, h, d, f & p6 & g, c, f, a, h, d, e, b\tend
+Với mỗi hoán vị, đánh hạng từ 1 đến 8 theo chiều trái sang phải. Một thành phần chữ ký là hạng nhỏ nhất của các phần tử thuộc tập. Lưu theo thứ tự p1 đến p6. Một cặp khớp thật có độ tương đồng Jaccard ít nhất $0.60$.
+\[
+J(A,B)=\frac{|A\cap B|}{|A\cup B|},\qquad
+\widehat J(A,B)=\frac{\text{số thành phần chữ ký bằng nhau}}{m}.
+\]
+\ask{1}{Tính độ tương đồng chính xác}{2}Lập đủ ma trận Jaccard $6\times6$ và tìm mọi cặp không thứ tự khớp thật. Có 15 cặp phân biệt không kể cặp một tập với chính nó.
+\ask{2}{Lập chữ ký}{2}Trình bày ma trận chữ ký $6\times6$, mỗi hàng là một hoán vị và mỗi cột là một tập. Ước lượng Jaccard cho từng cặp và tìm sai số tuyệt đối lớn nhất.
+\ask{3}{Sinh và xác minh ứng viên}{2}Chia thành ba dải (band) gồm hai hàng liên tiếp, lần lượt là 1–2, 3–4 và 5–6. Hai tập thành ứng viên nếu trùng toàn bộ bộ giá trị trong ít nhất một dải. Liệt kê mọi ứng viên, đầu ra sau lọc chính xác, các cặp đúng bị bỏ sót và các ứng viên sai. Báo cáo độ chính xác (precision) và độ thu hồi (recall) của ứng viên trước khi lọc.
+\[P_{b,r}(s)=1-(1-s^r)^b.\]
+\ask{4}{So sánh cách chia dải}{2}Với các hoán vị ngẫu nhiên đều và độc lập, suy ra công thức trên. So sánh $(b,r)=(3,2)$ và $(2,3)$ tại $s=0.20,0.60,0.80$. Giải thích sự đánh đổi giữa recall và số ứng viên. Sáu hoán vị cố định chỉ để mô phỏng, kết quả quan sát không nhất thiết bằng các xác suất này.
+\ask{5}{Kiểm tra bộ ước lượng}{2}Cài đặt phép mô phỏng. Sau đó dùng 24, 96 và 384 hoán vị đều, độc lập trên tám phần tử. Với mỗi độ dài, chạy các seed từ 0 đến 4, tính sai số tuyệt đối trung bình trên 15 cặp rồi lấy trung bình qua các seed. Giải thích đánh đổi giữa độ chính xác và bộ nhớ, không giả sử từng lần chạy đều cải thiện đơn điệu.
+\submit{Bảng tương đồng chính xác và xấp xỉ, ma trận chữ ký, phân tích ứng viên, mã và một đồ thị sai số theo độ dài chữ ký. Tệp \code{hw03_sets.csv} và \code{hw03_permutations.csv}. Tự cài đặt MinHash và chia dải. Được dùng NumPy.}

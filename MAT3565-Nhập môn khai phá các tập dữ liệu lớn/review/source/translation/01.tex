@@ -1,0 +1,28 @@
+% !TeX root = main.tex
+\problem{1}{Tìm các mặt hàng thường mua cùng bằng Apriori}{Khai phá tập mục phổ biến • Thực hành}{4–5}
+Một cửa hàng nhỏ muốn biết khách thường mua những sản phẩm nào cùng nhau. Xem mỗi giao dịch là một tập hợp. Mua nhiều đơn vị cùng một mặt hàng trong một giỏ không làm tăng độ hỗ trợ của nó. Dùng 10 giỏ sau.
+\tstart{cl}
+Giỏ & Các mặt hàng\\
+T1 & bread, milk, eggs\\
+T2 & bread, diapers, beer, eggs\\
+T3 & milk, diapers, beer, cola\\
+T4 & bread, milk, diapers, beer\\
+T5 & bread, milk, diapers, cola\\
+T6 & bread, milk, eggs\\
+T7 & milk, diapers, beer\\
+T8 & bread, diapers, beer\\
+T9 & bread, milk, diapers, beer\\
+T10 & bread, milk, diapers, eggs\tend
+Độ hỗ trợ (support) tối thiểu là $0.40$, kể cả dấu bằng. Do đó một tập mục phổ biến (frequent itemset) xuất hiện trong ít nhất bốn giỏ. Với luật kết hợp (association rule), yêu cầu độ tin cậy (confidence) ít nhất $0.70$ và vế phải có đúng một mục. Vế trái khác rỗng và không giao với vế phải.
+\[
+\supp(X)=\frac{\operatorname{count}(X)}{N},\qquad
+\conf(X\to Y)=\frac{\operatorname{count}(X\cup Y)}{\operatorname{count}(X)}.
+\]
+\[
+\text{Độ nâng}\quad\lift(X\to Y)=\frac{\conf(X\to Y)}{\supp(Y)}.
+\]
+\ask{1}{Mô phỏng thuật toán}{3}Liệt kê $C_1$ và $L_1$, sau đó liệt kê mọi tập ứng viên tạo được khi ghép, từng ứng viên bị tỉa do điều kiện tập con và mọi tập phổ biến được giữ lại ở các mức tiếp theo. Ghi số đếm hỗ trợ và chỉ rõ vì sao thuật toán dừng.
+\ask{2}{Diễn giải luật}{2}Sinh tất cả các luật đạt yêu cầu từ những tập mục phổ biến. Báo cáo độ hỗ trợ, độ tin cậy và độ nâng. Chọn hai luật phục vụ hai mục đích kinh doanh khác nhau và giải thích độ nâng bổ sung thông tin gì cho độ tin cậy.
+\ask{3}{Cài đặt và kiểm chứng}{3}Tự cài đặt Apriori, bao gồm bước ghép và tỉa theo tập con. Đối chiếu đầu ra bằng cách liệt kê vét cạn trên sáu mặt hàng phân biệt. Không nộp thuật toán khai phá tập phổ biến có sẵn làm phần cài đặt của mình.
+\ask{4}{Đo mức tăng chi phí}{2}Dùng \code{generate_scale_data.py} để tạo 10.000 và 100.000 giỏ trên 500 mặt hàng. Chạy với độ hỗ trợ $0.02$ và kích thước tập tối đa 3. Đo thời gian chạy, bộ nhớ đỉnh và số ứng viên theo mức trên cùng một máy. Giải thích chi phí lớn nhất và nêu một cải tiến.
+\submit{Bản mô phỏng bằng tay, bảng luật, mã nguồn và báo cáo thí nghiệm ngắn. Tệp \code{hw01_transactions.csv} và \code{generate_scale_data.py}. Ghi rõ phép tìm kiếm trên dữ liệu lớn được chủ động giới hạn ở kích thước 3.}

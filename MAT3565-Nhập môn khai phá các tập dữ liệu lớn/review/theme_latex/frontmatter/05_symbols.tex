@@ -1,0 +1,79 @@
+% ==============================================================================
+% STT 8: DANH MỤC KÝ HIỆU VÀ CHỮ VIẾT TẮT
+% ==============================================================================
+
+\phantomsection
+\section*{Danh mục ký hiệu và chữ viết tắt}
+\addcontentsline{toc}{section}{Danh mục ký hiệu và chữ viết tắt}
+
+\subsection*{1. Danh mục ký hiệu}
+
+{\small
+\linespread{1.15}\selectfont
+\renewcommand{\arraystretch}{1.24}
+\renewcommand{\theHtable}{symA.\arabic{table}}
+\begin{longtable}{@{} >{\centering\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}p{9.3cm} >{\raggedright\arraybackslash}p{3.0cm} @{}}
+    \toprule
+    \textbf{Ký hiệu} & \textbf{Ý nghĩa} & \textbf{Đơn vị} \\
+    \midrule
+    \endfirsthead
+    \toprule
+    \textbf{Ký hiệu} & \textbf{Ý nghĩa} & \textbf{Đơn vị} \\
+    \midrule
+    \endhead
+    \bottomrule
+    \endfoot
+
+    \multicolumn{3}{@{}l}{\textit{\textbf{Ký hiệu chặng vận chuyển và mốc kế hoạch cơ sở}}} \\*[2pt]
+    $a$ & Quãng đường vận chuyển container hàng nhập từ cảng đến kho trả & km \\
+    $b$ & Quãng đường vận chuyển container rỗng từ kho trả sang kho đóng trong phương án ghép cặp & km \\
+    $c$ & Quãng đường vận chuyển container hàng xuất từ kho đóng về cảng & km \\
+    $D$ & Ngày thực hiện kế hoạch vận chuyển container & ngày \\
+    $D-1$ & Ngày liền trước ngày kế hoạch (giai đoạn chốt lệnh trả và lệnh đóng ban đầu) & ngày \\
+    \midrule
+
+    \multicolumn{3}{@{}l}{\textit{\textbf{Nhóm tập hợp, biến quyết định và tham số tối ưu (bổ sung chi tiết tại Chương 2)}}} \\*[2pt]
+    $I, J$ & Tập hợp các lệnh trả container và tập hợp các lệnh đóng container trong kỳ lập kế hoạch & -- \\
+    $x_{ij}$ & Biến nhị phân biểu diễn quyết định ghép cặp lệnh trả $i \in I$ với lệnh đóng $j \in J$ & $\{0, 1\}$ \\
+\end{longtable}
+\addtocounter{table}{-1}
+}
+
+\subsection*{2. Danh mục chữ viết tắt và thuật ngữ chuyên ngành}
+
+{\small
+\linespread{1.15}\selectfont
+\renewcommand{\arraystretch}{1.24}
+\renewcommand{\theHtable}{symB.\arabic{table}}
+\begin{longtable}{@{} >{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}p{10.8cm} @{}}
+    \toprule
+    \textbf{Viết tắt / Thuật ngữ} & \textbf{Ý nghĩa và giải thích} \\
+    \midrule
+    \endfirsthead
+    \toprule
+    \textbf{Viết tắt / Thuật ngữ} & \textbf{Ý nghĩa và giải thích} \\
+    \midrule
+    \endhead
+    \bottomrule
+    \endfoot
+
+    \multicolumn{2}{@{}l}{\textit{\textbf{Chữ viết tắt}}} \\*[2pt]
+    CDP & \textit{Container Drayage Problem} --- Bài toán vận tải container đường bộ cự ly ngắn. \\
+    COC / SOC & \textit{Carrier Owned Container} / \textit{Shipper Owned Container} --- Container thuộc sở hữu hãng tàu / chủ hàng. \\
+    DSS & \textit{Decision Support System} --- Hệ thống hỗ trợ ra quyết định. \\
+    ĐHVT & Điều phối vận tải --- Bộ phận trực tiếp lập, kiểm tra và xác nhận kế hoạch điều xe. \\
+    FWD & \textit{Forwarder} --- Đơn vị giao nhận vận tải. \\
+    TEU & \textit{Twenty-foot Equivalent Unit} --- Đơn vị quy đổi tương đương một container tiêu chuẩn 20 feet. \\
+    TMS & \textit{Transportation Management System} --- Hệ thống quản lý vận tải. \\
+    \midrule
+
+    \multicolumn{2}{@{}l}{\textit{\textbf{Thuật ngữ chuyên ngành tiếng Anh}}} \\*[2pt]
+    Closing time & Thời hạn cuối cùng container hàng xuất phải hạ bãi tại cảng để kịp xếp lên tàu. \\
+    Container drayage & Vận tải container đường bộ cự ly ngắn kết nối cảng, bãi container với kho khách hàng ở chặng đầu và chặng cuối. \\
+    Depot & Bãi lưu chứa, nâng hạ và kiểm định vỏ container rỗng. \\
+    Greedy heuristic & Thuật toán tham lam lựa chọn phương án tốt nhất cục bộ tại từng bước duyệt. \\
+    Rolling-horizon replanning & Cơ chế tái lập kế hoạch cuốn chiếu theo từng mốc cập nhật thông tin mới. \\
+    Street-turn & Tái sử dụng trực tiếp vỏ container rỗng từ kho trả hàng nhập sang kho đóng hàng xuất mà không quay về bãi trung gian. \\
+\end{longtable}
+\addtocounter{table}{-1}
+}

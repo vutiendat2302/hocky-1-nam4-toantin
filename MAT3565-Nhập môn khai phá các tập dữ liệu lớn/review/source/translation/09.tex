@@ -1,0 +1,20 @@
+% !TeX root = main.tex
+\problem{9}{Chứng minh hội tụ của PageRank có suy giảm}{PageRank • Lý thuyết và chứng minh}{4–5}
+Cho $P$ là ma trận $n\times n$ không âm, ngẫu nhiên theo cột sau khi thay các cột của đỉnh treo. Cho $v$ là vector xác suất có mọi phần tử dương nghiêm ngặt và $0<\alpha<1$. Dùng vector cột và chuẩn $L_1$. Đồ thị không nhất thiết liên thông mạnh.
+\[
+\Delta=\left\{x\in\R^n:x_i\ge0,\ \sum_i x_i=1\right\},\qquad
+F(x)=\alpha Px+(1-\alpha)v.
+\]
+\ask{1}{Bảo toàn khối lượng xác suất}{1}Chứng minh $F$ ánh xạ đơn hình xác suất $\Delta$ vào chính nó. Chỉ rõ chỗ dùng tính không âm và chỗ dùng tính ngẫu nhiên theo cột.
+\ask{2}{Chứng minh tồn tại và duy nhất}{3}Trước tiên chứng minh phép nhân với $P$ không làm tăng khoảng cách $L_1$ giữa hai vector. Suy ra bất đẳng thức co dưới đây. Dùng kết quả đó để chứng minh có duy nhất một điểm bất động $\pi$ và từ mọi vector xác suất ban đầu đều hội tụ về điểm này. Có thể dùng định lý điểm bất động Banach nếu phát biểu và kiểm tra các giả thiết của định lý ở đây. Chứng minh thêm mọi tọa độ của $\pi$ đều dương nghiêm ngặt.
+\[
+\nrm{F(x)-F(y)}\le\alpha\nrm{x-y}.
+\]
+\ask{3}{Suy ra chặn sai số}{2}Chứng minh cả hai chặn dưới đây với $t\ge1$. Trình bày toàn bộ các bước cho chặn thứ hai, qua đó chuyển hiệu giữa hai lần lặp liên tiếp thành chặn cho sai số so với phân phối dừng chưa biết.
+\begin{align*}
+\nrm{x^{(t)}-\pi}&\le\alpha^t\nrm{x^{(0)}-\pi}\le2\alpha^t,\\
+\nrm{x^{(t)}-\pi}&\le\frac{\alpha}{1-\alpha}\nrm{x^{(t)}-x^{(t-1)}}.
+\end{align*}
+\ask{4}{Áp dụng các chặn}{2}Với $\alpha=0.85$, tìm số nguyên $t$ nhỏ nhất mà chặn $2\alpha^t$ bảo đảm sai số so với phân phối dừng tối đa $10^{-6}$ từ mọi vector xác suất ban đầu. Suy ra một ngưỡng đủ cho hiệu theo chuẩn $L_1$ giữa hai bước liên tiếp để bảo đảm cùng mức sai số. Giải thích vì sao một hiệu nhỏ cần đi kèm hệ số phụ thuộc vào độ suy giảm.
+\ask{5}{Vai trò của hệ số suy giảm}{2}Với $\alpha=1$, dựng một đồ thị hai đỉnh và vector ban đầu gây dao động, cùng một đồ thị hai đỉnh khác có nhiều vector xác suất dừng. Cho phép cạnh tự nối. Viết ma trận và kiểm tra từng khẳng định. Giải thích những kết luận và bước chứng minh nào không còn đúng.
+\submit{Lập luận toán học rõ ràng, tính các chặn bằng số và hai phản ví dụ. Mã nguồn là tùy chọn và không thay thế được chứng minh. Kết quả phải bao quát đỉnh treo thông qua quy tắc thay cột đã nêu.}

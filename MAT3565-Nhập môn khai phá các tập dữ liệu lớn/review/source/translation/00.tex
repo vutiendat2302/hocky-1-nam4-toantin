@@ -1,0 +1,30 @@
+% !TeX root = main.tex
+\pdfbookmark[0]{Tổng quan và hướng dẫn}{overview}
+\tagline{MINING MASSIVE DATASETS\quad / \quad 10 BÀI TẬP}
+\titleline{Khai phá các tập dữ liệu lớn}
+{\large Tập mục phổ biến, tìm kiếm tương tự, hệ gợi ý và PageRank\par}
+Bộ bài tập kết nối các ví dụ nhỏ có thể tính tay với các hệ thống xử lý dữ liệu lớn. Hãy hoàn thành cả 10 bài, gồm 5 bài tính toán, 3 bài thiết kế ứng dụng, 1 bài chứng minh và 1 bài thiết kế tích hợp. Mọi tình huống và bản ghi được cung cấp đều là dữ liệu giả lập.
+\hd{Tổng quan}
+\newcommand{\go}[2]{\hyperlink{b#1}{#2}}
+\tstart{cllcc}
+Bài & Nội dung & Hình thức & Điểm & Giờ\\
+01 &\go{1}{Tìm các mặt hàng thường mua cùng bằng Apriori}& Thực hành &10&4–5\\
+02 &\go{2}{Chọn luật hữu ích cho nhà bán lẻ trực tuyến}& Ứng dụng &10&3–4\\
+03 &\go{3}{Tìm các tập tương tự bằng MinHash}& Thực hành MinHash &10&4–5\\
+04 &\go{4}{Tìm vector bằng siêu phẳng ngẫu nhiên}& Thực hành phép chiếu &10&5–6\\
+05 &\go{5}{Phát hiện bản trùng trong kho tin tức}& Ứng dụng &10&3–4\\
+06 &\go{6}{Dự đoán điểm bằng lọc cộng tác}& Thực hành &10&4–5\\
+07 &\go{7}{Gợi ý khóa học tiếp theo}& Ứng dụng &10&3–4\\
+08 &\go{8}{Tính PageRank trên đồ thị có hướng}& Thực hành &10&4–5\\
+09 &\go{9}{Chứng minh hội tụ của PageRank có suy giảm}& Lý thuyết và chứng minh &10&4–5\\
+10 &\go{10}{Thiết kế dịch vụ khám phá bài báo khoa học}& Tích hợp 4 phương pháp &10&5–7\tend
+\hd{Hướng dẫn chung}
+\textbf{Trình độ đề xuất.} Sinh viên đại học những năm cuối đã học bốn chủ đề trên, biết lập trình Python và nắm đại số tuyến tính cơ bản. Mỗi bài 10 điểm, tổng cộng 100 điểm. Số giờ là ước tính công sức để tham khảo, không phải hạn nộp.
+
+\textbf{Bài tính toán.} Nộp báo cáo dễ đọc và một notebook hoặc chương trình chạy được. Ghi các thư viện cần cài, lệnh chạy, hạt giống ngẫu nhiên (seed) và thông tin phần cứng thí nghiệm. Được dùng NumPy, pandas và công cụ vẽ đồ thị. Tự cài đặt các thuật toán cốt lõi được nêu tên. Có thể dùng bản cài đặt có sẵn để kiểm tra độc lập.
+
+\textbf{Bài ứng dụng.} Dùng tình huống và lược đồ dữ liệu đã cho. Nêu giả định, phân biệt đại lượng tính được, giá trị minh họa, mục tiêu thiết kế và kết quả đo. Không cần truy cập nhật ký thực của khách hàng, học viên hay nền tảng nghiên cứu.
+
+\textbf{Quy ước.} Trừ khi có chỉ dẫn khác, các ngưỡng tương đồng và độ hỗ trợ đều lấy cả dấu bằng. Giữ nguyên độ chính xác khi tính, báo cáo độ tương đồng và điểm số với ít nhất bốn chữ số sau dấu thập phân. Số đếm tập mục phải chính xác. Giải thích cách xử lý khi tập ứng viên hoặc tập hàng xóm rỗng.
+
+\textbf{Dữ liệu.} Các bảng trong đề chứa đủ dữ liệu nhỏ. Theo đề gốc, tệp ZIP đi kèm cung cấp thêm các bản CSV và chương trình sinh dữ liệu. Trong CSV, danh sách mục được phân cách bằng dấu gạch đứng \texttt{|}, điểm chưa biết để trống. Chương trình chỉ tạo đầu vào và không chứa lời giải.

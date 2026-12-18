@@ -1,0 +1,161 @@
+% !LW recipe = latexmk
+% !TeX program = pdflatex
+\documentclass{article}
+\input{theme}
+\hypersetup{pdftitle={Homework 9 Prove convergence of damped PageRank},pdfauthor={Vũ Tiến Đạt}}
+\begin{document}
+\pagenumbering{alph}
+\cover{9}{Prove convergence of damped PageRank}
+\pagenumbering{arabic}
+\section{Preserve probability mass (1 mark).}
+\subhead{Giả thiết và điều cần chứng minh}
+$P=(p_{ij})$ thỏa $p_{ij}\ge0$ và $\sum_i p_{ij}=1$ với mọi cột $j$. Vector $v$ có $\sum_i v_i=1$ và $v_i>0$. Chọn $0<\alpha<1$. Đặt
+\[
+\Delta=\{x\in\R^n:x_i\ge0,\ \mathbf1^\top x=1\},\qquad
+F(x)=\alpha Px+(1-\alpha)v.
+\]
+Lấy $x\in\Delta$ bất kỳ. Để chứng minh $F(x)\in\Delta$ cần kiểm tra hai điều kiện độc lập, dấu của từng tọa độ và tổng tọa độ.
+\subhead{Bước 1. Dấu của từng tọa độ}
+Với mỗi $i$, mọi tích $p_{ij}x_j$ đều không âm do cả hai thừa số không âm. Suy ra
+\[
+F_i(x)=\alpha\sum_{j=1}^n p_{ij}x_j+(1-\alpha)v_i
+\ \ge\ (1-\alpha)v_i>0.
+\]
+Tính không âm của $P$ dùng ở bất đẳng thức thứ nhất. Kết luận dương nghiêm ngặt ở cuối dùng thêm $v_i>0$ và $\alpha<1$. Để chỉ chứng minh thuộc $\Delta$, điều kiện $v_i\ge0$ đã đủ.
+\subhead{Bước 2. Tổng tọa độ}
+Các tổng hữu hạn nên có thể đổi thứ tự. Ta được
+\begin{align*}
+\sum_i F_i(x)
+ &=\alpha\sum_i\sum_j p_{ij}x_j+(1-\alpha)\sum_i v_i\\
+ &=\alpha\sum_j x_j\underbrace{\sum_i p_{ij}}_{=1}+(1-\alpha)\cdot1\\
+ &=\alpha\cdot1+1-\alpha=1.
+\end{align*}
+Chính ở dòng thứ hai ta dùng tổng \emph{cột} bằng 1. Không cần tổng hàng bằng 1. Kết hợp hai bước cho $F(\Delta)\subseteq\Delta$. Theo quy nạp, mọi $x^{(t)}$ sinh từ $x^{(0)}\in\Delta$ đều là phân phối xác suất.
+
+Với đỉnh treo, thay cột rỗng bằng $v$ làm tổng cột bằng 1. Nếu bỏ cột này dưới dạng toàn 0, dòng thứ hai sẽ thiếu phần $\alpha x_j$. Đây chính là lượng mất ở bài 8.
+\newpage
+\section{Prove existence and uniqueness (3 marks).}
+
+\subhead{Bước 1. Nhân với $P$ không làm tăng chuẩn}
+Với $z=x-y\in\R^n$ bất kỳ, dùng bất đẳng thức tam giác trên từng hàng rồi tính tổng theo cột,
+\begin{align*}
+\nrm{Pz}
+ &=\sum_i\left|\sum_j p_{ij}z_j\right|
+ \le\sum_i\sum_j |p_{ij}|\,|z_j|\\
+ &=\sum_j |z_j|\sum_i p_{ij}
+ =\sum_j|z_j|=\nrm{z}.
+\end{align*}
+Ta dùng $p_{ij}\ge0$ để thay $|p_{ij}|$ bằng $p_{ij}$. Vector hiệu $z$ có thể chứa số âm, không được tự ý bỏ dấu giá trị tuyệt đối trên $z_j$.
+\subhead{Bước 2. Suy ra tính co nghiêm ngặt}
+Phần dịch chuyển giống nhau ở hai ảnh nên triệt tiêu khi trừ.
+\[
+\nrm{F(x)-F(y)}
+ =\nrm{\alpha P(x-y)}
+ \le\alpha\nrm{x-y}.
+\]
+Vì $\alpha<1$, $F$ là ánh xạ co với hằng số co có thể chọn bằng $\alpha$.
+\subhead{Bước 3. Kiểm tra định lý điểm bất động Banach}
+\textbf{Phát biểu.} Trên một không gian metric đầy đủ, khác rỗng, mọi ánh xạ từ không gian vào chính nó có hằng số co $q<1$ đều có duy nhất một điểm bất động. Dãy lặp liên tiếp từ bất kỳ điểm ban đầu nào trong không gian đều hội tụ về điểm này.
+
+\textbf{Áp dụng.} Lấy $d(x,y)=\nrm{x-y}$. Không gian $\R^n$ với chuẩn này đầy đủ. Tập $\Delta$ là giao hữu hạn của các nửa không gian đóng $x_i\ge0$ và siêu phẳng đóng $\sum_i x_i=1$. Vì vậy $\Delta$ đóng, nên đầy đủ với metric cảm sinh. Nó chứa $\mathbf1/n$ nên khác rỗng. Câu 1 cho tính tự ánh xạ. Bước 2 cho hằng số co $\alpha$.
+
+Suy ra tồn tại duy nhất $\pi\in\Delta$ thỏa $\pi=F(\pi)$, và $F^t(x^{(0)})\to\pi$ với mọi phân phối ban đầu. Nếu có hai điểm bất động thì khoảng cách giữa chúng không vượt quá $\alpha$ lần chính nó, buộc bằng 0.
+
+$\pi_i=\alpha(P\pi)_i+(1-\alpha)v_i\ge(1-\alpha)v_i>0$. Chứng minh không cần liên thông mạnh, tính đối xứng hoặc giả thiết chéo hóa được của $P$.
+\newpage
+\section{Derive error bounds (2 marks).}
+
+\subhead{Chặn tiên nghiệm. Biết số vòng đã thực hiện}
+Đặt $e_t=\nrm{x^{(t)}-\pi}$. Vì $F(\pi)=\pi$, tính co cho
+\[
+e_t=\nrm{F(x^{(t-1)})-F(\pi)}\le\alpha e_{t-1}
+\le\cdots\le\alpha^t e_0.
+\]
+Cả $x^{(0)}$ và $\pi$ không âm, tổng bằng 1. Bất đẳng thức tam giác cho $e_0\le\nrm{x^{(0)}}+\nrm{\pi}=2$. Vậy
+\[
+\boxed{e_t\le\alpha^t\nrm{x^{(0)}-\pi}\le2\alpha^t}.
+\]
+\subhead{Chặn hậu nghiệm. Biết hai vector gần nhất}
+Đặt $\delta_t=\nrm{x^{(t)}-x^{(t-1)}}$ với $t\ge1$. Ta cần chặn sai số tại vector mới $x^{(t)}$ chỉ bằng số đã tính được.
+\begin{align*}
+ e_t&=\nrm{F(x^{(t-1)})-F(\pi)}\\
+ &\le\alpha\nrm{x^{(t-1)}-\pi}\\
+ &=\alpha\nrm{(x^{(t-1)}-x^{(t)})+(x^{(t)}-\pi)}\\
+ &\le\alpha\delta_t+\alpha e_t.
+\end{align*}
+Chuyển $\alpha e_t$ sang trái cho $(1-\alpha)e_t\le\alpha\delta_t$. Chia cho $1-\alpha>0$ không đổi chiều, suy ra
+\[
+\boxed{\nrm{x^{(t)}-\pi}\le\frac{\alpha}{1-\alpha}
+\nrm{x^{(t)}-x^{(t-1)}}}.
+\]
+\subhead{Cách kiểm tra thứ hai bằng tổng hình học}
+Tính co cho $\delta_{t+k}\le\alpha^k\delta_t$. Với $m>t$, viết hiệu $x^{(m)}-x^{(t)}$ thành tổng các bước từ $t+1$ đến $m$, áp dụng bất đẳng thức tam giác rồi cho $m\to\infty$. Đuôi bị chặn bởi $\delta_t(\alpha+\alpha^2+\cdots)=\alpha\delta_t/(1-\alpha)$.
+
+Nếu đã tính phần dư $\rho_t=\nrm{F(x^{(t)})-x^{(t)}}=\delta_{t+1}$, dùng $e_t\le\rho_t/(1-\alpha)$. Hệ số khác nhau vì hai phép đo lệch nhau một bước.
+\newpage
+\section{Use the bounds (2 marks).}
+
+\subhead{Tính số vòng tối thiểu được chứng nhận}
+Với $\alpha=0.85$ và $\varepsilon=10^{-6}$, yêu cầu
+\[
+2(0.85)^t\le10^{-6}
+\iff (0.85)^t\le5\cdot10^{-7}
+\iff t\log(0.85)\le\log(5\cdot10^{-7}).
+\]
+Vì $\log(0.85)<0$, khi chia hai vế phải đảo chiều bất đẳng thức.
+\[
+ t\ge\frac{\log(5\cdot10^{-7})}{\log(0.85)}
+ =89.2736482\ldots\quad\Longrightarrow\quad
+ \boxed{t_{\min}=90}.
+\]
+Kiểm tra trực tiếp ở hai số nguyên kề nhau giúp phát hiện lỗi làm tròn.
+\begin{bang}{ccc}
+$t$ & $2(0.85)^t$ & Có chứng nhận được không?\\
+\midrule
+89 & $1.04547676\cdot10^{-6}$ & Chưa\\
+90 & $8.88655248\cdot10^{-7}$ & Có\\
+\end{bang}
+\subhead{Tính ngưỡng dừng từ dữ liệu quan sát}
+Ta muốn hệ số nhân với $\delta_t$ trong chặn thứ hai cho kết quả không quá $\varepsilon$. Vì $\alpha/(1-\alpha)=17/3$,
+\begin{align*}
+ \frac{17}{3}\delta_t&\le10^{-6}\\
+ \Longleftrightarrow\quad
+ \delta_t&\le\frac{3}{17}10^{-6}
+ \approx1.76470588235\cdot10^{-7}.
+\end{align*}
+Khi cài đặt, dùng biểu thức $(1-\alpha)\varepsilon/\alpha$ hoặc làm tròn xuống an toàn, chẳng hạn $1.7647\cdot10^{-7}$. Nếu chỉ đòi $\delta_t\le10^{-6}$ thì chứng nhận tổng quát mới là $e_t\le5.6667\cdot10^{-6}$.
+\subhead{Liên hệ với bài 8}
+Bước 36 của trường hợp đều có $\delta_{36}\approx6.5871\cdot10^{-9}$. Vì thế $e_{36}\le(17/3)\delta_{36}\approx3.733\cdot10^{-8}$, nhỏ hơn nhiều so với $10^{-6}$. Mốc 90 bảo đảm sai số cho mọi điểm đầu. Với đồ thị cụ thể, có thể dừng sớm hơn.
+
+Khi $\alpha$ sát 1, các hiệu tương lai có thể giảm chậm. Một bước nhỏ vẫn để lại cả đuôi hình học dài. Đây là lý do cần hệ số phụ thuộc $\alpha$.
+\newpage
+\section{Show why damping matters (2 marks).}
+
+Khi $\alpha=1$, phép lặp chỉ còn $F(x)=Px$. Cả hai ma trận dưới đây đều không âm và có tổng cột bằng 1.
+\begin{center}
+\begin{tikzpicture}[>=Stealth,thick,every node/.style={circle,fill=ice,draw=teal,minimum size=9mm}]
+\node(a)at(0,0){A};\node(b)at(3,0){B};
+\draw[->](a)to[bend left=22](b);\draw[->](b)to[bend left=22](a);
+\node(c)at(7,0){A};\node(d)at(10,0){B};
+\draw[->](c)edge[loop left,looseness=7](c);\draw[->](d)edge[loop right,looseness=7](d);
+\end{tikzpicture}
+\end{center}
+\subhead{Đồ thị trái. Có nghiệm duy nhất nhưng dãy lặp dao động}
+Hai đỉnh chỉ trỏ sang nhau. Lấy
+\[
+ P_1=\begin{pmatrix}0&1\\1&0\end{pmatrix},\quad
+ x^{(0)}=\binom10,\quad x^{(1)}=\binom01,\quad x^{(2)}=\binom10.
+\]
+Ta có $P_1^2=I$. Dãy con chỉ số chẵn luôn bằng $(1,0)^\top$ và dãy con chỉ số lẻ luôn bằng $(0,1)^\top$. Hai giới hạn khác nhau nên dãy không hội tụ. Tuy vậy $P_1\pi=\pi$ đòi $\pi_1=\pi_2$, suy ra duy nhất $\pi=(1/2,1/2)^\top$. Khoảng cách tới $\pi$ bằng 1 ở mọi bước.
+\subhead{Đồ thị phải. Vô số phân phối dừng}
+Mỗi đỉnh chỉ có cạnh tự nối.
+\[
+ P_2=\begin{pmatrix}1&0\\0&1\end{pmatrix},\qquad
+ P_2\binom{p}{1-p}=\binom{p}{1-p}\quad(0\le p\le1).
+\]
+Mọi phân phối ban đầu đều đứng yên. Hai vector $(1,0)^\top$ và $(0,1)^\top$ là hai nghiệm khác nhau, mỗi nghiệm còn có một tọa độ bằng 0.
+\subhead{Bước chứng minh nào mất hiệu lực?}
+Bảo toàn xác suất và bất đẳng thức không giãn vẫn đúng. Tuy nhiên hằng số 1 không bảo đảm co nghiêm ngặt. Không thể dùng Banach như trên, $2\alpha^t=2$ không tiến về 0, không thể chia cho $1-\alpha$ và cận dưới $(1-\alpha)v_i$ chỉ còn 0.
+
+Hai phản ví dụ đều có phân phối dừng. Ví dụ trái mất tính hội tụ từ mọi điểm đầu, ví dụ phải mất tính duy nhất và tính dương nghiêm ngặt.
+\end{document}

@@ -1,0 +1,153 @@
+% !TeX root = main.tex
+\sol{1}{2}{Dòng dữ liệu từ bản ghi đến danh sách đọc}
+\refslide{02, 03, 04, 07–10 và 20. Báo cáo thiết kế, trang 1/5.}
+Giả định hệ thống phục vụ trên ảnh chụp dữ liệu phiên bản hóa hằng đêm. Mỗi bản ghi thô có mã ổn định. Nhật ký và văn bản đầy đủ nằm trên đĩa. Bộ nhớ trực tuyến chỉ giữ dữ liệu phục vụ gợi ý. Thời điểm chốt là $\tau$.
+\begin{center}
+\begin{tikzpicture}[>=Stealth,thick,
+box/.style={rectangle,rounded corners=3pt,fill=faint,draw=grayblue!40,text width=41mm,align=center,minimum height=14mm,font=\sffamily\small}]
+\node[box](a)at(0,0){Bài báo\\đã thu nhận};
+\node[box](b)at(5.3,0){Sự kiện\\đọc và lưu};
+\node[box](c)at(10.6,0){Trích dẫn\\đã quan sát};
+\node[box,fill=ice](d)at(0,-2.1){MinHash, xác minh\\bảng mã chuẩn};
+\node[box,fill=ice](e)at(5.3,-2.1){Quy về mã chuẩn\\lập phiên};
+\node[box,fill=ice](f)at(10.6,-2.1){Đổi hai đầu cạnh\\loại cạnh lặp};
+\node[box](g)at(0,-4.2){Chỉ mục vector\\bài tương tự};
+\node[box](h)at(5.3,-4.2){SON, hồ sơ\\mẫu chủ đề};
+\node[box](i)at(10.6,-4.2){PageRank\\điểm uy tín};
+\node[box,fill=ink,text=white,text width=77mm](j)at(5.3,-6.3){Sinh và lọc ứng viên, xếp hạng\\tối đa 10 bài khác nhau};
+\foreach \x/\y in {a/d,b/e,c/f,d/e,d/g,e/h,f/i,h/j}
+{\draw[->,teal](\x)--(\y);}
+\draw[->,teal](d.north east)--++(0,.22)-|(f.north west);
+\draw[->,teal](g.south)|-(j.west);
+\draw[->,teal](i.south)|-(j.east);
+\end{tikzpicture}
+\end{center}
+\hd{Ranh giới thời gian}
+Giữ bài có cả \code{publication_date} và \code{ingested_at} không sau $\tau$. Chỉ giữ cạnh có \code{observed_at} không sau $\tau$ và cả hai đầu đã có. Sự kiện cần \code{event_time} không sau $\tau$ và thực sự có trong bản chụp. Nếu nhật ký đến muộn, dùng bản chụp lưu tại mốc cũ hoặc bổ sung thời điểm ghi nhận khi thu nhận.
+
+\textbf{Quy về một công trình.} Lưu bảng phiên bản $\to$ mã đại diện, không xóa nguồn gốc. Đổi mã trong phiên rồi chỉ tính mỗi công trình một lần, giữ hành động mạnh nhất. Đổi cả đầu nguồn và đích của cạnh, xóa tự trích dẫn phát sinh do nhập bản và gộp cạnh có cùng cặp đầu cuối. Số lượt quan tâm độc lập và bậc ra có thể cùng giảm, vì thế phải tính lại xác suất chuyển.
+
+\textbf{Đầu ra.} Phát hành đồng bộ bảng mã, danh sách mẫu, chỉ mục, hồ sơ và điểm đồ thị cùng phiên bản. Khi đánh giá quá khứ, không dùng bảng gộp hoặc điểm PageRank được tạo từ dữ liệu tương lai.
+\sol{2}{3}{Bốn phương pháp, bốn quyết định}
+\refslide{Báo cáo thiết kế, trang 2/5. Các ngưỡng bên dưới là lựa chọn đề xuất.}
+\hd{1. Nhận diện phiên bản bằng LSH}
+Chuẩn hóa tiêu đề và tóm tắt, loại mẫu chung. Băm tập shingle năm từ bằng 128 thành phần MinHash chia 16 dải, mỗi dải 8 hàng. Cùng ít nhất một dải thì xác minh Jaccard thật. Chỉ nhập nhóm nếu $J\ge0.80$ và tiêu đề tương thích, không có xung đột nội dung. Đoạn quá ngắn chuyển sang so khớp chính xác hoặc rà soát. Kiểm tra cả nhóm trước khi gộp bắc cầu. Đầu ra quan sát được là số phiên bản trên mỗi công trình và tỷ lệ trùng trong danh sách.
+
+\textbf{Tìm bài liên quan.} Với vector nhúng 384 chiều, dùng LSH siêu phẳng ngẫu nhiên để lấy ứng viên theo góc, sau đó xếp lại bằng cosine. Cosine cao chỉ đưa bài vào danh sách liên quan, không quyết định nhập hai công trình.
+\hd{2. Phát hiện chủ đề thường đi cùng}
+Sắp sự kiện theo người và thời gian. Nếu cách nhau hơn 30 phút thì mở phiên mới. Mỗi giỏ là tập chủ đề phân biệt trong phiên. Chạy SON trên 30 ngày, lấy cặp xuất hiện trong ít nhất $\max(100,\lceil0.002N\rceil)$ phiên, $N$ là tổng số phiên. Với kho minh họa sáu phiên dùng ngưỡng riêng 3. Khi chủ đề truy vấn và chủ đề ứng viên tạo một cặp phổ biến, gán $A_i=1$, còn lại bằng 0. Có thể hiển thị giải thích “thường được đọc cùng”.
+\hd{3. Cá nhân hóa mức liên quan}
+Tạo hồ sơ bằng trung bình vector đã đọc hoặc lưu, trọng số đọc 1, lưu 3 và giảm một nửa sau 30 ngày. Chuẩn hóa vector tổng. Kết hợp điểm nội dung $C_i=(1+\cos)/2$ và điểm đồng đọc $D_i$ đã chuẩn hóa về $[0,1]$ theo $R_i=0.6C_i+0.4D_i$. Khi thiếu đồng đọc, dùng riêng $C_i$. Người mới dùng chủ đề tự chọn hoặc danh sách mới, phổ biến theo lĩnh vực. Bài mới vẫn có thể xuất hiện nhờ vector nội dung.
+\hd{4. Xếp hạng theo trích dẫn}
+Cạnh từ bài trích dẫn đến bài được trích dẫn. Dùng $\alpha=0.85$, $v$ đều, cột treo thay bằng $v$. Đặt $G_i=\pi_i/\max_j\pi_j$ trên toàn kho. Lấy điểm
+\[
+\boxed{S_i=0.70R_i+0.15A_i+0.15G_i}.
+\]
+Loại bài đã đọc và phiên bản trùng, phá hòa theo mã tăng. Trả tối đa mười bài. Điểm uy tín chỉ là một tín hiệu vì trích dẫn cần thời gian tích lũy.
+\sol{3}{2}{Ước tính dung lượng và chi phí mỗi đêm}
+\refslide{Báo cáo thiết kế, trang 3/5. Ứng dụng quy tắc tính thưa ở bài 8.}
+Dùng $n=5\cdot10^6$, $m=10^8$ trước gộp để lập ngân sách ban đầu. Bản đồ mã nội bộ liên tục cho phép dùng uint32 làm ID. Mỗi offset của danh sách kề dùng uint64 để dự phòng tăng trưởng. Mọi số dưới đây là dung lượng mảng, chưa bao gồm chi phí quản lý.
+\tstart{lp{6.4cm}r}
+Thành phần & Phép tính byte & GB thập phân\\
+Chữ ký MinHash & $n\cdot128\cdot4$ &2.560\\
+Nhúng float32 & $n\cdot384\cdot4$ &7.680\\
+Đồ thị CSR & $4m+8(n+1)$ &0.440\\
+Hai vector hạng float64 & $2n\cdot8$ &0.080\\
+ID 16 dải MinHash & $16n\cdot4$ &0.320\\
+128 bit góc đóng gói & $128n/8$ &0.080\\
+ID 8 dải góc & $8n\cdot4$ &0.160\\
+Hồ sơ 500.000 người & $500\,000\cdot384\cdot4$ &0.768\tend
+Ba mảng chính chiếm khoảng 10.68 GB. Cộng cả bảng là khoảng 12.088 GB, tức 11.26 GiB. Máy phục vụ có $32\cdot2^{30}\approx34.36$ GB. Có thể để MinHash và đồ thị thô ở tầng ngoại tuyến. Phần còn lại phải chứa mã chuẩn, khóa băm, offset, dữ liệu hiển thị, bộ đệm, mô hình, danh sách đồng đọc và phiên bản khi đổi chỉ mục. Nếu lưu thêm 50 hàng xóm mỗi bài với ID và điểm 4 byte mỗi trường thì cần thêm 2 GB.
+\hd{Phân vùng và cập nhật}
+Chia theo mã chuẩn cho vector, theo người cho phiên, theo nguồn cho cạnh. Gom cục bộ theo đích trước khi truyền điểm PageRank. Chia khóa nóng theo mã phụ rồi gộp lại. Tách bài mới để dò trùng trước khi cập nhật đồ thị. Khi nhập hoặc tách nhóm cũ, tính lại các phiên, liên kết và hàng xóm bị ảnh hưởng.
+
+Giả sử tháng 30 ngày, trung bình mỗi đêm có khoảng 3.333 bài và 333.333 sự kiện mới. Nếu có 400 shingle mỗi bài mới thì cần khoảng $3\,333\cdot400\cdot128\approx171$ triệu giá trị băm. Lập 128 bit góc tốn thêm khoảng 164 triệu phép nhân–cộng. Hai lượt SON trên tháng trượt xử lý tối đa 20 triệu lượt bản ghi sự kiện tương đương, ngoài chi phí tổ hợp chủ đề.
+\take{Ngân sách 30 vòng PageRank tương đương 3 tỷ lượt cạnh. Ba máy có 48 vCPU, tối đa 288 giờ CPU trong sáu giờ thực. Nếu dành hai giờ cho đồ thị, cần tốc độ gộp khoảng 417 nghìn lượt cạnh/giây. Phải đo cả truyền mạng và hội tụ.}
+\page{CÂU 3\quad / \quad TIẾP}{Giới hạn công việc khi có truy vấn}
+\refslide{Báo cáo thiết kế, trang 4/5. Mục tiêu thời gian cần kiểm chứng bằng đo tải.}
+\hd{Phân bổ 200 ms}
+\tstart{lp{8.5cm}r}
+Khâu & Thao tác dự kiến & Ngân sách\\
+Hồ sơ & Tra vector người, lịch sử, chủ đề hiện tại & 15 ms\\
+Sinh ứng viên & Băm góc, đọc danh sách đồng đọc và chủ đề & 65 ms\\
+Lọc và chấm & Loại trùng, tính cosine, tra mẫu và PageRank & 55 ms\\
+Kết quả & Lấy top 10 và tải siêu dữ liệu & 35 ms\\
+Dự phòng & Hàng đợi và truyền phản hồi & 30 ms\tend
+Băm 128 pháp tuyến cần $128\cdot384=49\,152$ phép nhân–cộng. Chia thành 8 dải 16 bit, đọc tối đa 2.000 mã mỗi dải theo danh sách đã xếp trước. Hợp thêm tối đa 300 mã đồng đọc và 200 mã chủ đề. Xếp sơ bộ theo số dải khớp và mức liên quan, giữ tối đa 1.000 ứng viên để tính 384.000 phép nhân–cộng cosine. Lấy 10 kết quả bằng heap kích thước 10.
+
+Giới hạn này tiết kiệm thời gian nhưng có thể mất ứng viên tốt. So recall với vét cạn trên mẫu và theo dõi tỷ lệ chạm giới hạn cho từng chủ đề. Bucket nóng dùng danh sách con và bộ đệm. Nếu thiếu kết quả, bù bằng danh sách theo lĩnh vực đã loại bài đã đọc. Không lặp lại bản khác của cùng công trình để đủ mười bài.
+\hd{Khi vượt ngân sách}
+Khi p95 cao, dùng danh sách ứng viên tính sẵn cho người hoạt động, thu nhỏ bước chấm lại rồi đo lại recall. Nếu thiếu RAM, chuyển văn bản và danh sách ít truy cập sang lưu trữ ánh xạ bộ nhớ, cân nhắc nhúng float16 sau khi kiểm tra độ chính xác. Nếu cập nhật đêm không đạt tiêu chí hội tụ hoặc vượt sáu giờ, giữ bản ổn định gần nhất và ghi độ trễ dữ liệu. Đo phân vị toàn yêu cầu, không suy ra p95 chỉ từ phép cộng thời gian từng bước.
+\subsol{4}{2}{Một yêu cầu và cách đánh giá}
+Ở ví dụ phụ lục, sau gộp P2 vào P1, người U có chủ đề gần nhất là LSH. Mẫu LSH và đồ thị xuất hiện trong ba trên sáu phiên. P7 đứng đầu theo nội dung và đồng đọc kết hợp mẫu, nhưng P4 nhận nhiều trích dẫn và vượt P7 khi đưa PageRank vào. Bảng chi tiết ở hai trang phụ lục.
+\page{CÂU 4\quad / \quad TIẾP}{Đo hiệu quả và nhận biết thất bại}
+\refslide{Báo cáo thiết kế, trang 5/5.}
+\hd{Đánh giá ngoại tuyến theo thời gian}
+Giả sử đủ lịch sử 90 ngày. Dùng ngày 1–60 để xây hệ thống đầu tiên, kiểm tra các yêu cầu ngày 61–67 qua hành vi bảy ngày sau, chờ hết ngày 74 rồi khóa tham số. Kiểm thử ngày 75–83 để đủ nhãn đến hết ngày 90. Với mỗi yêu cầu chỉ dùng dữ liệu và ánh xạ phiên bản đã biết lúc đó. Tập đúng là các công trình đã có nhưng chưa đọc ở thời điểm gợi ý và được người đó lưu trong bảy ngày sau.
+
+Tính Recall@10 bằng tỷ lệ bài đúng nằm trong 10 kết quả, NDCG@10 theo công thức bài 7 thay 5 bằng 10. Báo tỷ lệ truy vấn thiếu nhãn, độ phủ danh mục, tỷ lệ lặp phiên bản và p95. Kiểm tra loại trùng trên tập cặp gán nhãn riêng, kể cả các cặp LSH bỏ sót. Tách nhóm bài mới và người mới.
+\hd{Bốn phép loại bỏ từng thành phần}
+Chạy lại cùng mốc thời gian và người dùng. Cố định các thiết lập khác, chuẩn hóa các trọng số còn lại khi bỏ thành phần điểm.
+\tstart{lp{9.7cm}}
+Loại bỏ & Phép so sánh và đại lượng cần theo dõi\\
+Khai phá mẫu & Bỏ $A_i$ và nguồn ứng viên chủ đề. Đo recall của chủ đề đọc kèm.\\
+LSH & Chỉ gộp bản giống hệt, bỏ nguồn ứng viên theo góc, giữ các nguồn khác. Đo bản trùng, recall và chi phí.\\
+Cá nhân hóa & Thay $R_i$ và danh sách cá nhân bằng mức phổ biến theo ngành. Đo NDCG của từng nhóm người.\\
+PageRank & Bỏ $G_i$. So thay đổi thứ hạng, lượt lưu, độ phủ bài mới.\tend
+Thử A/B theo mã người dùng, đối chứng là hệ hiện tại. Chỉ số chính là tỷ lệ người nhận đã lưu ít nhất một bài được gợi ý trong bảy ngày. Kiểm soát p95, số bản lặp, tỷ lệ ẩn bài và độ đa dạng nguồn. Chốt trước mức cải thiện tối thiểu và phân tích khi đủ cửa sổ quan sát.
+\subsol{5}{1}{Hai xung đột}
+\textbf{Thiên lệch về bài lâu năm.} Điểm tích lũy lớn có thể đẩy bài mới khỏi danh sách. Thử chuẩn hóa theo tuổi và lĩnh vực, dành một vị trí thăm dò. So độ phủ và tỷ lệ lưu của bài dưới 90 ngày với nhóm cũ.
+
+\textbf{Gộp nhầm công trình.} Hai báo cáo dùng chung khuôn mẫu có thể trông rất giống. Kiểm tra tiêu đề, số liệu và mọi cặp trong nhóm nhỏ, cho phép hoàn tác ánh xạ. Rà soát ngẫu nhiên nhóm lớn, đo tỷ lệ gộp sai và số yêu cầu tách nhóm.
+\page{PHỤ LỤC A\quad / \quad CÂU 4}{Tám bản ghi và sáu phiên đọc}
+Giả sử toàn bộ bài và cạnh đã được quan sát trước mốc truy vấn. Tên và chủ đề dưới đây là dữ liệu minh họa. Mỗi bài có một chủ đề để dễ kiểm tra. Ký hiệu $L$ cho LSH, $G$ cho đồ thị, $S$ cho luồng và $R$ cho gợi ý.
+\tstart{clcl}
+Mã & Tên rút gọn & Chủ đề & Mã chuẩn\\
+P1 & LSH cho văn bản, bản thảo & $L$ & P1\\
+P2 & LSH cho văn bản, bản sửa & $L$ & P1\\
+P3 & Cộng đồng trên đồ thị & $G$ & P3\\
+P4 & Xếp hạng mạng trích dẫn & $G$ & P4\\
+P5 & Đếm phân biệt trên luồng & $S$ & P5\\
+P6 & Chọn số dải MinHash & $L$ & P6\\
+P7 & Nhúng nút đồ thị & $G$ & P7\\
+P8 & Lọc cộng tác & $R$ & P8\tend
+\hd{Xác minh cặp phiên bản}
+Giả sử P1 và P2 cùng bucket ở ít nhất một dải. Mã shingle đã trích là $X=\{1,2,3,4,5,6,7,8,9\}$ và $Y=\{1,2,3,4,5,6,7,8,10\}$. Giao có 8, hợp có 10 nên $J=8/10=0.8000$. Tiêu đề tương thích và không có nội dung mâu thuẫn. Gộp P2 vào P1, lưu cả hai mã nguồn.
+\hd{Tính mẫu đồng đọc}
+Các dòng sau là các phiên đã tách, theo thứ tự thời gian. Các phiên của cùng người cách nhau hơn 30 phút. Mọi sự kiện trong một dòng là lượt đọc.
+\tstart{ccclc}
+Phiên & Người & Mã gốc & Sau gộp & Giỏ chủ đề\\
+1 & U & P1, P2, P3 & P1, P3 & $L,G$\\
+2 & V & P4, P6 & P4, P6 & $G,L$\\
+3 & W & P3, P6 & P3, P6 & $G,L$\\
+4 & V & P5, P8 & P5, P8 & $S,R$\\
+5 & W & P7, P8 & P7, P8 & $G,R$\\
+6 & U & P6 & P6 & $L$\tend
+Có 4 phiên chứa $L$, 4 phiên chứa $G$, 3 phiên chứa cả hai. Do đó $\supp(LG)=3/6=0.5000$, $\conf(L\to G)=3/4=0.7500$ và $\lift=0.75/(4/6)=1.1250$. Mẫu đạt ngưỡng minh họa 3. P1 và P2 trong phiên 1 chỉ góp một công trình, số lượt đọc ở phiên này giảm từ ba xuống hai.
+\page{PHỤ LỤC B\quad / \quad CÂU 4}{Từ cạnh trích dẫn đến thứ tự cuối}
+\hd{Đồ thị trước và sau khi gộp}
+Bảng liệt kê toàn bộ 11 cạnh gốc theo nguồn. Các hàng không liệt kê đích là đỉnh treo. Dòng P2 biến mất vì đã nhập vào P1.
+\tstart{cll}
+Nguồn & Đích ban đầu & Đích sau chuẩn hóa\\
+P1 & Không có & Không có\\
+P2 & P1 & Bỏ cạnh tự nối P1 đến P1\\
+P3 & P1, P2 & P1\\
+P4 & P1 & P1\\
+P5 & P4, P3 & P4, P3\\
+P6 & P4 & P4\\
+P7 & P5, P4 & P5, P4\\
+P8 & P4, P7 & P4, P7\tend
+Đồ thị mới có 7 đỉnh và 9 cạnh. Chia đều cho các đích mỗi hàng trong bảng rồi đặt xác suất vào \emph{cột nguồn}. Thay cột P1 bằng $\mathbf1/7$. Giải $(I-0.85P)\pi=0.15\mathbf1/7$ theo thứ tự P1, P3, P4, P5, P6, P7, P8 được
+\[
+\pi\simeq(.346916,.106923,.226444,.102044,.063554,.090565,.063554)^\top.
+\]
+Có thể kiểm tra $h=0.15/7+0.85\pi_1/7\simeq0.063554$. P6 và P8 không nhận cạnh thật nên cùng bằng $h$. P4 nhận $\pi_5/2+\pi_6+\pi_7/2+\pi_8/2$ trước khi nhân $0.85$ và cộng $h$.
+\hd{Yêu cầu của U sau phiên 6}
+Loại P1, P3, P6 và mọi phiên bản tương ứng. Giả sử cả bốn bài còn lại đã được sinh làm ứng viên. $R$ là điểm mô hình minh họa, $A=1$ khi bài thuộc chủ đề $G$ đọc cùng $L$. Cột uy tín đã chia cho $\pi_1$. Đặt $S_0=0.70R+0.15A$.
+\tstart{crrrrrr}
+Bài&$R$ giả định&$A$&$G_i$&$S_0$&$S_0+0.15G_i$&Hạng cuối\\
+P4&.8100&1&.652735&.7170&.814910&1\\
+P7&.8600&1&.261056&.7520&.791158&2\\
+P5&.8300&0&.294146&.5810&.625122&3\\
+P8&.6800&0&.183197&.4760&.503480&4\tend
+\take{P7 dẫn P4 đúng $0.0350$ điểm trước khi cộng uy tín. Lợi thế đồ thị của P4 là $0.15(0.652735-0.261056)=0.058752$, đủ đảo thứ hạng. Ví dụ chỉ có bốn bài hợp lệ nên trả cả bốn theo thứ tự P4, P7, P5, P8.}

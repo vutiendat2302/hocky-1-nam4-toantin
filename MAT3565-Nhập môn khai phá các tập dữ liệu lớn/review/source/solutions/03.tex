@@ -1,0 +1,166 @@
+% !TeX root = main.tex
+\sol{1}{2}{Tính Jaccard trên 15 cặp}
+\refslide{03, trang 18–22. Giáo trình MMDS, mục 3.1–3.3.}
+Đặt $u=|S_i\cap S_j|$. Từ nguyên lý bù trừ, $|S_i\cup S_j|=|S_i|+|S_j|-u$. Chẳng hạn $S_2\cap S_5=\{a,c,e\}$ và $S_2\cup S_5=\{a,b,c,e,g\}$ nên $J_{25}=3/5$. Không tính thêm phần tử $h$ chỉ vì nó có trong tập vũ trụ.
+\tstart{cccrcccr}
+Cặp&Giao&Hợp&$J$&Cặp&Giao&Hợp&$J$\\
+12&3&5&0.6000&26&1&7&0.1429\\
+13&4&5&0.8000&34&1&8&0.1250\\
+14&0&8&0.0000&35&3&6&0.5000\\
+15&2&6&0.3333&36&2&7&0.2857\\
+16&2&6&0.3333&45&2&6&0.3333\\
+23&4&5&0.8000&46&2&6&0.3333\\
+24&1&7&0.1429&56&0&8&0.0000\\
+25&3&5&0.6000&&&&\tend
+\hd{Ma trận chính xác}
+Ghi cặp $ij$ thay cho $(S_i,S_j)$. Sao chép đối xứng qua đường chéo vì phép giao và hợp đều giao hoán. Các tập đều khác rỗng nên $J_{ii}=1$.
+\tstart{crrrrrr}
+$J$&S1&S2&S3&S4&S5&S6\\
+S1&1.0000&0.6000&0.8000&0.0000&0.3333&0.3333\\
+S2&0.6000&1.0000&0.8000&0.1429&0.6000&0.1429\\
+S3&0.8000&0.8000&1.0000&0.1250&0.5000&0.2857\\
+S4&0.0000&0.1429&0.1250&1.0000&0.3333&0.3333\\
+S5&0.3333&0.6000&0.5000&0.3333&1.0000&0.0000\\
+S6&0.3333&0.1429&0.2857&0.3333&0.0000&1.0000\tend
+\take{Tập cặp đúng $T=\{12,13,23,25\}$. Cặp 12 và 25 đều đạt đúng 0.60. Nếu dùng dấu $>$ thay cho $\ge$, ta sẽ mất một nửa số cặp đúng.}
+\hd{Cách tự kiểm}
+Trong 36 ô có 6 ô đường chéo. Còn $30/2=15$ cặp không thứ tự. Điểm $0.8$ của cặp 13 hợp lý vì $S_1$ nằm trọn trong $S_3$. Cặp 14 và 56 rời nhau nên điểm bằng 0.
+\sol{2}{2}{Từ hạng đến ma trận chữ ký}
+\refslide{03, trang 26–33. Ghi hạng từ 1 như đề quy định.}
+\hd{Bước 1. Đảo bảng thứ tự thành bảng hạng}
+Đọc từng hoán vị từ trái sang phải, ghi vị trí vào cột ký hiệu tương ứng. Ví dụ $p_4=(f,d,b,h,a,e,c,g)$ nên $f$ hạng 1 và $a$ hạng 5.
+\tstart{ccccccccc}
+Hạng & a & b & c & d & e & f & g & h\\
+$p_1$&1&2&3&4&5&6&7&8\\
+$p_2$&8&7&6&5&4&3&2&1\\
+$p_3$&2&5&1&7&4&8&3&6\\
+$p_4$&5&3&7&2&6&1&8&4\\
+$p_5$&4&1&5&7&2&6&3&8\\
+$p_6$&4&7&2&6&8&3&1&5\tend
+\hd{Bước 2. Lấy cực tiểu theo từng tập}
+Với $S_1=\{a,b,c,d\}$, lấy min của bốn cột đầu ở từng hàng. Sáu kết quả lần lượt là $1,5,1,2,1,2$. Với $S_5$ ở hàng 4, lấy $\min(5,7,6,8)=5$. Làm tương tự cho 36 ô.
+\tstart{ccccccc}
+$M$ & S1 & S2 & S3 & S4 & S5 & S6\\
+$p_1$&1&1&1&5&1&2\\
+$p_2$&5&4&4&1&2&1\\
+$p_3$&1&1&1&3&1&5\\
+$p_4$&2&3&2&1&5&1\\
+$p_5$&1&1&1&2&2&1\\
+$p_6$&2&2&2&1&1&3\tend
+\hd{Bước 3. So sánh chữ ký}
+Hai cột S1, S2 trùng ở hàng 1, 3, 5, 6 nên $\widehat J_{12}=4/6$. Hai cột S2, S5 chỉ trùng ở hàng 1 và 3 nên $\widehat J_{25}=2/6$ mặc dù $J_{25}=3/5$.
+\note{\textbf{Vì sao MinHash hoạt động?} Xét phần tử đầu tiên của $A\cup B$ trong một hoán vị ngẫu nhiên đều. Mỗi phần tử của hợp có cơ hội đứng đầu như nhau. Hai hạng nhỏ nhất trùng khi và chỉ khi phần tử đầu tiên thuộc giao. Do đó xác suất trùng đúng bằng $|A\cap B|/|A\cup B|$.}
+\page{CÂU 2\quad / \quad TIẾP}{Sai số ước lượng trên từng cặp}
+\hd{Ma trận ước lượng}
+Mỗi ô dưới đây là số hàng trùng chia 6. Sai số dùng phân số gốc thay vì những số đã làm tròn trong bảng.
+\tstart{crrrrrr}
+$\widehat J$&S1&S2&S3&S4&S5&S6\\
+S1&1.0000&0.6667&0.8333&0.0000&0.3333&0.1667\\
+S2&0.6667&1.0000&0.8333&0.0000&0.3333&0.1667\\
+S3&0.8333&0.8333&1.0000&0.0000&0.3333&0.1667\\
+S4&0.0000&0.0000&0.0000&1.0000&0.3333&0.3333\\
+S5&0.3333&0.3333&0.3333&0.3333&1.0000&0.0000\\
+S6&0.1667&0.1667&0.1667&0.3333&0.0000&1.0000\tend
+\hd{Bảng đối chiếu}
+\tstart{ccrrr}
+Cặp & Hàng trùng & $J$ & $\widehat J$ & $|J-\widehat J|$\\
+12&4&0.6000&0.6667&0.0667\\
+13&5&0.8000&0.8333&0.0333\\
+14&0&0.0000&0.0000&0.0000\\
+15&2&0.3333&0.3333&0.0000\\
+16&1&0.3333&0.1667&0.1667\\
+23&5&0.8000&0.8333&0.0333\\
+24&0&0.1429&0.0000&0.1429\\
+25&2&0.6000&0.3333&\textbf{0.2667}\\
+26&1&0.1429&0.1667&0.0238\\
+34&0&0.1250&0.0000&0.1250\\
+35&2&0.5000&0.3333&0.1667\\
+36&1&0.2857&0.1667&0.1190\\
+45&2&0.3333&0.3333&0.0000\\
+46&2&0.3333&0.3333&0.0000\\
+56&0&0.0000&0.0000&0.0000\tend
+\take{Sai số tuyệt đối lớn nhất ở cặp 25, bằng $|3/5-2/6|=4/15\approx0.2667$.}
+Với sáu hàng, ước lượng chỉ nhận bảy giá trị $0,1/6,\ldots,1$. Vì vậy dù ước lượng không chệch dưới mô hình hoán vị đều thì một bộ sáu hoán vị cụ thể vẫn có thể sai lớn. Bước chia dải còn phụ thuộc vị trí hàng trùng.
+\sol{3}{2}{Sinh ứng viên và lọc chính xác}
+\refslide{03, trang 37–54. 04, trang 10–14.}
+Mỗi cột tạo ba khóa hai số. Khóa bao gồm chỉ số dải để không ghép nhầm hai bộ số giống nhau ở các dải khác nhau.
+\tstart{ccccccc}
+Dải & S1&S2&S3&S4&S5&S6\\
+1, hàng 1–2 & (1,5)&(1,4)&(1,4)&(5,1)&(1,2)&(2,1)\\
+2, hàng 3–4 & (1,2)&(1,3)&(1,2)&(3,1)&(1,5)&(5,1)\\
+3, hàng 5–6 & (1,2)&(1,2)&(1,2)&(2,1)&(2,1)&(1,3)\tend
+\hd{Từ bucket đến tập ứng viên}
+Dải 1 sinh cặp 23. Dải 2 sinh cặp 13. Ở dải 3, khóa $(1,2)$ có S1, S2, S3 nên sinh $\binom32=3$ cặp 12, 13, 23. Khóa $(2,1)$ có S4 và S5 nên sinh cặp 45. Hợp ba danh sách rồi loại trùng cho $C=\{12,13,23,45\}$.
+\[
+ C\cap T=\{12,13,23\},\quad C\setminus T=\{45\},\quad T\setminus C=\{25\}.
+\]
+Cặp 45 trùng cả dải cuối nhưng $J=2/6<0.60$, nên bị loại khi xác minh. Cặp 25 trùng hai hàng nằm ở hai dải riêng, vì thế không được đưa đi xác minh.
+\tstart{lrr}
+Trước xác minh & Đúng theo Jaccard & Sai theo Jaccard\\
+Được chọn & 3 (TP) & 1 (FP)\\
+Không chọn & 1 (FN) & 10 (TN)\tend
+\[
+\mathrm{precision}=\frac{3}{3+1}=0.7500,\qquad
+\mathrm{recall}=\frac{3}{3+1}=0.7500.
+\]
+Sau lọc còn ba cặp đúng, precision đạt 1.0000. Recall vẫn là 0.7500 vì xác minh không thể khôi phục cặp đã bị bỏ sót. Chỉ cần tính chính xác $4/15$ cặp nếu dùng chỉ mục.
+\hd{Mã kiểm tra cho một dải}
+{\small\begin{verbatim}
+buckets = {}
+for i, col in enumerate(band.T.tolist()):
+    buckets.setdefault(tuple(col), []).append(i)
+for ids in buckets.values():
+    result.update(combinations(ids, 2))
+\end{verbatim}}
+Tạo lại bảng băm ở mỗi dải và giữ một tập kết quả chung. Mỗi bucket có $k$ mã sinh $\binom{k}{2}$ cặp trước loại trùng.
+\warn{Nếu không có ứng viên, trả danh sách rỗng và không chia cho 0. Notebook quy ước precision bằng 0 khi mẫu số rỗng. Khi báo cáo cần nêu rõ quy ước.}
+\sol{4}{2}{Chọn số dải và độ dài mỗi dải}
+\refslide{04, trang 25–30. Phép AND trong dải và OR giữa các dải.}
+\hd{Suy ra công thức}
+Mỗi hàng trùng với xác suất $s$. Với $r$ hàng độc lập, xác suất trùng cả dải bằng $s^r$. Biến cố đối là không trùng cả dải, xác suất $1-s^r$. Các dải dùng những hoán vị độc lập nên xác suất không trùng bất kỳ dải nào bằng $(1-s^r)^b$. Lấy phần bù một lần nữa cho
+\[
+\boxed{P_{b,r}(s)=1-(1-s^r)^b}.
+\]
+Chẳng hạn $s=0.6$. Nếu dùng ba dải hai hàng, mỗi dải có xác suất khớp $0.36$ nên $1-0.64^3=0.737856$. Nếu dùng hai dải ba hàng, ta được $1-(1-0.216)^2=0.385344$.
+\tstart{crrr}
+$s$ & $1-(1-s^2)^3$ & $1-(1-s^3)^2$ & Chênh lệch\\
+0.20&0.115264&0.015936&0.099328\\
+0.60&0.737856&0.385344&0.352512\\
+0.80&0.953344&0.761856&0.191488\tend
+\begin{center}
+\begin{tikzpicture}[x=10cm,y=4cm]
+\draw[step=.2,faint,thin] (0,0) grid (1,1);
+\draw[->] (0,0)--(1.08,0)node[right]{$s$};
+\draw[->] (0,0)--(0,1.12)node[above]{$P$};
+\foreach \x in {0,.2,.4,.6,.8,1}{\node[below] at (\x,0){\small $\x$};}
+\foreach \y in {.25,.50,.75,1}{\node[left] at (0,\y){\small $\y$};}
+\draw[teal,very thick,domain=0:1,samples=80]plot(\x,{1-(1-\x*\x)^3});
+\draw[amber,very thick,domain=0:1,samples=80]plot(\x,{1-(1-\x*\x*\x)^2});
+\draw[dashed,grayblue](.6,0)--(.6,1);
+\node[teal]at(.28,.6){$(3,2)$};\node[amber]at(.8,.43){$(2,3)$};
+\end{tikzpicture}
+\end{center}
+\textbf{Quyết định.} Ưu tiên không bỏ sót quanh 0.60 thì chọn $(3,2)$. Nếu có rất nhiều cặp yếu và chi phí xác minh cao, $(2,3)$ giảm xác suất nhận nhầm tại $0.20$ khoảng 7.23 lần. Không dùng sáu hoán vị cố định để khẳng định xác suất thực nghiệm phải khớp đường cong.
+\sol{5}{2}{Độ dài chữ ký và sai số}
+\refslide{Notebook HW03. Dữ liệu gốc gồm sáu tập trên tám ký hiệu.}
+\hd{Cách lấy mẫu}
+Với mỗi $m\in\{24,96,384\}$, lần lượt đặt seed từ 0 tới 4. Sinh $m$ hoán vị đều bằng NumPy PCG64 trên thứ tự đầu vào a đến h. Cùng seed dùng chung phần đầu của chuỗi hoán vị giữa các độ dài. Mỗi chữ ký dùng các lần rút độc lập, cho phép lặp lại hoán vị.
+\[
+E_{m,k}=\frac{1}{15}\sum_{i<j}|\widehat J^{(m,k)}_{ij}-J_{ij}|,\qquad
+\overline E_m=\frac15\sum_{k=0}^{4}E_{m,k}.
+\]
+\tstart{crrrrrr}
+$m$ & Seed 0 & Seed 1 & Seed 2 & Seed 3 & Seed 4 & Trung bình\\
+24&.054762&.064286&.098651&.077937&.060397&.071206\\
+96&.032639&.048294&.037540&.031548&.045119&.039028\\
+384&.020154&.020689&.008938&.015089&.014668&.015908\tend
+\chart{hw03}
+\hd{Giải thích xu hướng}
+Với một cặp cố định, đặt $Z_i=1$ nếu hàng $i$ trùng và 0 nếu không. Vì $Z_i$ là Bernoulli tham số $s$, ước lượng là trung bình $m$ biến độc lập nên
+\[
+\mathbb E[\widehat J]=s,\qquad
+\operatorname{Var}(\widehat J)=\frac{s(1-s)}m\le\frac{1}{4m}.
+\]
+Tăng $m$ bốn lần làm độ lệch chuẩn giảm một nửa. Điều này không ép sai số tuyệt đối của từng mẫu giảm. Chẳng hạn nếu hai hàng đầu đã ước lượng đúng $s=1/2$, hàng thứ ba chắc chắn làm kết quả lệch khỏi $1/2$.
+
+\take{Nếu lưu mỗi hạng bằng 4 byte, sáu chữ ký cần $6m\cdot4$ byte, tương ứng 576, 2.304 và 9.216 byte. Từ 24 lên 384 hàng dùng gấp 16 lần bộ nhớ, MAE đo được giảm khoảng 4.48 lần.}

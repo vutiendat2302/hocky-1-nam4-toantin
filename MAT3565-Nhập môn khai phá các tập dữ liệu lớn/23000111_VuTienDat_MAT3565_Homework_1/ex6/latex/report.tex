@@ -1,0 +1,171 @@
+% !LW recipe = latexmk
+% !TeX program = pdflatex
+\documentclass{article}
+\input{theme}
+\hypersetup{pdftitle={Homework 6 Predict ratings with collaborative filtering},pdfauthor={Vũ Tiến Đạt}}
+\begin{document}
+\pagenumbering{alph}
+\cover{6}{Predict ratings with collaborative filtering}
+\pagenumbering{arabic}
+\section{Compute user relationships (2 marks).}
+Ở đây ta so sánh hai người dùng. Mỗi người có thói quen chấm khác nhau. Điểm 4 có thể cao hơn mức thường lệ của một người nhưng lại thấp hơn mức thường lệ của người khác. Chuyển $r_{ui}$ về độ lệch $d_{ui}=r_{ui}-\mu_u$ để so sánh.
+\subhead{Bước 1. Chia cho số ô đã biết}
+\begin{bang}{clrr}
+Người & Tổng điểm quan sát & Số ô & $\mu_u$\\
+\midrule
+U1 & $5+4+1+2=12$ &4&3.000000\\
+U2 & $5+5+1+2+1=14$ &5&2.800000\\
+U3 & $4+4+2+1+2+2=15$ &6&2.500000\\
+U4 & $1+2+5+5+4+5=22$ &6&3.666667\\
+U5 & $2+1+4+4+5+4=20$ &6&3.333333\\
+U6 & $4+3+2+5+1+4=19$ &6&3.166667\\
+\end{bang}
+\subhead{Bước 2. Trừ trung bình theo hàng}
+\begin{bang}{crrrrrr}
+$d$& A&B&C&D&E&F\\
+\midrule
+U1&2&1&$-2$&--&$-1$&--\\
+U2&2.2&2.2&$-1.8$&$-0.8$&--&$-1.8$\\
+U3&1.5&1.5&$-0.5$&$-1.5$&$-0.5$&$-0.5$\\
+U4&$-8/3$&$-5/3$&$4/3$&$4/3$&$1/3$&$4/3$\\
+U5&$-4/3$&$-7/3$&$2/3$&$2/3$&$5/3$&$2/3$\\
+U6&$5/6$&$-1/6$&$-7/6$&$11/6$&$-13/6$&$5/6$\\
+\end{bang}
+Kiểm tra tổng mỗi hàng trên các ô đã biết bằng 0. Ví dụ hàng U6 có tử số $5-1-7+11-13+5=0$. Khi cắt xuống tập mục chung với U1, tổng độ lệch U6 có thể khác 0 và không được trừ trung bình lần nữa.
+\subhead{Bước 3. Tìm phần giao}
+U1 đã chấm A, B, C và E. U2 thiếu E nên $I(1,2)=\{A,B,C\}$. Bốn người còn lại đã chấm đủ nên giao với U1 là $\{A,B,C,E\}$. Hai mục D, F không được đưa vào bất kỳ tích vô hướng nào với U1.
+
+Nếu điền 0 vào D và F thì trung bình U1 bị kéo từ $12/4=3$ xuống $12/6=2$. Hệ thống còn hiểu nhầm rằng U1 đã chấm hai mục này dưới cả điểm thấp nhất của thang.
+\newpage
+\subhead{Năm hệ số tương đồng}
+Trên các mục chung đặt $a=\sum d_{1i}^2$, $b=\sum d_{vi}^2$ và $z=\sum d_{1i}d_{vi}$. Khi có ít nhất hai mục chung và $ab>0$, dùng $s=z/\sqrt{ab}$. Nếu thiếu điều kiện, đặt $s=0$.
+\[
+s(u,v)=\frac{\sum_{i\in I(u,v)}(r_{ui}-\mu_u)(r_{vi}-\mu_v)}
+{\sqrt{\sum_{i\in I(u,v)}(r_{ui}-\mu_u)^2}\sqrt{\sum_{i\in I(u,v)}(r_{vi}-\mu_v)^2}}.
+\]
+Chỉ giới hạn phép nhân và tính độ dài trên giao $I(u,v)$. Trung bình của mỗi người dùng mọi điểm đã quan sát trong tập huấn luyện, đúng theo quy ước của đề.
+\subhead{Ví dụ dương. U1 và U2}
+Hai vector giới hạn trên $\{A,B,C\}$ là $(2,1,-2)$ và $(2.2,2.2,-1.8)$. Do đó
+\begin{align*}
+z&=2\cdot2.2+1\cdot2.2+(-2)(-1.8)=10.2,\\
+a&=4+1+4=9,\qquad b=4.84+4.84+3.24=12.92,\\
+s(1,2)&=10.2/\sqrt{9\cdot12.92}=0.945905.
+\end{align*}
+\subhead{Ví dụ âm. U1 và U4}
+Trên $\{A,B,C,E\}$, hai vector là $(2,1,-2,-1)$ và $(-8,-5,4,1)/3$.
+\begin{align*}
+z&=(-16-5-8-1)/3=-10,\\
+a&=10,\quad b=(64+25+16+1)/9=106/9,\\
+s(1,4)&=-10/\sqrt{10\cdot106/9}=-0.921443.
+\end{align*}
+\subhead{Bảng tổng hợp}
+\begin{bang}{ccrrrrr}
+$v$ & Giao & $z$ & $a$ & $b$ & $\sqrt{ab}$ & $s(1,v)$\\
+\midrule
+U2&$\{A,B,C\}$&10.2&9&12.9200&10.783320&0.945905\\
+U3&$\{A,B,C,E\}$&6&10&5.0000&7.071068&0.848528\\
+U4&$\{A,B,C,E\}$&$-10$&10&11.7778&10.852547&$-0.921443$\\
+U5&$\{A,B,C,E\}$&$-8$&10&10.4444&10.219806&$-0.782794$\\
+U6&$\{A,B,C,E\}$&6&10&6.7778&8.232726&0.728799\\
+\end{bang}
+Có thể kiểm tra nhanh các tử số còn lại. Với U3 ta có $3+1.5+1+0.5=6$. Với U5, $(-8-7-4-5)/3=-8$. Với U6, $(10-1+14+13)/6=6$.
+
+Thứ tự người có tương đồng dương là U2, U3, U6. Dù trị tuyệt đối tương đồng của U4 lớn, hệ số âm không đạt điều kiện hàng xóm trong bài.
+\newpage
+\section{Make recommendations (3 marks).}
+
+Với từng mục, bỏ những người chưa chấm, bỏ hệ số không dương rồi lấy hai người đầu theo thứ tự giảm dần của $s$. Nếu bằng điểm, ưu tiên mã người dùng nhỏ hơn. Cả U2, U3 và U6 đều chấm D và F, nên riêng trong ví dụ này hai tập hàng xóm cùng là $\{U2,U3\}$.
+\[
+\widehat r_{ui}=\mu_u+
+\frac{\sum_{v\in N(u,i)}s(u,v)(r_{vi}-\mu_v)}{\sum_{v\in N(u,i)}|s(u,v)|}.
+\]
+Mẫu số chung của hai dự đoán là
+\[
+W=s(1,2)+s(1,3)=0.945905303+0.848528137=1.794433440.
+\]
+\begin{bang}{ccrrrr}
+Mục & Hàng xóm & Điểm & Trung bình & Lệch & $s\cdot d$\\
+\midrule
+D & U2 &2&2.8&$-0.8$&$-0.756724$\\
+D & U3 &1&2.5&$-1.5$&$-1.272792$\\
+F & U2 &1&2.8&$-1.8$&$-1.702630$\\
+F & U3 &2&2.5&$-0.5$&$-0.424264$\\
+\end{bang}
+\subhead{Điểm D}
+Trung bình có trọng số của các độ lệch là $-2.02951645/W$. Cộng lại mức nền của U1 được
+\[
+\widehat r_{1D}=3+\frac{-0.75672424-1.27279221}{1.79443344}
+=\boxed{1.8690}.
+\]
+\subhead{Điểm F}
+Tương tự, tổng đóng góp là $-2.12689361$ nên
+\[
+\widehat r_{1F}=3+\frac{-1.70262955-0.42426407}{1.79443344}
+=\boxed{1.8147}.
+\]
+Cả hai đều thuộc $[1,5]$, không cần cắt. Mốc trung bình cho D và F đều bằng 3.0000 nên không phân biệt được hai mục. Mô hình xếp D trên F với khoảng cách khoảng $0.0543$.
+\subhead{Vì sao D nhỉnh hơn?}
+U2 cho D nhiều hơn F một điểm, còn U3 cho D ít hơn F một điểm. Hiệu giữa hai dự đoán vì thế là $(s_{12}-s_{13})/W>0$. U2 được gán trọng số lớn hơn một chút nên quyết định chiều xếp hạng.
+
+Nếu buộc chọn giữa D và F thì chọn D. Cả hai dự đoán đều thấp hơn trung bình U1, nên trong dịch vụ thật có thể ưu tiên tìm thêm lựa chọn. Chưa có điểm thật cho hai ô này để đánh giá sai số.
+\newpage
+\section{Evaluate without leakage (3 marks).}
+
+\subhead{Tạo tập huấn luyện duy nhất}
+Đặt bốn ô cần kiểm thử về trạng thái chưa biết cùng lúc. Ma trận này được dùng cho cả bốn dự đoán. Không đưa điểm dự đoán hay điểm thật của ô trước trở lại bảng.
+\begin{bang}{cccccccr}
+ &A&B&C&D&E&F& Trung bình mới\\
+\midrule
+U1&5&--&1&--&2&--&$8/3=2.666667$\\
+U2&5&5&1&--&--&1&$12/4=3.000000$\\
+U3&4&4&2&1&2&--&$13/5=2.600000$\\
+U4&1&2&5&5&4&5&$22/6=3.666667$\\
+U5&2&1&4&4&5&4&$20/6=3.333333$\\
+U6&--&3&2&5&1&4&$15/5=3.000000$\\
+\end{bang}
+\subhead{Tính lại các tương đồng}
+Ví dụ, U1 và U2 chỉ còn chung A, C. Hai dãy lệch là $(7/3,-5/3)$ và $(2,-2)$. Tử số bằng 8, mẫu bằng $\sqrt{(74/9)8}$, suy ra $s'_{12}=0.986394$. Với U2 và U6, ba mục chung B, C, F cho $(2,-2,-2)$ và $(0,-1,1)$ nên tử bằng 0.
+\begin{bang}{crrrrrr}
+$s'$ &U1&U2&U3&U4&U5&U6\\
+\midrule
+U1&1&.986394&.968308&$-.981307$&$-.810191$&.747409\\
+U2&.986394&1&.948847&$-.954545$&$-.877809$&.000000\\
+U3&.968308&.948847&1&$-.931243$&$-.858333$&$-.203864$\\
+U4&$-.981307$&$-.954545$&$-.931243$&1&.809155&.220564\\
+U5&$-.810191$&$-.877809$&$-.858333$&.809155&1&$-.204598$\\
+U6&.747409&.000000&$-.203864$&.220564&$-.204598$&1\\
+\end{bang}
+\subhead{Tính từng dự đoán từ hàng xóm hợp lệ}
+\textbf{U1, B.} Chọn U2 và U3. Cộng $(0.986394\cdot2+0.968308\cdot1.4)/1.954702$ vào $8/3$ được $4.369442$.
+
+\textbf{U2, D.} Chỉ U3 hợp lệ. Hệ số dương triệt tiêu ở tử và mẫu nên $3+(1-2.6)=1.400000$.
+
+\textbf{U3, F.} Chỉ U2 hợp lệ. Điểm thô $2.6+(1-3)=0.6$, cắt về $1.000000$.
+
+\textbf{U6, A.} Chọn U1 và U4. Điểm $3+[0.747409(7/3)+0.220564(-8/3)]/0.967974=4.194024$ khi tính với hệ số chưa làm tròn.
+\newpage
+\subhead{Sai số và giới hạn của mô hình}
+Bây giờ mới mở bốn giá trị thật. Ký hiệu $e=\widehat r-r$ và $e_0=\mu_u-r$ cho mốc trung bình của tập huấn luyện.
+\begin{bang}{crrrrrr}
+Ô & Thật & Dự đoán & $|e|$ & $e^2$ & $|e_0|$ & $e_0^2$\\
+\midrule
+U1,B&4&4.369442&.369442&.136488&1.333333&1.777778\\
+U2,D&2&1.400000&.600000&.360000&1.000000&1.000000\\
+U3,F&2&1.000000&1.000000&1.000000&.600000&.360000\\
+U6,A&4&4.194024&.194024&.037645&1.000000&1.000000\\
+\end{bang}
+\begin{align*}
+\mathrm{MAE}_{CF}&=(.369442+.6+1+.194024)/4=0.5409,\\
+\mathrm{RMSE}_{CF}&=\sqrt{(.136488+.36+1+.037645)/4}=0.6193,\\
+\mathrm{MAE}_0&=(4/3+1+.6+1)/4=0.9833,\\
+\mathrm{RMSE}_0&=\sqrt{(16/9+1+.36+1)/4}=1.0171.
+\end{align*}
+\textbf{So sánh.} Sai số tuyệt đối trung bình giảm khoảng $45\%$ so với mốc trung bình người dùng. Tuy nhiên tại ô (U3,F), sai số tuyệt đối của lọc cộng tác bằng 1, lớn hơn 0.6 của mốc so sánh.
+\section{Explain limitations (2 marks).}
+
+\textbf{Giao quá nhỏ.} Sau khi loại bốn ô, hệ số U1--U2 gần 1 chỉ dựa vào hai mục. Thêm một điểm có thể đổi thứ tự. Có thể nhân hệ số với $|I|/(|I|+\lambda)$ để giảm trọng số của cặp ít bằng chứng trong một mô hình cải tiến.
+
+\textbf{Ít hàng xóm.} U3,F phụ thuộc một người và cần cắt điểm. Ở ô này mốc đơn giản còn tốt hơn. Bốn ô không đủ để khẳng định mô hình luôn tốt hơn.
+
+\textbf{Dự phòng.} Nếu người đã có điểm nhưng không tìm được hàng xóm, trả trung bình của họ. Người hoàn toàn mới có thể chọn sở thích ban đầu hoặc nhận danh sách phổ biến. Mục mới chưa có điểm dùng đặc trưng nội dung so với hồ sơ người dùng. Tệp \texttt{solution.py} kiểm tra riêng trường hợp không có hàng xóm và mẫu bằng 0.
+\end{document}

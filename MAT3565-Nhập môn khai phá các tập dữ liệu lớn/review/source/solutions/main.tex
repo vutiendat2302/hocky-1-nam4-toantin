@@ -1,0 +1,95 @@
+% !LW recipe = latexmk (xelatex)
+\documentclass[11pt,a4paper]{article}
+% Support both the review/ build script and a build beside this main.tex.
+\IfFileExists{source/style.tex}{\def\srcdir{source}}{\def\srcdir{..}}
+\input{\srcdir/style.tex}
+\newcommand{\edition}{LỜI GIẢI CHI TIẾT\quad / \quad \hyperlink{index}{Về mục lục}\quad • \quad \hyperlink{formula}{Tra công thức}}
+\hypersetup{pdftitle={MAT3565 – Lời giải chi tiết 10 bài tập}}
+\begin{document}\color{ink}
+\thispagestyle{empty}
+\pdfbookmark[0]{Trang bìa}{bia}
+\tagline{MAT3565\qquad / \qquad NHẬP MÔN KHAI PHÁ CÁC TẬP DỮ LIỆU LỚN}
+\vspace{12mm}
+{\sffamily\bfseries\fontsize{34}{42}\selectfont Lời giải chi tiết\\[3pt]\textcolor{teal}{10 bài tập}\par}
+\vspace{4mm}
+{\sffamily\Large Mining Massive Datasets\par}
+\vspace{9mm}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\fill[ink,rounded corners=8pt](0,0)rectangle(16.6,7.1);
+\foreach \i/\j in {1/2,1/3,2/3,2/4,3/4,3/5,4/6,5/6,4/7,6/7,6/8,7/8,7/9,8/9,9/10,8/10}{
+\ifnum\i=1\ifnum\j=2
+\foreach \k/\x/\y in {1/1/3.8,2/2.7/5.8,3/3.1/2,4/5.3/4.8,5/5.7/1.15,6/8/3,7/10.5/5.6,8/11.8/1.7,9/13.4/4.1,10/15.5/2.6}{\coordinate(n\k) at (\x,\y);}
+\fi\fi
+\draw[ice!50!ink,line width=.9pt] (n\i)--(n\j);}
+\foreach \k/\r in {1/.26,2/.34,3/.42,4/.51,5/.21,6/.66,7/.39,8/.34,9/.55,10/.25}{\fill[teal!50!white](n\k) circle(\r);\fill[white](n\k)circle(.10);}
+\end{tikzpicture}
+\vspace{8mm}
+\hd{Từ phép tính tay đến quyết định thiết kế}
+\textbf{01–02}\quad Tập mục phổ biến và luật kết hợp\\
+\textbf{03–05}\quad Jaccard, MinHash và tìm kiếm theo góc\\
+\textbf{06–07}\quad Lọc cộng tác và hệ gợi ý\\
+\textbf{08–09}\quad PageRank và chứng minh hội tụ\\
+\textbf{10}\hspace{1.26em}Dịch vụ khám phá bài báo khoa học
+\vfill
+\tagline{43 CÂU THÀNH PHẦN\qquad / \qquad 5 NOTEBOOK\qquad / \qquad 100 ĐIỂM}
+\clearpage
+\hypertarget{index}{}\pdfbookmark[0]{Tra cứu theo bài và câu}{mucluc}
+\tagline{ĐIỀU HƯỚNG\quad / \quad CHỌN MỘT SỐ CÂU ĐỂ MỞ LỜI GIẢI}
+\titleline{Mục lục và slide đối chiếu}
+Bấm tên bài để mở đề. Bấm từng số ở cột cuối để tới lời giải tương ứng. Số trang slide tính từ trang đầu của tệp PDF, kể cả trang bìa.
+\newcommand{\lk}[2]{\hyperlink{q#1-#2}{\textbf{#2}}}
+\newcommand{\qs}[1]{\lk{#1}{1}\quad\lk{#1}{2}\quad\lk{#1}{3}\quad\lk{#1}{4}}
+\newcommand{\entry}[3]{#1&\hyperlink{b#1}{#2} & #3 &\pageref*{trang#1}&\qs{#1}}
+\tstart{cllcl}
+Bài & Đề bài & Slide & Trang & Câu\\
+\entry{1}{Apriori trên 10 giỏ hàng}{02}\\
+\entry{2}{Luật kết hợp trong bán lẻ}{01, 02, 19}\\
+\entry{3}{MinHash và Jaccard}{03, 04}\quad\lk{3}{5}\\
+\entry{4}{Siêu phẳng ngẫu nhiên}{04}\\
+\entry{5}{Kho tin tức gần trùng}{03, 04, 20}\\
+\entry{6}{Dự đoán điểm U1}{07}\\
+\entry{7}{Gợi ý khóa học}{07, 08, 19}\\
+\entry{8}{PageRank và đỉnh treo}{09, 10}\\
+\entry{9}{Hội tụ theo chuẩn $L_1$}{09}\quad\lk{9}{5}\\
+\entry{10}{Dịch vụ khám phá bài báo}{02–04, 07–10, 20}\quad\lk{10}{5}\tend
+\hd{Tìm đúng tệp trong thư mục theory}
+\tstart{llp{7.1cm}}
+Thư mục & Tên tệp & Nội dung nên mở\\
+week1 & \code{01-intro.pdf} & 38–60. MapReduce, Spark.\\
+week1 & \code{02-assocrules.pdf} & 4–17. Giỏ và luật. 31–52. Apriori, PCY, SON.\\
+week2 & \code{03-lsh.pdf} & 15–33. Shingle, MinHash. 34–54. Banding.\\
+week2 & \code{04-lsh_theory.pdf} & 25–40. AND/OR. 45–51. Cosine.\\
+week3 & \code{07-recsys1.pdf} & 7–20. Nội dung. 21–42. Lọc cộng tác.\\
+week3 & \code{08-recsys2.pdf} & 19–49. Nhân tố ẩn, SGD, thiên lệch.\\
+theory & \code{09-pagerank.pdf} & 23–62. Ma trận, bước lặp, tính thưa.\\
+theory & \code{10-spam.pdf} & 10–15. Dịch chuyển theo chủ đề.\\
+theory & \code{19-bandits.pdf} & 33–36. Thử nghiệm A/B.\\
+theory & \code{20-guest.pdf} & 5–11. Loại trùng văn bản ở quy mô lớn.\tend
+\take{\hyperlink{guide}{Cách dùng notebook và đọc kết quả}\qquad
+\hyperlink{formula}{Bảng công thức cuối tài liệu}}
+\clearpage\hypertarget{guide}{}\pdfbookmark[0]{Hướng dẫn đọc và thực nghiệm}{guidebook}
+\tagline{QUY ƯỚC\quad / \quad MÔI TRƯỜNG THỰC NGHIỆM}
+\titleline{Cách dùng tài liệu}
+\hd{Đọc theo ba lượt}
+\textbf{Lượt 1.} Đọc đề, che lời giải và tự xác định đơn vị phân tích. Ở bài 1 là một giỏ, bài 3 là một cặp tập, bài 6 là một ô điểm và bài 8 là một phân phối trên sáu đỉnh.
+
+\textbf{Lượt 2.} Dừng sau mỗi bảng trung gian để tính thử một hàng. Nếu sai, kiểm tra mẫu số, điều kiện bằng ngưỡng và chiều ma trận trước khi rà lại phép nhân.
+
+\textbf{Lượt 3.} Chạy lại notebook, đổi một tham số rồi giải thích thay đổi. Các số có thể chênh ở chữ số cuối nếu tính từ bảng đã làm tròn. Toàn bộ phép so ngưỡng dùng giá trị chưa làm tròn.
+\hd{Mã và dữ liệu}
+Trong thư mục \code{review}, cài các thư viện theo README và chạy \code{python run_notebooks.py}. Mỗi notebook đọc CSV từ \code{data/}. Các thuật toán cốt lõi do tài liệu này cài đặt. Các đoạn mã ngắn trong sách trích phần quyết định của thuật toán.
+\tstart{ll}
+Tệp trong notebooks & Kiểm tra độc lập\\
+\code{HW01_Apriori.ipynb} & Vét cạn 63 tập khác rỗng\\
+\code{HW03_MinHash_LSH.ipynb} & Duyệt hạng và kiểm tra từng cặp\\
+\code{HW04_Random_Hyperplanes.ipynb} & Vét cạn cosine và đối chiếu band\\
+\code{HW06_Collaborative_Filtering.ipynb} & Tính vô hướng theo từng mục chung\\
+\code{HW08_PageRank.ipynb} & Giải hệ tuyến tính trên sáu đỉnh\tend
+\warn{\textbf{Nguồn dữ liệu.} Các bảng nhỏ được chép từ đề. Thư mục nhận được thiếu ZIP và chương trình sinh gốc. Hai thí nghiệm quy mô lớn ở bài 1 và 4 dùng bộ sinh thay thế có công bố phân phối và seed. Các kết quả này chỉ đặc trưng cho dữ liệu thay thế.}
+\hd{Đọc đúng con số}
+Máy đo dùng Intel Core i7-1165G7, 4 nhân, 8 luồng, khoảng 18 GiB RAM, Linux x86-64, Python 3.12.15, NumPy 2.5.5, một luồng OpenBLAS. Các số đo tốc độ phụ thuộc tải máy. GB là $10^9$ byte, GiB là $2^{30}$ byte và MiB là $2^{20}$ byte.
+
+Các thiết kế ở bài 2, 5, 7, 10 là phương án đề xuất. Điểm minh họa, mục tiêu và cận dưới dung lượng được ghi riêng. Quy định giới hạn trang áp dụng cho phần báo cáo sau trang đề của từng bài.
+\ans{01}\ans{02}\ans{03}\ans{04}\ans{05}\ans{06}\ans{07}\ans{08}\ans{09}\ans{10}
+\input{\srcdir/solutions/end.tex}
+\end{document}

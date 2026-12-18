@@ -1,0 +1,50 @@
+% !TeX root = main.tex
+\sol{1}{3}{Chính sách hiện tại giữ lại luật nào?}
+\refslide{02, trang 10–17. Bảng tính sáu luật kèm báo cáo thiết kế.}
+\hd{Một mẫu số chung, hai mẫu số có điều kiện}
+Đặt $N=10^7$, $n_X,n_Y$ là các số đếm riêng và $n_{XY}$ là số đếm chung. Cùng một cặp, chỉ độ tin cậy đổi theo chiều.
+\[
+s=\frac{n_{XY}}{N},\qquad c_{X\to Y}=\frac{n_{XY}}{n_X},\qquad
+\ell=\frac{c_{X\to Y}}{n_Y/N}=\frac{Nn_{XY}}{n_X n_Y}.
+\]
+Với sữa và bánh mì, $240\,000/10^7=0.024$. Hai confidence là $240/600=0.4$ và $240/800=0.3$. Chia lần lượt cho $0.08$ và $0.06$ đều được 5.
+\tstart{lrrrr}
+Luật & Support & Confidence & Lift & Giữ\\
+Sữa $\to$ bánh mì &0.024000&0.4000&5.0000&Có\\
+Bánh mì $\to$ sữa &0.024000&0.3000&5.0000&Có\\
+Điện thoại $\to$ ốp &0.000480&0.6000&300.0000&Không\\
+Ốp $\to$ điện thoại &0.000480&0.2400&300.0000&Không\\
+Nước $\to$ đồ ăn nhẹ &0.027000&0.1350&0.9000&Không\\
+Đồ ăn nhẹ $\to$ nước &0.027000&0.1800&0.9000&Không\tend
+\hd{Tại sao hai cặp còn lại bị loại?}
+\textbf{Điện thoại và ốp.} Nếu độc lập, kỳ vọng $8\,000\cdot20\,000/10^7=16$ giỏ chung. Thực tế có 4.800, gấp 300 lần. Xác suất có ốp khi mua điện thoại đạt $4\,800/8\,000=60\%$. Tuy nhiên cả hai chiều không đạt 100.000 giỏ chung. Chiều ngược chỉ đạt $4\,800/20\,000=24\%$.
+
+\textbf{Nước và đồ ăn nhẹ.} Nếu độc lập cần $2\,000\,000\cdot1\,500\,000/10^7=300\,000$ giỏ chung. Quan sát chỉ 270.000, tức $90\%$ mức nền. Hai chiều đều đạt support nhưng đều trượt confidence.
+\take{\textbf{Kết luận.} Chỉ hai chiều sữa và bánh mì đạt cả hai ngưỡng. Chiều bánh mì sang sữa nằm đúng biên $30\%$. Cặp phổ biến nhất theo số đếm chung lại có lift dưới 1.}
+\warn{Slide 02 trang 13–14 dùng độ chênh tuyệt đối gọi là interest. Đề yêu cầu lift, là tỉ số với xác suất nền. Hai đại lượng này có đơn vị và mốc trung tính khác nhau.}
+\sol{2}{2}{Đơn vị giao dịch và quy tắc làm sạch}
+\refslide{02, trang 4–8, 31–38 và 51–52. 01, trang 38–46.}
+Chọn một đơn hàng hoàn tất làm một giỏ. Bảng dòng hàng gồm mã đơn, mã sản phẩm, biến thể, danh mục, thời điểm hoàn tất, số lượng giao, số lượng hoàn có mốc thời gian, trạng thái và mã khuyến mại. Sau xử lý, mỗi bản ghi là mã đơn, tháng, tập mã sản phẩm, tập danh mục và cờ khuyến mại.
+
+\textbf{Chuẩn hóa.} Loại đơn hủy và dòng có số lượng ròng không dương tại thời điểm chốt. Loại đơn rỗng và tính lại $N$ khi áp dụng trên dữ liệu thật. Gộp số lượng lặp trong đơn thành một lần có mặt. Quy đổi biến thể về mẫu sản phẩm nhưng giữ mã tương thích khi đề xuất ốp. Khai phá danh mục và sản phẩm ở hai bảng riêng để tránh luật hiển nhiên kiểu sản phẩm kéo theo danh mục.
+
+\textbf{Cửa sổ và độ ổn định.} Dùng một tháng trượt, tách báo cáo có và không có khuyến mại. Không lấy sự kiện trả hàng xảy ra sau mốc huấn luyện. Ngoài luồng chính, thử luồng phụ kiện với ít nhất 1.000 giỏ chung, 2.000 giỏ vế trái, confidence từ 0.30 và lift trên 1. Kiểm tra lại theo tuần và trên tháng sau. Cặp điện thoại sang ốp qua các ngưỡng minh họa này. Số đếm lớn giảm nhiễu nhưng chưa loại được ảnh hưởng của bán kèm bắt buộc.
+\subsol{3}{3}{SON trên 20 máy}
+\flow{Băm mã đơn\\20 phân vùng}{Apriori cục bộ\\giữ ứng viên}{Hợp tập\\loại trùng}{Đếm lại\\trên toàn bộ}
+Băm theo mã đơn sau khi ghép đủ dòng hàng. Với 10 triệu giỏ cân bằng, mỗi máy nhận khoảng 500.000 giỏ. Dùng hai ngưỡng đếm toàn cục $S=100\,000$ và $S=1\,000$ cho hai luồng. Ở luồng phụ giữ cùng mẫu số toàn bộ giỏ và chỉ giới hạn các mã cần xét. Từng máy chạy Apriori trên giỏ ngắn, xuất các tuple phổ biến cục bộ.
+
+\textbf{Bảo toàn nghiệm.} Với phân vùng $j$ có $n_j$ giỏ, ngưỡng là $\lceil S n_j/N\rceil$, tức 5.000 hoặc 50 nếu chia đều. Nếu tập $X$ trượt ở mọi nơi thì do số đếm nguyên, $c_j(X)<S n_j/N$. Cộng lại được $\sum_j c_j(X)<S$, mâu thuẫn với tính phổ biến toàn cục.
+\page{CÂU 3\quad / \quad TIẾP}{Xác minh và đo giá trị kinh doanh}
+\hd{Lượt hai và giới hạn 8 GiB}
+Hợp và loại trùng các tập cục bộ. Phát danh sách ứng viên về từng máy nếu vừa RAM. Mỗi máy quét lại mọi giỏ của mình và xuất cặp (ứng viên, số đếm). Cộng theo ứng viên, so ngưỡng toàn cục rồi mới sinh luật. Một máy phải đếm cả ứng viên do máy khác phát hiện.
+
+Với 50.000 mã, bảng đầy đủ có $\binom{50\,000}{2}=1\,249\,975\,000$ cặp. Chỉ bộ đếm 8 byte mỗi cặp đã chiếm khoảng 9.31 GiB, vượt RAM một máy. Vì vậy chỉ giữ bộ đếm ứng viên thực sự có thể xuất hiện, dùng các lô theo tiền tố nếu bảng lớn. Khi chia nhỏ lô, phải chấp nhận quét thêm hoặc ghi phân vùng trung gian ra đĩa.
+
+\textbf{Dữ liệu lệch.} Cộng cục bộ trước khi truyền, chia khóa nóng thành nhiều khóa phụ rồi cộng lần cuối. Phân bổ giỏ rất dài theo ước tính số tổ hợp cần sinh, không cắt một giỏ thành nhiều giao dịch. Giảm ngưỡng trên toàn bộ 50.000 mã làm tăng cả số ứng viên lẫn nguy cơ chọn liên hệ ngẫu nhiên. Chỉ mở luồng ngưỡng thấp cho danh mục có căn cứ.
+\subsol{4}{2}{Từ liên hệ đến tác động}
+\textbf{Ngoại tuyến.} Giả sử có lịch sử tháng tiếp theo để đánh giá. Khai phá trên tháng đầu, cố định luật, dùng tuần đầu tháng kế để chọn ngưỡng và các tuần còn lại để kiểm thử. Nếu chỉ có một tháng, chia 60/20/20 theo thời gian và khai phá lại với mẫu số của phần huấn luyện. Dùng thứ tự thêm vào giỏ nếu có. Nếu thiếu, che một mục làm bài kiểm tra phục hồi và ghi rõ giới hạn của phép mô phỏng.
+
+Gợi ý tối đa ba mục chưa có, tương thích và còn hàng. So tỷ lệ tìm lại mục bị che, độ phủ và kết quả riêng cho sản phẩm hiếm với danh sách phổ biến. Khi không có luật, dùng phụ kiện tương thích phổ biến hoặc không hiển thị.
+
+\textbf{Trực tuyến.} Chia ngẫu nhiên theo khách hàng ổn định giữa giao diện hiện hành và giao diện có tiện ích. Chỉ số chính là lợi nhuận gộp ròng trên mỗi phiên đủ điều kiện, kể cả phiên không mua. Theo dõi tỷ lệ thanh toán, đổi trả và độ trễ. Cố định thời hạn, cỡ mẫu và tiêu chí dừng trước khi xem kết quả.
+\take{Người mua điện thoại có thể đã định mua ốp từ trước. Chênh lệch giữa hai nhóm được phân ngẫu nhiên mới giúp ước lượng phần mua thêm do hiển thị gợi ý.}

@@ -1,0 +1,14 @@
+% !TeX root = main.tex
+\problem{2}{Chọn luật hữu ích cho nhà bán lẻ trực tuyến}{Tập mục phổ biến • Ứng dụng}{3–4}
+Một nhà bán lẻ trực tuyến có 10 triệu giỏ hàng đã hoàn tất trong một tháng và 50.000 mã sản phẩm. Họ muốn thêm tiện ích gợi ý mặt hàng bổ sung cho giỏ. Các số đếm tổng hợp bên dưới cùng mô tả một tổng thể. Mọi số liệu đều giả định.
+\tstart{llrrr}
+Sản phẩm $X$ & Sản phẩm $Y$ & Số giỏ có $X$ & Số giỏ có $Y$ & Có cả hai\\
+Sữa & Bánh mì & 600.000 & 800.000 & 240.000\\
+Điện thoại thông minh & Ốp điện thoại & 8.000 & 20.000 & 4.800\\
+Nước đóng chai & Đồ ăn nhẹ & 2.000.000 & 1.500.000 & 270.000\tend
+Quy trình hiện giữ các tập mục có độ hỗ trợ ít nhất $1\%$ và các luật có độ tin cậy ít nhất $30\%$. Doanh nghiệp cũng muốn có gợi ý hữu ích cho sản phẩm hiếm, giá trị cao. Có thể đề xuất ngưỡng mới, nhưng phải giải thích chi phí thống kê và tính toán phát sinh.
+\ask{1}{Đánh giá chính sách hiện tại}{3}Với mỗi cặp, hãy tính độ hỗ trợ, độ tin cậy và độ nâng theo cả hai chiều. Xác định những luật vượt qua bộ lọc hiện tại. Giải thích những cơ hội hữu ích có thể bị bỏ lỡ và cho biết một cặp phổ biến có nhất thiết phải có liên hệ dương hay không.
+\ask{2}{Xác định dữ liệu khai phá}{2}Nêu lược đồ giao dịch và quy tắc xử lý đơn hủy, hàng trả, nhiều đơn vị của cùng sản phẩm, biến thể sản phẩm, khuyến mại và cửa sổ thời gian. Giải thích nên khai phá theo sản phẩm, danh mục hay cả hai. Làm rõ vai trò của số đếm tối thiểu trong việc hạn chế các luật hiếm thiếu ổn định.
+\ask{3}{Thiết kế quy trình có khả năng mở rộng}{3}Đề xuất quy trình khai phá cho 20 máy xử lý, mỗi máy có 8 GiB RAM. Lựa chọn và giải thích việc dùng Apriori, FP-growth, SON hoặc kết hợp phù hợp. Mô tả cách chia dữ liệu, kết quả trung gian, xác minh số đếm toàn cục và xử lý phân bố lệch. Nếu dùng SON, giải thích ngưỡng hỗ trợ cục bộ và vì sao không bỏ sót tập mục phổ biến toàn cục.
+\ask{4}{Đánh giá giá trị kinh doanh}{2}Mô tả một cách đánh giá ngoại tuyến theo thứ tự thời gian và một thí nghiệm trực tuyến có chỉ số chính cùng các chỉ số kiểm soát rủi ro. Giải thích vì sao riêng một liên hệ mạnh chưa đủ chứng minh rằng việc hiển thị gợi ý khiến khách mua thêm.
+\submit{Báo cáo thiết kế tối đa ba trang, kèm bảng tính sáu luật. Không cần dữ liệu vận hành thực hoặc cài đặt. Tệp \code{hw02_pair_counts.csv}.}

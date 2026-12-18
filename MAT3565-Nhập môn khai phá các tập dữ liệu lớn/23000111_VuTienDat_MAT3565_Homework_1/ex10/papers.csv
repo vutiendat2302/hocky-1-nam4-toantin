@@ -1,0 +1,9 @@
+paper_id,title,topic,shingles,illustrative_relevance
+P1,Text LSH preprint,LSH,1|2|3|4|5|6|7|8|9,
+P2,Text LSH revision,LSH,1|2|3|4|5|6|7|8|10,
+P3,Graph Communities,Graphs,,
+P4,Citation Ranking,Graphs,,0.81
+P5,Distinct Counting,Streams,,0.83
+P6,MinHash Bands,LSH,,
+P7,Node Embeddings,Graphs,,0.86
+P8,Collaborative Filtering,Recommendations,,0.68

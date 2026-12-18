@@ -1,0 +1,102 @@
+% ==============================================================================
+% HÌNH 1.2: CÁC MỐC TIẾP NHẬN VÀ CẬP NHẬT KẾ HOẠCH VẬN CHUYỂN TẠI VSICO
+% ==============================================================================
+
+\begin{figure}[H]
+\centering
+{\linespread{1.15}\selectfont
+\begin{tikzpicture}[
+    x=1cm, y=1cm,
+    font=\footnotesize,
+    stepcircle/.style={
+        circle,
+        minimum size=0.66cm,
+        inner sep=0pt,
+        font=\small\bfseries,
+        text=white
+    },
+    card/.style={
+        rectangle,
+        rounded corners=4pt,
+        line width=0.8pt,
+        text width=4.2cm,
+        minimum height=2.55cm,
+        align=center,
+        inner sep=7pt,
+        fill=hussoftbg
+    },
+    badge/.style={
+        rectangle,
+        rounded corners=3pt,
+        minimum width=3.95cm,
+        minimum height=0.58cm,
+        align=center,
+        font=\footnotesize\bfseries,
+        text=white
+    },
+    timearrow/.style={
+        -{Latex[length=2.3mm, width=1.7mm]},
+        line width=1.2pt,
+        color=husgray
+    }
+]
+
+% Trục thời gian và các nút đánh số
+\node[stepcircle, fill=husnavy]  (s1) at (2.4, 4.55) {1};
+\node[stepcircle, fill=husblue]  (s2) at (7.7, 4.55) {2};
+\node[stepcircle, fill=husgreen] (s3) at (13.0, 4.55) {3};
+
+\draw[timearrow] (s1) -- node[above=2pt, font=\scriptsize\itshape, text=husgray] {Tiếp nhận lệnh đóng} (s2);
+\draw[timearrow] (s2) -- node[above=2pt, font=\scriptsize\itshape, text=husgray] {Phát sinh lệnh bổ sung} (s3);
+
+% Nhãn mốc thời gian
+\node[badge, fill=husnavy]  (b1) at (2.4, 3.65) {14:00 -- Ngày $D-1$};
+\node[badge, fill=husblue]  (b2) at (7.7, 3.65) {17:00 -- Ngày $D-1$};
+\node[badge, fill=husgreen] (b3) at (13.0, 3.65) {Buổi sáng -- Ngày $D$};
+
+% Đường nối từ nút số xuống nhãn mốc
+\draw[line width=0.8pt, color=husnavy]  (s1) -- (b1);
+\draw[line width=0.8pt, color=husblue]  (s2) -- (b2);
+\draw[line width=0.8pt, color=husgreen] (s3) -- (b3);
+
+% Thẻ nội dung mỗi mốc (chiều cao đồng nhất tuyệt đối)
+\node[card, draw=husnavy!60, below=0.18cm of b1] (c1) {%
+    Chốt kế hoạch dự kiến các lệnh trả container cho ngày $D$; xác định nguồn cung vỏ rỗng ban đầu.%
+};
+
+\node[card, draw=husblue!60, below=0.18cm of b2] (c2) {%
+    Chốt kế hoạch lệnh đóng; lập phương án ghép cặp đợt đầu và xác nhận giao xe cho các cặp đã chốt.%
+};
+
+\node[card, draw=husgreen!65, below=0.18cm of b3] (c3) {%
+    Tiếp nhận lệnh đóng bổ sung; tái tối ưu phương án ghép cặp trên phần lệnh còn mở theo tình hình thực tế.%
+};
+
+% Mũi tên hồi tiếp và thanh chú thích căn thẳng hàng ngay dưới đường nối
+\coordinate (fb_mid) at ($(c2.south)!0.5!(c3.south) + (0, -0.52)$);
+\draw[
+    -{Latex[length=2.2mm, width=1.6mm]},
+    line width=1.0pt,
+    densely dashed,
+    color=husorange
+] (c3.south) |- (fb_mid) -| (c2.south);
+
+\node[
+    rectangle,
+    rounded corners=3pt,
+    fill=husorangebg,
+    draw=husorange!70,
+    line width=0.6pt,
+    font=\scriptsize\itshape,
+    text=husorange,
+    inner xsep=9pt,
+    inner ysep=4pt,
+    anchor=north
+] at ($(fb_mid) + (0, -0.14)$)
+    {Tái lập kế hoạch cuốn chiếu: bảo toàn cặp đã giao nhà xe, ghép bổ sung lệnh còn mở};
+
+\end{tikzpicture}
+}
+\caption{Các mốc tiếp nhận và cập nhật kế hoạch vận chuyển container tại VSICO.}
+\label{fig:planning_timeline}
+\end{figure}

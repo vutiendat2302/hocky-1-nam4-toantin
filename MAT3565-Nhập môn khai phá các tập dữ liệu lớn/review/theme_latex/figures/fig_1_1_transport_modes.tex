@@ -1,0 +1,111 @@
+% ==============================================================================
+% HÌNH 1.1: SO SÁNH PHƯƠNG ÁN VẬN CHUYỂN ĐỘC LẬP VÀ GHÉP CẶP LỆNH TRẢ--ĐÓNG
+% ==============================================================================
+
+\begin{figure}[H]
+\centering
+{\linespread{1.1}\selectfont
+\begin{tikzpicture}[
+    x=1cm, y=1cm,
+    font=\footnotesize,
+    nodebox/.style={
+        rectangle,
+        rounded corners=3pt,
+        draw=husnavy,
+        line width=0.8pt,
+        fill=white,
+        minimum height=0.82cm,
+        align=center,
+        inner sep=4pt,
+        font=\footnotesize\bfseries,
+        text=husnavy
+    },
+    depotbox/.style={
+        rectangle,
+        rounded corners=3pt,
+        draw=husorange,
+        line width=0.8pt,
+        fill=husorangebg,
+        minimum height=0.82cm,
+        align=center,
+        inner sep=4pt,
+        font=\footnotesize\bfseries,
+        text=husorange
+    },
+    loaded/.style={
+        -{Latex[length=2.3mm, width=1.7mm]},
+        line width=1.2pt,
+        color=husnavy
+    },
+    empty/.style={
+        -{Latex[length=2.3mm, width=1.7mm]},
+        line width=1.2pt,
+        densely dashed,
+        color=husorange
+    },
+    panel/.style={
+        rectangle,
+        rounded corners=4pt,
+        draw=husborder,
+        line width=0.7pt,
+        fill=hussoftbg
+    },
+    paneltitle/.style={
+        font=\small\bfseries,
+        anchor=west
+    }
+]
+
+% --- KHUNG PHƯƠNG ÁN 1: VẬN CHUYỂN ĐỘC LẬP ---
+\draw[panel] (0, 4.75) rectangle (15.4, 8.75);
+\node[paneltitle, text=husnavy] at (0.3, 8.38) {Phương án 1 --- Vận chuyển độc lập (Hạ rỗng \& Kéo thẳng)};
+
+% Hàng trên: Lệnh trả độc lập
+\node[nodebox, minimum width=2.4cm]  (p1_cang1) at (1.75, 7.30) {Cảng biển};
+\node[nodebox, minimum width=2.4cm]  (p1_khotr) at (7.70, 7.30) {Kho trả hàng};
+\node[depotbox, minimum width=2.7cm] (p1_bai1)  at (13.65, 7.30) {Bãi rỗng (Depot)};
+
+\draw[loaded] (p1_cang1) -- node[above=2pt, font=\scriptsize, text=husnavy] {Container hàng nhập} (p1_khotr);
+\draw[empty]  (p1_khotr) -- node[above=2pt, font=\scriptsize, text=husorange] {Trả vỏ rỗng}
+                             node[below=2pt, font=\scriptsize, text=husgray] {(+ phí hạ rỗng)} (p1_bai1);
+
+% Hàng dưới: Lệnh đóng độc lập
+\node[depotbox, minimum width=2.7cm] (p1_bai2)  at (1.75, 5.55) {Bãi rỗng (Depot)};
+\node[nodebox, minimum width=2.4cm]  (p1_khodg) at (7.70, 5.55) {Kho đóng hàng};
+\node[nodebox, minimum width=2.4cm]  (p1_cang2) at (13.65, 5.55) {Cảng biển};
+
+\draw[empty]  (p1_bai2)  -- node[above=2pt, font=\scriptsize, text=husorange] {Lấy vỏ rỗng}
+                             node[below=2pt, font=\scriptsize, text=husgray] {(+ phí nâng rỗng)} (p1_khodg);
+\draw[loaded] (p1_khodg) -- node[above=2pt, font=\scriptsize, text=husnavy] {Container hàng xuất} (p1_cang2);
+
+% --- KHUNG PHƯƠNG ÁN 2: GHÉP CẶP LỆNH TRẢ--ĐÓNG ---
+\draw[panel, draw=husgreen!55, fill=husgreenbg!55] (0, 1.25) rectangle (15.4, 4.35);
+\node[paneltitle, text=husgreen] at (0.3, 3.98) {Phương án 2 --- Ghép cặp lệnh trả--đóng (\textit{Street-turn})};
+
+\node[nodebox, minimum width=1.9cm] (p2_cang1) at (1.25, 2.75) {Cảng biển};
+\node[nodebox, minimum width=2.1cm] (p2_khotr) at (5.20, 2.75) {Kho trả};
+\node[nodebox, minimum width=2.1cm] (p2_khodg) at (10.20, 2.75) {Kho đóng};
+\node[nodebox, minimum width=1.9cm] (p2_cang2) at (14.15, 2.75) {Cảng biển};
+
+\draw[loaded] (p2_cang1) -- node[above=2pt, font=\scriptsize\bfseries, text=husnavy] {Chặng $a$}
+                             node[below=2pt, font=\scriptsize, text=husgray] {Hàng nhập} (p2_khotr);
+\draw[empty]  (p2_khotr) -- node[above=2pt, font=\scriptsize\bfseries, text=husorange] {Chặng $b$}
+                             node[below=2pt, font=\scriptsize, text=husorange] {Chuyển thẳng vỏ rỗng} (p2_khodg);
+\draw[loaded] (p2_khodg) -- node[above=2pt, font=\scriptsize\bfseries, text=husnavy] {Chặng $c$}
+                             node[below=2pt, font=\scriptsize, text=husgray] {Hàng xuất} (p2_cang2);
+
+\node[font=\scriptsize\itshape, text=husgreen, anchor=center] at (7.7, 1.65)
+    {Loại bỏ hai chặng vận chuyển container rỗng qua bãi trung gian cùng phí nâng--hạ rỗng};
+
+% --- CHÚ GIẢI ---
+\draw[loaded] (2.4, 0.50) -- (3.8, 0.50);
+\node[anchor=west, font=\footnotesize, text=black] at (3.95, 0.50) {Vận chuyển container hàng};
+
+\draw[empty] (8.6, 0.50) -- (10.0, 0.50);
+\node[anchor=west, font=\footnotesize, text=black] at (10.15, 0.50) {Vận chuyển container rỗng};
+
+\end{tikzpicture}
+}
+\caption{So sánh phương án vận chuyển độc lập và phương án ghép cặp lệnh trả--đóng.}
+\label{fig:transport_modes}
+\end{figure}

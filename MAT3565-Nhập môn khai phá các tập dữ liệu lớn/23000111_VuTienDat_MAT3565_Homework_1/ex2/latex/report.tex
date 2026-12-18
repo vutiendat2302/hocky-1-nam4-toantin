@@ -1,0 +1,118 @@
+% !LW recipe = latexmk
+% !TeX program = pdflatex
+\documentclass{article}
+\input{theme}
+\hypersetup{pdftitle={Homework 2 Choose useful associations for an online retailer},
+            pdfauthor={Vũ Tiến Đạt}}
+\newcommand{\ruleof}[2]{$\{\text{#1}\}\to\{\text{#2}\}$}
+
+\begin{document}
+\pagenumbering{alph}
+\cover{2}{Choose useful associations for an online retailer}
+\pagenumbering{arabic}
+
+\section{Audit the current policy (3 marks).}
+Trong $N=10\,000\,000$ giỏ hàng, ngưỡng support $1\%$ tương ứng với $100\,000$ giỏ chứa cả hai sản phẩm. Mỗi chiều của luật còn phải đạt confidence từ $30\%$ trở lên.
+
+\subhead{Dữ liệu trong một tháng}
+Gọi $n(X)$ là số giỏ chứa mặt hàng $X$ và $n(\{X,Y\})$ là số giỏ chứa cả $X$ và $Y$.
+\begin{bang}{llrrr}
+$X$ & $Y$ & $n(X)$ & $n(Y)$ & $n(\{X,Y\})$\\
+\midrule
+Milk & Bread & 600\,000 & 800\,000 & 240\,000\\
+Smartphone & Phone case & 8\,000 & 20\,000 & 4\,800\\
+Bottled water & Snack & 2\,000\,000 & 1\,500\,000 & 270\,000\\
+\end{bang}
+Với luật $\{X\}\to\{Y\}$, đặt $m=n(\{X,Y\})$. Ta tính
+\[
+  \mathrm{supp}=\frac{m}{N},\qquad
+  \mathrm{conf}=\frac{m}{n(X)},\qquad
+  \mathrm{lift}=\frac{\mathrm{conf}}{n(Y)/N}=\frac{Nm}{n(X)n(Y)}.
+\]
+Ví dụ, với \ruleof{Milk}{Bread}, ta có
+\[
+  \mathrm{supp}=\frac{240\,000}{10\,000\,000}=0.024,\quad
+  \mathrm{conf}=\frac{240\,000}{600\,000}=0.40,\quad
+  \mathrm{lift}=\frac{0.40}{0.08}=5.
+\]
+
+\subhead{Kết quả xét cả hai chiều của từng cặp}
+\begin{bang}{lrrrc}
+Luật & Support & Confidence & Lift & Kết quả\\
+\midrule
+\ruleof{Milk}{Bread}          & 0.024000 & 0.4000 &   5.0000 & \textbf{Đạt}\\
+\ruleof{Bread}{Milk}          & 0.024000 & 0.3000 &   5.0000 & \textbf{Đạt}\\
+\midrule
+\ruleof{Smartphone}{Phone case} & 0.000480 & 0.6000 & 300.0000 & Loại\\
+\ruleof{Phone case}{Smartphone} & 0.000480 & 0.2400 & 300.0000 & Loại\\
+\midrule
+\ruleof{Bottled water}{Snack} & 0.027000 & 0.1350 &   0.9000 & Loại\\
+\ruleof{Snack}{Bottled water} & 0.027000 & 0.1800 &   0.9000 & Loại\\
+\end{bang}
+
+\textbf{Hai luật được giữ.} Cả hai chiều giữa \textit{Milk} và \textit{Bread} đều đạt. Khi đảo chiều, support và lift giữ nguyên. Với \ruleof{Bread}{Milk}, confidence bằng $240\,000/800\,000=30\%$, vừa đủ đạt ngưỡng.
+
+\textbf{Cơ hội bị bỏ sót.} Chỉ $8\,000$ giỏ có \textit{Smartphone}. Dù tất cả đều có \textit{Phone case}, cặp này vẫn không thể đạt $100\,000$ giỏ. Trong mẫu, $4\,800/8\,000=60\%$ giỏ có \textit{Smartphone} chứa \textit{Phone case}, gấp 300 lần mức chung $0.2\%$. Cửa hàng có thể thử gợi ý phụ kiện tương thích. Chiều ngược lại chỉ đạt confidence $24\%$.
+
+\textbf{Cặp phổ biến có thể có liên hệ âm.} Nếu độc lập, số giỏ kỳ vọng chứa cả \textit{Bottled water} và \textit{Snack} là $2\,000\,000\times 0.15=300\,000$. Thực tế chỉ có $270\,000$ giỏ. Cặp này có support cao nhất bảng nhưng lift chỉ bằng $0.9<1$.
+
+\newpage
+\linespread{1.04}\selectfont
+\section{Define the mining data (2 marks).}
+Chọn một đơn hàng hoàn tất làm một giỏ. Mỗi dòng hàng có các trường sau.
+\begin{bang}{ll}
+Nhóm & Trường dữ liệu\\
+\midrule
+Đơn hàng & \texttt{order\_id, completed\_at, status}\\
+Sản phẩm & \texttt{product\_id, variant\_id, category\_id}\\
+Giao và trả hàng & \texttt{qty\_delivered, qty\_returned, returned\_at}\\
+Khuyến mãi & \texttt{promotion\_id, bundle\_id}\\
+\end{bang}
+
+\textbf{Chốt giỏ theo thời gian.} Mỗi ngày, lấy các đơn hoàn tất trong một tháng gần nhất và bỏ đơn bị hủy. Trừ số lượng đã trả tính đến thời điểm chốt, bỏ dòng có số lượng ròng không dương và loại giỏ rỗng. Tính lại $N$ trên các giỏ hợp lệ. Mua nhiều đơn vị cùng sản phẩm trong một giỏ chỉ tính một lần.
+
+\textbf{Sản phẩm và danh mục.} Gộp các biến thể chỉ khác màu về cùng mã sản phẩm. Giữ thông tin mẫu máy để loại \textit{Phone case} không tương thích. Khai phá riêng tập mã sản phẩm và tập mã danh mục. Luật sản phẩm dùng để gợi ý trực tiếp, luật danh mục giúp tìm ứng viên cho sản phẩm ít dữ liệu. Tách hai cấp tránh sinh luật hiển nhiên từ sản phẩm sang danh mục của chính nó.
+
+\textbf{Khuyến mãi.} Đánh dấu giỏ có khuyến mãi và so sánh confidence trong và ngoài đợt giảm giá. Loại các cặp buộc mua chung khỏi danh sách gợi ý tự nguyện.
+
+\subhead{Ngưỡng đề xuất cho sản phẩm hiếm, giá cao}
+Giữ chính sách cũ cho các cặp thông thường. Riêng các cặp thiết bị và phụ kiện tương thích, thử ngưỡng $1\,000$ giỏ chung trên toàn bộ $N$ giỏ, ít nhất $2\,000$ giỏ chứa vế trái, confidence $\ge 0.30$ và lift $>1$. Khi đó \ruleof{Smartphone}{Phone case} đạt cả bốn điều kiện, còn chiều ngược lại trượt confidence.
+
+Nếu chỉ 2 giỏ có $X$ và cả hai đều có $Y$, thêm một giỏ chỉ có $X$ sẽ làm confidence giảm từ $100\%$ xuống $66.67\%$. Ngưỡng đếm giúp hạn chế biến động này. Hạ support làm tăng số ứng viên, chi phí đếm và nguy cơ chọn nhầm liên hệ ngẫu nhiên. Vì vậy chỉ hạ ngưỡng cho nhóm trên và kiểm tra độ ổn định qua từng tuần.
+
+\section{Design a scalable workflow (3 marks).}
+Chọn \textbf{SON kết hợp Apriori} để khai phá các cặp trên 20 máy, mỗi máy có 8 GiB RAM. Với $50\,000$ mã sản phẩm, có $\binom{50\,000}{2}=1\,249\,975\,000$ cặp. Chỉ riêng bộ đếm 8 byte cho mỗi cặp đã cần khoảng $9.31$ GiB. SON cho phép mỗi máy tìm ứng viên trên phần dữ liệu của mình trước khi đếm lại trên toàn hệ thống.
+
+\textbf{Phân vùng.} Băm theo \texttt{order\_id} để giữ nguyên từng giỏ. Nếu chia đều, mỗi máy nhận $500\,000$ giỏ. Phân bổ các giỏ dài theo số cặp cần xét để tránh dồn việc vào một máy. Nếu dữ liệu vượt RAM, chia tiếp thành các phần nhỏ vừa bộ nhớ.
+
+\newpage
+\subhead{Lượt 1. Tìm ứng viên cục bộ}
+Với ngưỡng đếm toàn cục $s$, phân vùng $j$ có $n_j$ giỏ dùng ngưỡng $s_j=\lceil s\,n_j/N\rceil$. Khi chia đều thành 20 phần, mỗi phần dùng ngưỡng $s/20$.
+\begin{bang}{lrrr}
+Nhóm cặp & Support tối thiểu & $s$ & $s_j$ khi chia đều\\
+\midrule
+Thông thường & $1\%$ & 100\,000 & 5\,000\\
+Thiết bị và phụ kiện & $0.01\%$ & 1\,000 & 50\\
+\end{bang}
+Với từng ngưỡng, Apriori đếm các mục đơn để lấy $L_1$, ghép các cặp hợp lệ thành $C_2$ rồi đếm để lấy $L_2$ cục bộ. Hợp các $L_2$ và loại trùng để thu được tập ứng viên toàn cục.
+
+\textbf{Vì sao không bỏ sót?} Nếu cặp $I$ trượt ở mọi phân vùng thì số đếm nguyên $c_j(I)<\lceil s\,n_j/N\rceil$ kéo theo $c_j(I)<s\,n_j/N$. Cộng trên tất cả phân vùng,
+\[
+  \sum_j c_j(I)<\frac{s}{N}\sum_j n_j=s.
+\]
+Vậy mọi cặp đạt ngưỡng toàn cục đều phải đạt ngưỡng ở ít nhất một phân vùng.
+
+\subhead{Lượt 2. Xác minh toàn cục và xử lý dữ liệu lệch}
+Mỗi máy đếm lại các mục đơn và mọi cặp ứng viên trên phần dữ liệu của mình, kể cả cặp do máy khác tìm thấy. Cộng các số đếm theo khóa, kiểm tra ngưỡng toàn cục rồi tính confidence và lift cho từng chiều. Nếu danh sách quá lớn, chia ứng viên thành các lô theo mã đầu tiên và quét lại dữ liệu cho từng lô.
+
+Với sản phẩm bán chạy, cộng cục bộ trước khi truyền để mỗi máy chỉ gửi một số đếm cho mỗi khóa thay vì gửi từng lần xuất hiện.
+
+\section{Evaluate business value (2 marks).}
+\textbf{Đánh giá ngoại tuyến.} Giả sử có lịch sử đơn hàng chi tiết. Sắp đơn theo thời gian, dùng $60\%$ đầu để khai phá, $20\%$ tiếp để chọn ngưỡng và $20\%$ cuối để kiểm thử. Chỉ dùng thông tin có tại từng mốc. Với mỗi giỏ có ít nhất hai mục, che ngẫu nhiên một mục rồi gợi ý tối đa ba sản phẩm còn hàng, tương thích và chưa có trong giỏ. Nếu thiếu luật, dùng sản phẩm bán chạy phù hợp.
+
+Tính tỷ lệ giỏ tìm lại được mục bị che trong ba gợi ý. So sánh với cách chỉ gợi ý sản phẩm bán chạy trên cùng các giỏ, báo cáo riêng nhóm sản phẩm hiếm.
+
+\textbf{Thử nghiệm A/B.} Chia ngẫu nhiên khách đủ điều kiện vào hai nhóm cố định. Nhóm A dùng giao diện hiện tại, nhóm B thấy thêm gợi ý. Chỉ số chính là lợi nhuận gộp sau trả hàng trên mỗi phiên đủ điều kiện, kể cả phiên không mua. Theo dõi thêm tỷ lệ thanh toán, tỷ lệ trả hàng và độ trễ hiển thị.
+
+Khách mua \textit{Smartphone} có thể đã định mua \textit{Phone case} từ trước. Lift cao chỉ cho biết hai món thường được mua cùng nhau. So sánh tỷ lệ mua thêm giữa hai nhóm ngẫu nhiên mới giúp ước lượng tác động của gợi ý.
+\end{document}

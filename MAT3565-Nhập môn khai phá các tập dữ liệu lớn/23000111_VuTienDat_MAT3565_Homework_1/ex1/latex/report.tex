@@ -1,0 +1,153 @@
+% !LW recipe = latexmk
+% !TeX program = pdflatex
+\documentclass{article}
+\input{theme}
+\hypersetup{pdftitle={Homework 1 Find frequent purchases with Apriori},
+            pdfauthor={Vũ Tiến Đạt}}
+
+\begin{document}
+\pagenumbering{alph}
+\cover{1}{Find frequent purchases with Apriori}
+\pagenumbering{arabic}
+
+\section{Trace the algorithm (3 marks).}
+Gọi $n(X)$ là số giỏ chứa tập $X$. Ngưỡng đếm là $10\times 0.40=4$ giỏ.
+
+\subhead{Mức 1. Đếm từng mặt hàng}
+\begin{bang}{cllrc}
+$C_1$ & Mặt hàng & Mã giỏ chứa mặt hàng & $n$ & Thuộc $L_1$\\
+\midrule
+$\{A\}$ & beer    & T2, T3, T4, T7, T8, T9           & 6 & Có\\
+$\{B\}$ & bread   & T1, T2, T4, T5, T6, T8, T9, T10  & 8 & Có\\
+$\{C\}$ & cola    & T3, T5                           & 2 & Không\\
+$\{D\}$ & diapers & T2, T3, T4, T5, T7, T8, T9, T10  & 8 & Có\\
+$\{E\}$ & eggs    & T1, T2, T6, T10                  & 4 & Có\\
+$\{M\}$ & milk    & T1, T3, T4, T5, T6, T7, T9, T10  & 8 & Có\\
+\end{bang}
+Loại $\{C\}$ vì $2<4$. Khi đó $L_1=\{\{A\},\{B\},\{D\},\{E\},\{M\}\}$.
+
+\subhead{Mức 2. Ghép các cặp}
+Cả 10 cặp đều qua bước tỉa. Ví dụ, $\{A,B\}$ có trong T2, T4, T8, T9 nên $n(\{A,B\})=4$.
+\begin{bang}{lccccc}
+$C_2$ & $\{A,B\}$ & $\{A,D\}$ & $\{A,E\}$ & $\{A,M\}$ & $\{B,D\}$\\
+$n$ & 4 & 6 & 1 & 4 & 6\\
+\midrule
+$C_2$ & $\{B,E\}$ & $\{B,M\}$ & $\{D,E\}$ & $\{D,M\}$ & $\{E,M\}$\\
+$n$ & 4 & 6 & 2 & 6 & 3\\
+\end{bang}
+Loại $\{A,E\}$, $\{D,E\}$ và $\{E,M\}$ vì số đếm dưới 4.\\
+$L_2=\{\{A,B\},\{A,D\},\{A,M\},\{B,D\},\{B,E\},\{B,M\},\{D,M\}\}$.
+
+\subhead{Mức 3. Ghép các cặp có cùng mục đầu}
+\begin{bang}{lclcl}
+Phép ghép & Bộ ba & Cặp cần kiểm tra & $n$ & Kết quả\\
+\midrule
+$\{A,B\}\cup\{A,D\}$ & $\{A,B,D\}$ & $\{B,D\}\in L_2$    & 4 & Giữ\\
+$\{A,B\}\cup\{A,M\}$ & $\{A,B,M\}$ & $\{B,M\}\in L_2$    & 2 & Loại sau đếm\\
+$\{A,D\}\cup\{A,M\}$ & $\{A,D,M\}$ & $\{D,M\}\in L_2$    & 4 & Giữ\\
+$\{B,D\}\cup\{B,E\}$ & $\{B,D,E\}$ & $\{D,E\}\notin L_2$ & $2^*$ & Tỉa trước đếm\\
+$\{B,D\}\cup\{B,M\}$ & $\{B,D,M\}$ & $\{D,M\}\in L_2$    & 4 & Giữ\\
+$\{B,E\}\cup\{B,M\}$ & $\{B,E,M\}$ & $\{E,M\}\notin L_2$ & $3^*$ & Tỉa trước đếm\\
+\end{bang}
+
+Sau tỉa, $C_3=\{\{A,B,D\},\{A,B,M\},\{A,D,M\},\{B,D,M\}\}$.\\
+Sau đếm, $L_3=\{\{A,B,D\},\{A,D,M\},\{B,D,M\}\}$.
+
+\subhead{Mức 4. Dừng}
+Các tập trong $L_3$ khác tiền tố nên $C_4=L_4=\varnothing$. Có $5+7+3=\mathbf{15}$ tập phổ biến.
+
+\newpage
+\section{Interpret the rules (2 marks).}
+\begingroup
+\linespread{1.00}\small
+\setlength{\parskip}{2pt}
+Chọn một mục $y$ làm vế phải, các mục còn lại tạo thành $X\ne\varnothing$. Tập một mục không sinh luật. Mỗi cặp cho 2 luật, mỗi bộ ba cho 3 luật. Tổng cộng có $7\times2+3\times3=14+9=\mathbf{23}$ luật.
+
+Đặt $n=n(X\cup\{y\})$. Với $\{A,B\}\to\{D\}$ (dòng 15), ta tính được
+\setlength{\belowdisplayskip}{3pt}
+\[
+  \mathrm{supp}=\frac{n}{10}=\frac{4}{10},\quad
+  \mathrm{conf}=\frac{n}{n(X)}=\frac{4}{4},\quad
+  \mathrm{lift}=\frac{\mathrm{conf}}{n(\{y\})/10}=\frac{1}{0.80}=1.2500.
+\]
+\renewcommand{\arraystretch}{0.92}
+\begin{bang}{rcccrrc}
+STT & Luật & $n/n(X)$ & Support & Confidence & Lift & Kết quả\\
+\midrule
+1 & $\{A\}\to \{B\}$ & $4/6$ & 0.4000 & 0.6667 & 0.8333 & Loại\\
+2 & $\{B\}\to \{A\}$ & $4/8$ & 0.4000 & 0.5000 & 0.8333 & Loại\\
+3 & $\{A\}\to \{D\}$ & $6/6$ & 0.6000 & 1.0000 & 1.2500 & \textbf{Đạt}\\
+4 & $\{D\}\to \{A\}$ & $6/8$ & 0.6000 & 0.7500 & 1.2500 & \textbf{Đạt}\\
+5 & $\{A\}\to \{M\}$ & $4/6$ & 0.4000 & 0.6667 & 0.8333 & Loại\\
+6 & $\{M\}\to \{A\}$ & $4/8$ & 0.4000 & 0.5000 & 0.8333 & Loại\\
+7 & $\{B\}\to \{D\}$ & $6/8$ & 0.6000 & 0.7500 & 0.9375 & \textbf{Đạt}\\
+8 & $\{D\}\to \{B\}$ & $6/8$ & 0.6000 & 0.7500 & 0.9375 & \textbf{Đạt}\\
+9 & $\{B\}\to \{E\}$ & $4/8$ & 0.4000 & 0.5000 & 1.2500 & Loại\\
+10 & $\{E\}\to \{B\}$ & $4/4$ & 0.4000 & 1.0000 & 1.2500 & \textbf{Đạt}\\
+11 & $\{B\}\to \{M\}$ & $6/8$ & 0.6000 & 0.7500 & 0.9375 & \textbf{Đạt}\\
+12 & $\{M\}\to \{B\}$ & $6/8$ & 0.6000 & 0.7500 & 0.9375 & \textbf{Đạt}\\
+13 & $\{D\}\to \{M\}$ & $6/8$ & 0.6000 & 0.7500 & 0.9375 & \textbf{Đạt}\\
+14 & $\{M\}\to \{D\}$ & $6/8$ & 0.6000 & 0.7500 & 0.9375 & \textbf{Đạt}\\
+\midrule
+15 & $\{A,B\}\to \{D\}$ & $4/4$ & 0.4000 & 1.0000 & 1.2500 & \textbf{Đạt}\\
+16 & $\{A,D\}\to \{B\}$ & $4/6$ & 0.4000 & 0.6667 & 0.8333 & Loại\\
+17 & $\{B,D\}\to \{A\}$ & $4/6$ & 0.4000 & 0.6667 & 1.1111 & Loại\\
+\addlinespace[2pt]
+18 & $\{A,D\}\to \{M\}$ & $4/6$ & 0.4000 & 0.6667 & 0.8333 & Loại\\
+19 & $\{A,M\}\to \{D\}$ & $4/4$ & 0.4000 & 1.0000 & 1.2500 & \textbf{Đạt}\\
+20 & $\{D,M\}\to \{A\}$ & $4/6$ & 0.4000 & 0.6667 & 1.1111 & Loại\\
+\addlinespace[2pt]
+21 & $\{B,D\}\to \{M\}$ & $4/6$ & 0.4000 & 0.6667 & 0.8333 & Loại\\
+22 & $\{B,M\}\to \{D\}$ & $4/6$ & 0.4000 & 0.6667 & 0.8333 & Loại\\
+23 & $\{D,M\}\to \{B\}$ & $4/6$ & 0.4000 & 0.6667 & 0.8333 & Loại\\
+\end{bang}
+Cả 23 luật đều có support $\ge 0.40$. Với confidence $\ge 0.70$, có \textbf{11 luật đạt} và \textbf{12 luật bị loại}.
+
+\textbf{Gợi ý mua thêm.} Với $\{E\}\to\{B\}$, tỷ lệ có \textit{bread} trong các giỏ có \textit{eggs} là $4/4=100\%$, so với mức chung $80\%$. Khi giỏ có \textit{eggs} nhưng chưa có \textit{bread}, thử gợi ý \textit{bread} cho một nửa số khách chọn ngẫu nhiên. So sánh tỷ lệ mua \textit{bread} của hai nhóm để đánh giá hiệu quả.
+
+\textbf{Dự trù tồn kho.} Với $\{A\}\to\{D\}$, cả 6 giỏ có \textit{beer} đều có \textit{diapers}. Trước khi giảm giá \textit{beer}, nên kiểm tra tồn kho \textit{diapers} và thời gian giao hàng. Cần dựa vào số gói bán ra trong các đợt tương tự để tính lượng nhập vì mỗi giỏ có thể chứa nhiều gói.
+
+\subhead{Vì sao cần lift?}
+Confidence đo tỷ lệ giỏ có $y$ trong nhóm giỏ chứa $X$. Lift chia tỷ lệ đó cho tỷ lệ giỏ có $y$ trên toàn bộ dữ liệu. Lift bằng 1 khi hai tỷ lệ bằng nhau.
+
+Với $\{B\}\to\{M\}$ (dòng 11), tỷ lệ có \textit{milk} trong các giỏ có \textit{bread} là $6/8=75\%$, thấp hơn mức chung $8/10=80\%$ tới 5 điểm phần trăm. Do đó, lift $=0.75/0.80=0.9375<1$.
+
+Luật $\{D\}\to\{A\}$ (dòng 4) cũng có confidence $75\%$, nhưng chỉ $60\%$ số giỏ có \textit{beer}. Lift $=0.75/0.60=1.2500$ cho thấy tỷ lệ mua \textit{beer} trong nhóm mua \textit{diapers} cao hơn mức chung $25\%$. Nếu chỉ nhìn confidence, ta sẽ bỏ qua sự khác biệt này.
+\par\endgroup
+
+\section{Implement and verify (3 marks).}
+Hàm \texttt{apriori} trong \texttt{solution.py} ghép hai tập phổ biến cùng tiền tố. Một ứng viên kích thước $k+1$ chỉ được đếm khi mọi tập con kích thước $k$ đều thuộc $L_k$. Nếu hết ứng viên, hàm trả về các tập đã tìm được.
+
+Vét cạn $2^6-1=63$ tập con khác rỗng trên 10 giỏ, giữ các tập có số đếm từ 4 trở lên. Lệnh \texttt{assert freq == exact} xác nhận cả hai cách tìm được cùng \textbf{15 tập phổ biến} với số đếm trùng khớp cho từng tập.
+
+\section{Measure growth (2 marks).}
+Tệp \texttt{generate\_scale\_data.py} sinh dữ liệu giỏ hàng với seed 3565 và 3566. Mỗi giỏ gồm 8 lượt rút có hoàn lại, bỏ trùng và thêm bộ $\{10,11,12\}$ với xác suất $5\%$.
+
+Đặt support tối thiểu bằng $0.02$ và \textbf{chủ động giới hạn ở 3 mục}. Hai ngưỡng đếm tương ứng là 200 và 2.000 giỏ.
+
+\subhead{Số ứng viên theo từng mức}
+\begin{bang}{rrrrrr}
+Số giỏ & $k$ & Sau ghép$^*$ & Bị tỉa & Được đếm & Phổ biến\\
+\midrule
+10.000 & 1 & 500 & 0 & 500 & 76\\
+       & 2 & 2.850 & 0 & 2.850 & 40\\
+       & 3 & 230 & 192 & 38 & 4\\
+\midrule
+100.000 & 1 & 500 & 0 & 500 & 74\\
+        & 2 & 2.701 & 0 & 2.701 & 41\\
+        & 3 & 231 & 190 & 41 & 4\\
+\end{bang}
+
+{\small $^*$ Ở mức 1, lấy số mặt hàng phân biệt làm số ứng viên ban đầu.}\par
+
+\subhead{Thời gian và bộ nhớ}
+\begin{bang}{rrr}
+Số giỏ & Thời gian (giây) & Bộ nhớ đỉnh tăng thêm (MiB)\\
+\midrule
+10.000  & 0.0417 & 0.4142\\
+100.000 & 0.3632 & 0.2992\\
+\end{bang}
+Đo riêng bằng \texttt{perf\_counter} và \texttt{tracemalloc}, chỉ tính phần chạy Apriori sau khi đọc dữ liệu. Máy dùng Intel Core i7-1165G7, RAM 18.7 GiB, Ubuntu 26.04, Python 3.14.4 và NumPy 2.3.5.
+
+\textbf{Nhận xét.} Khi số giỏ tăng 10 lần, thời gian tăng 8.7 lần. Chi phí chính là duyệt từng giỏ để sinh và kiểm tra các cặp, bộ ba. Có thể lưu danh sách mã giỏ theo mặt hàng rồi giao các danh sách để đếm ứng viên.
+\end{document}

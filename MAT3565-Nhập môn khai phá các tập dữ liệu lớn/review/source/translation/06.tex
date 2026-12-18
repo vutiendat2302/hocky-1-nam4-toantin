@@ -1,0 +1,28 @@
+% !TeX root = main.tex
+\problem{6}{Dự đoán điểm bằng lọc cộng tác}{Hệ gợi ý • Thực hành}{4–5}
+Một dịch vụ phát trực tuyến lưu điểm đánh giá từ 1 đến 5. Dấu gạch ngang chỉ điểm chưa quan sát, không phải số 0. Hãy dự đoán điểm U1 sẽ cho D và F bằng lọc cộng tác theo người dùng (user-based collaborative filtering).
+\tstart{ccccccc}
+Người dùng & A & B & C & D & E & F\\
+U1&5&4&1&–&2&–\\
+U2&5&5&1&2&–&1\\
+U3&4&4&2&1&2&2\\
+U4&1&2&5&5&4&5\\
+U5&2&1&4&4&5&4\\
+U6&4&3&2&5&1&4\tend
+Tính trung bình của mỗi người trên tất cả điểm huấn luyện đã quan sát của họ. Khi tính tương đồng, chỉ xét hai vector trên tập mục cùng được đánh giá $I(u,v)$, nhưng trừ mỗi điểm cho trung bình của người đó trên toàn bộ mục huấn luyện đã quan sát. Cần có ít nhất hai mục chung. Đặt độ tương đồng bằng 0 nếu không đủ hoặc mẫu số bằng 0.
+\[
+d_{ui}=r_{ui}-\mu_u,\qquad
+s(u,v)=\frac{\sum_{i\in I(u,v)}d_{ui}d_{vi}}
+{\sqrt{\sum_{i\in I(u,v)}d_{ui}^2}\sqrt{\sum_{i\in I(u,v)}d_{vi}^2}}.
+\]
+Với từng mục cần dự đoán, chọn riêng tối đa hai người khác đã chấm mục đó và có độ tương đồng dương nghiêm ngặt. Sắp giảm dần theo độ tương đồng, phá hòa theo mã người dùng. Gọi tập hàng xóm là $N(u,i)$. Nếu rỗng, dự đoán bằng trung bình của người cần dự đoán. Giới hạn điểm về đoạn $[1,5]$.
+\[
+\widehat r_{ui}=\mu_u+
+\frac{\sum_{v\in N(u,i)}s(u,v)(r_{vi}-\mu_v)}
+{\sum_{v\in N(u,i)}|s(u,v)|}.
+\]
+\ask{1}{Tính quan hệ giữa người dùng}{2}Tính sáu giá trị trung bình và độ tương đồng của U1 với năm người còn lại. Trình bày tập mục chung, tử và mẫu cho một trường hợp dương và một trường hợp âm.
+\ask{2}{Đưa ra gợi ý}{3}Chỉ ra hàng xóm được chọn và từng đóng góp có trọng số cho D và F. Tính hai điểm dự đoán và xếp hạng hai mục cho U1. So với mốc dự đoán bằng trung bình người dùng và giải thích vì sao không được điền 0 cho điểm chưa quan sát.
+\ask{3}{Đánh giá không rò rỉ dữ liệu}{3}Đồng thời loại bốn ô (U1,B), (U2,D), (U3,F), (U6,A). Tính lại toàn bộ trung bình, độ tương đồng và hàng xóm chỉ từ ma trận huấn luyện còn lại. Dự đoán bốn điểm đã giữ riêng. Báo cáo MAE và RMSE cho lọc cộng tác và mốc trung bình người dùng. Chỉ dùng điểm thật đã tách để chấm kết quả.
+\ask{4}{Giải thích hạn chế}{2}Cài đặt phép tính và thảo luận hai hạn chế có căn cứ từ ví dụ nhỏ này. Giải thích điều gì thay đổi khi có người dùng mới hoặc một mục chưa có đánh giá. Nêu cách dự phòng cụ thể cho mỗi trường hợp.
+\submit{Bảng tính, bốn dự đoán kiểm thử, hai chỉ số sai số, mã và thảo luận ngắn. Tệp \code{hw06_ratings.csv} và \code{hw06_holdout.csv}. Tự cài đặt trung bình, độ tương đồng và quy tắc dự đoán. Được dùng NumPy.}

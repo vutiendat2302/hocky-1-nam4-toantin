@@ -1,0 +1,27 @@
+% ==============================================================================
+% STT 9: MỞ ĐẦU
+% ==============================================================================
+
+\phantomsection
+\section*{Mở đầu}
+\addcontentsline{toc}{section}{Mở đầu}
+
+Trong bối cảnh thương mại quốc tế và hoạt động xuất nhập khẩu tăng trưởng mạnh, hiệu quả của chuỗi vận tải container đa phương thức phụ thuộc lớn vào công tác tổ chức vận tải container đường bộ cự ly ngắn (\textit{container drayage}) giữa hệ thống cảng biển, bãi lưu chứa và mạng lưới kho hàng nội địa. Một trong những nguồn gây lãng phí lớn nhất ở công đoạn này là hoạt động luân chuyển container rỗng hai chiều qua bãi trung gian khi các lệnh nhập hàng và lệnh xuất hàng được điều phối độc lập.
+
+Tại Công ty Cổ phần Hàng hải VSICO, với lưu lượng khai thác hàng trăm lệnh vận chuyển container mỗi ngày trên cả hai miền Bắc và Nam, việc nâng cao tỷ lệ ghép cặp lệnh trả--đóng (tái sử dụng trực tiếp container rỗng) mang lại ý nghĩa thiết thực trong việc cắt giảm quãng đường vận chuyển container rỗng, tiết kiệm chi phí nâng hạ và tối ưu năng lực khai thác đội xe. Tuy nhiên, cơ chế gợi ý điều phối hiện hành dựa trên thuật toán tham lam duyệt tuần tự từng lệnh chưa khai thác hết tiềm năng tối ưu trên toàn bộ tập lệnh, đồng thời gặp nhiều thách thức khi các lệnh bổ sung liên tục phát sinh và cần tái lập kế hoạch theo thời gian thực mà không làm xáo trộn các phương án đã cam kết với nhà xe.
+
+Xuất phát từ nhu cầu thực tiễn và nền tảng lý thuyết tối ưu hóa tổ hợp, khóa luận lựa chọn đề tài \textbf{``Tối ưu hóa ghép cặp lệnh trả--đóng và điều phối vận tải container theo thời gian thực tại VSICO''} với các mục tiêu chính sau:
+\begin{itemize}
+    \item Hệ thống hóa cơ sở lý thuyết về bài toán vận tải container đường bộ cự ly ngắn, tái sử dụng container rỗng và điều phối động; phân tích đặc thù quy trình cùng các ràng buộc nghiệp vụ tại VSICO.
+    \item Xây dựng mô hình tối ưu hóa toàn cục cho bài toán ghép cặp lệnh trả--đóng và thiết kế cơ chế tái tối ưu cuốn chiếu theo thời gian thực bảo toàn các cam kết điều phối đã xác nhận.
+    \item Triển khai thực nghiệm đối chứng trên tập dữ liệu giả lập có kiểm soát nhằm đánh giá mức cải thiện về tỷ lệ ghép cặp, quãng đường vận chuyển container rỗng, tổng chi phí vận hành và tốc độ xử lý so với phương pháp tham lam hiện hành.
+\end{itemize}
+
+Phạm vi nghiên cứu tập trung vào hoạt động điều phối container đường bộ theo ngày và theo miền khai thác của doanh nghiệp, sử dụng dữ liệu giả lập xây dựng sát cấu trúc thực tế nhằm bảo đảm tính khách quan và yêu cầu bảo mật thông tin.
+
+Ngoài phần Mở đầu, Kết luận, Tài liệu tham khảo và Phụ lục, nội dung chính của khóa luận được tổ chức thành ba chương:
+\begin{itemize}
+    \item \textbf{Chương 1. Tổng quan nghiên cứu:} Trình bày bối cảnh ngành vận tải container đường bộ và cơ sở học thuật, bối cảnh vận hành thực tiễn tại VSICO, các hạn chế của quy trình điều phối hiện hành và tổng quan các hướng tiếp cận nghiên cứu liên quan.
+    \item \textbf{Chương 2. Mô hình toán học và phương pháp giải:} Chuẩn hóa hệ thống ràng buộc nghiệp vụ, thiết lập mô hình toán học cho bài toán ghép cặp toàn cục, xây dựng cơ chế tái lập kế hoạch theo thời gian thực và trình bày thuật toán giải cùng mốc đối chứng.
+    \item \textbf{Chương 3. Thực nghiệm và đánh giá kết quả:} Trình bày thiết kế kịch bản dữ liệu giả lập, kết quả thực nghiệm đối chứng định lượng, phân tích đánh đổi chi phí--quãng đường rỗng và đánh giá khả năng đáp ứng các yêu cầu triển khai thực tế.
+\end{itemize}

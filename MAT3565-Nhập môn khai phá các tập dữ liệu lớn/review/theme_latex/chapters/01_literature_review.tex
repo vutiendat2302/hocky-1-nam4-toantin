@@ -1,0 +1,90 @@
+% ==============================================================================
+% STT 10: CHƯƠNG 1. TỔNG QUAN NGHIÊN CỨU
+% ==============================================================================
+
+\section{Tổng quan nghiên cứu}
+\label{sec:chap1}
+
+\subsection{Bối cảnh ngành và cơ sở học thuật}
+\label{subsec:boi_canh_nganh}
+
+Trong chuỗi vận tải container đa phương thức (\textit{intermodal container transport}), vận tải container đường bộ cự ly ngắn (\textit{container drayage}) đảm nhiệm vai trò kết nối cảng biển và bãi container với kho của khách hàng ở chặng đầu và chặng cuối của hành trình giao nhận. Mặc dù chỉ chiếm tỷ trọng nhỏ trong tổng cự ly vận chuyển, công đoạn này có thể chiếm khoảng 25--40\% tổng chi phí của toàn bộ chuỗi vận tải đa phương thức (theo tổng quan của Chen và cộng sự~\cite{Chen2022}, dẫn lại kết quả của Macharis và Bontekoning, 2004).
+
+Một trong những nguyên nhân trực tiếp làm gia tăng chi phí vận hành là hoạt động vận chuyển container rỗng giữa kho khách hàng và bãi container trung gian (\textit{depot}). Theo quy trình khai thác truyền thống, container hàng nhập sau khi dỡ hàng tại kho khách hàng được vận chuyển trở về bãi để hạ rỗng. Ở chiều ngược lại, các lệnh xuất hàng lại yêu cầu điều xe ra bãi nâng vỏ rỗng rồi vận chuyển đến kho để đóng hàng. Khi hai loại yêu cầu này được thực hiện tách rời, hệ thống phát sinh thêm các chặng vận chuyển container rỗng (khác với chặng xe đầu kéo chạy không tải không mang vỏ), kéo theo chi phí nâng hạ tại bãi, tiêu hao nhiên liệu và giảm thời gian khai thác hữu ích của phương tiện.
+
+Phương thức tái sử dụng trực tiếp container rỗng (\textit{street-turn}), hay ghép cặp lệnh trả--đóng, cho phép điều chuyển trực tiếp vỏ container sau khi dỡ hàng tại kho trả sang kho đóng hàng xuất gần đó mà không phải đưa qua bãi trung gian. Nghiên cứu nền tảng của Jula và cộng sự~\cite{Jula2006} cho thấy chiến lược tái sử dụng container rỗng giúp giảm đáng kể quãng đường vận chuyển container rỗng, cắt giảm chi phí logistics, nâng cao hiệu suất sử dụng phương tiện và góp phần giảm áp lực ùn tắc giao thông tại khu vực quanh cảng biển.
+
+Tuy nhiên, trong môi trường khai thác thực tế, bài toán ghép cặp không chỉ giới hạn ở kịch bản tĩnh với tập hợp yêu cầu đã biết trước toàn bộ. Các lệnh vận chuyển thường phát sinh dần hoặc biến động theo từng mốc thời gian trong ngày kèm theo những khung thời gian phục vụ và thời hạn hạ bãi chặt chẽ~\cite{Jia2022}. Bên cạnh yếu tố động, quyết định ghép cặp còn phải thỏa mãn đồng thời nhiều ràng buộc tương thích về kích cỡ container, chủng loại thiết bị và đặc tính hàng hóa~\cite{BustosCoral2025}. Do đó, bài toán nghiên cứu không chỉ dừng lại ở việc xây dựng mô hình ghép cặp tối ưu toàn cục cho một tập lệnh cố định, mà còn đòi hỏi một cơ chế điều phối có khả năng cập nhật và tái tối ưu kế hoạch theo thời gian thực, thích ứng kịp thời với các biến động trong vận hành.
+
+\subsection{Bối cảnh thực tiễn tại VSICO}
+\label{subsec:boi_canh_vsico}
+
+Qua khảo sát quy trình nghiệp vụ điều phối vận tải container đường bộ tại Công ty Cổ phần Hàng hải VSICO, hệ thống vận hành của doanh nghiệp có quy mô lớn với mạng lưới kho hàng và đối tác vận tải trải rộng trên cả hai miền Bắc và Nam. Các thông số khái quát về quy mô khai thác được tổng hợp trong Bảng~\ref{tab:vsico_scale}.
+
+\begin{table}[H]
+    \centering
+    \caption{Quy mô hoạt động vận tải container đường bộ tại VSICO.}
+    \label{tab:vsico_scale}
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{@{} >{\raggedright\arraybackslash}p{6.6cm} >{\raggedright\arraybackslash}p{8.4cm} @{}}
+        \toprule
+        \textbf{Chỉ tiêu} & \textbf{Quy mô hoạt động} \\
+        \midrule
+        Số lượng lệnh vận chuyển & Khoảng 400--500 lệnh/ngày tại mỗi miền \\
+        Khu vực cảng khai thác chính & Cụm cảng Hải Phòng (miền Bắc) và TP. Hồ Chí Minh (miền Nam) \\
+        Đơn vị giao nhận vận tải (\textit{Forwarder}) & 5 đơn vị, gồm VSICO Log và 4 đơn vị VEX \\
+        Nhà xe đối tác & Khoảng 167 nhà xe \\
+        Mạng lưới kho hàng & Hơn 1.000 kho trên toàn quốc \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Trong thực tiễn điều phối tại doanh nghiệp, các lệnh trả hàng nhập và lệnh đóng hàng xuất được tổ chức theo hai phương thức chính như minh họa tại Hình~\ref{fig:transport_modes}:
+\begin{itemize}
+    \item \textbf{Vận chuyển độc lập:} Đối với lệnh trả, sau khi dỡ hàng tại kho khách hàng, container rỗng được đưa về bãi để hạ rỗng. Đối với lệnh đóng, xe phải di chuyển ra bãi lấy vỏ rỗng, vận chuyển đến kho đóng hàng rồi chở container hàng xuất về cảng (kéo thẳng). Phương án này phát sinh hai chặng vận chuyển container rỗng cùng hai khoản phí nâng, hạ rỗng tại bãi.
+    \item \textbf{Vận chuyển kết hợp (ghép cặp lệnh trả--đóng):} Vỏ container ngay sau khi dỡ hàng tại kho trả được chuyển thẳng tới kho đóng hàng xuất rồi đưa về cảng, tạo thành vòng vận chuyển khép kín gồm ba chặng $a, b, c$ (trong đó chỉ chặng $b$ từ kho trả sang kho đóng là chặng vận chuyển container rỗng), loại bỏ hoàn toàn các chặng ra vào bãi trung gian và phí nâng hạ rỗng tương ứng.
+\end{itemize}
+
+\input{figures/fig_1_1_transport_modes}
+
+Để hình dung tác động kinh tế của phương án ghép cặp, xét một kịch bản chi phí minh họa điển hình (chưa bao gồm thuế VAT) cho một cặp lệnh trả--đóng container 40 feet tại khu vực Hưng Yên. So với phương án chạy độc lập (hạ rỗng và kéo thẳng), việc ghép cặp giúp phía chủ hàng và đơn vị giao nhận tiết kiệm tổng cộng 2.211.904 đồng nhờ cắt giảm phí nâng rỗng, phí hạ rỗng và phần chênh lệch cước lệnh đóng. Tuy nhiên, tại mức hệ số cước kết hợp giả định bằng 45\% đơn giá kéo thẳng, doanh thu cước vận chuyển mà nhà xe nhận được từ lệnh đóng lại thấp hơn 1.837.000 đồng so với phương án kéo thẳng độc lập.
+
+Phân tích ví dụ trên cho thấy lợi ích kinh tế của việc ghép cặp mang tính đa chiều và cần phân biệt rõ giữa \textit{doanh thu cước vận chuyển} với \textit{lợi nhuận thực tế} của nhà xe. Về phía VSICO và các đơn vị giao nhận, mục tiêu trọng tâm là nâng cao tỷ lệ kết hợp và tối thiểu hóa tổng chi phí vận chuyển. Ngược lại, đối với đơn vị sở hữu phương tiện, hiệu quả của chuyến kết hợp phụ thuộc vào tương quan giữa phần doanh thu cước được hưởng, chi phí nhiên liệu và thời gian tiết kiệm được nhờ rút ngắn chặng vận chuyển container rỗng, cũng như số chuyến có hàng khai thác được trên mỗi đầu kéo trong ngày. Vì vậy, bài toán tối ưu hóa cần hướng tới nâng cao hiệu quả vận hành toàn hệ thống, đồng thời tạo cơ sở định lượng để đánh giá sự hài hòa lợi ích giữa các bên tham gia chuỗi vận tải.
+
+\subsection{Hạn chế của quy trình và công cụ điều phối hiện hành}
+\label{subsec:han_che_hien_hanh}
+
+Mặc dù hệ thống quản lý vận tải (TMS) đang vận hành tại VSICO đã tích hợp chức năng gợi ý ghép cặp lệnh trả--đóng, quá trình áp dụng thực tế vẫn bộc lộ ba nhóm hạn chế lớn cần được giải quyết bằng các mô hình toán học và phương pháp tối ưu hóa phù hợp.
+
+\subsubsection{Chưa bảo đảm tính tối ưu trên toàn bộ tập lệnh}
+\label{subsubsec:han_che_tham_lam}
+
+Công cụ gợi ý ghép cặp hiện hành trên hệ thống TMS hoạt động theo nguyên lý của thuật toán tham lam (\textit{greedy heuristic}). Cụ thể, hệ thống sắp xếp và duyệt tuần tự từng lệnh trả theo thứ tự ưu tiên các kho nằm xa cảng trước. Với mỗi lệnh trả đang xét, thuật toán lọc các ứng viên lệnh đóng thỏa mãn ràng buộc cứng, phân tầng theo mức độ ưu tiên địa lý (cùng tỉnh trước, sau đó đến các tỉnh lân cận), rồi chọn ngay ứng viên đứng đầu theo thứ tự độ dài chặng vận chuyển vỏ rỗng $b$, độ dài chặng về cảng $c$ và đơn giá cước. Ngay sau khi ghép, cặp lệnh được khóa cố định và loại khỏi tập ứng viên cho các bước duyệt kế tiếp.
+
+Cách tiếp cận này có ưu điểm là cấu trúc đơn giản, dễ lập trình và thời gian thực thi nhanh. Tuy nhiên, bản chất ra quyết định tối ưu cục bộ ở từng bước không bảo đảm lời giải thu được là tối ưu trên toàn bộ tập lệnh. Trong nhiều tình huống thực tế, một lệnh trả được xử lý sớm có thể chiếm mất lệnh đóng duy nhất khả thi của một lệnh trả khác có ít lựa chọn thay thế hơn, dẫn tới suy giảm tổng số cặp ghép thành công hoặc làm tăng tổng quãng đường vận chuyển container rỗng của cả ngày. Do đó, cần thay thế cơ chế duyệt tuần tự cục bộ bằng mô hình tối ưu hóa có khả năng cân nhắc đồng thời toàn bộ tập lệnh trả và lệnh đóng.
+
+\subsubsection{Khó khăn trong việc cập nhật kế hoạch theo thời gian thực}
+\label{subsubsec:han_che_thoi_gian_thuc}
+
+Trong vận hành thực tế tại VSICO, danh sách lệnh vận chuyển không xuất hiện đầy đủ tại một thời điểm duy nhất mà được hình thành và bổ sung theo nhiều đợt nối tiếp nhau. Chu trình tiếp nhận và cập nhật kế hoạch điển hình cho ngày vận chuyển $D$ diễn ra qua ba mốc chính (minh họa tại Hình~\ref{fig:planning_timeline}):
+\begin{enumerate}
+    \item \textbf{14:00 -- Ngày $D-1$:} Chốt kế hoạch dự kiến các lệnh trả hàng nhập của ngày $D$, hình thành tập nguồn cung vỏ container rỗng ban đầu.
+    \item \textbf{17:00 -- Ngày $D-1$:} Chốt kế hoạch các lệnh đóng hàng xuất ban đầu, chạy ghép cặp và xác nhận giao xe cho các phương án đủ điều kiện.
+    \item \textbf{Buổi sáng -- Ngày $D$:} Tiếp nhận các lệnh đóng phát sinh bổ sung và cập nhật lại phương án điều phối cho phù hợp với trạng thái thực tế.
+\end{enumerate}
+
+\input{figures/fig_1_2_planning_timeline}
+
+Sự xuất hiện của các lệnh bổ sung vào sáng ngày $D$ có thể mở ra những cơ hội ghép cặp mới hiệu quả hơn kế hoạch lập chiều hôm trước. Tuy nhiên, tại thời điểm tái lập kế hoạch, nhiều cặp lệnh đã được chốt và giao cho nhà xe thực hiện, trong khi một số lệnh đơn lẻ dù đã phân công phương tiện nhưng vẫn còn trạng thái mở cho khả năng ghép bổ sung. Nếu hệ thống giải lại toàn bộ bài toán từ đầu mà bỏ qua trạng thái cam kết hiện tại, các thay đổi dây chuyền sẽ gây xáo trộn cho nhà xe và tăng áp lực xử lý cho bộ phận ĐHVT. Ngược lại, nếu đóng băng toàn bộ kế hoạch ban đầu, doanh nghiệp sẽ bỏ lỡ đáng kể cơ hội tiết giảm quãng đường vận chuyển container rỗng. Vì vậy, cần xây dựng cơ chế tái tối ưu cuốn chiếu theo từng đợt sự kiện, vừa bảo toàn nghiêm ngặt các cặp đã cam kết, vừa tận dụng tối đa cơ hội ghép mới trên phần tập lệnh còn đủ điều kiện điều chỉnh.
+
+\subsubsection{Yêu cầu về tính khả thi, tốc độ xử lý và khả năng giải thích}
+\label{subsubsec:han_che_yeu_cau}
+
+Trong bài toán điều phối vận tải thực tế, một lời giải đạt giá trị hàm mục tiêu tốt về mặt lý thuyết chỉ có giá trị ứng dụng khi đáp ứng được các yêu cầu vận hành của bộ phận ĐHVT trong một hệ thống hỗ trợ ra quyết định (\textit{Decision Support System -- DSS}). Cụ thể, giải pháp cần đồng thời thỏa mãn ba tiêu chí cốt lõi:
+\begin{itemize}
+    \item \textbf{Tính khả thi nghiêm ngặt:} Mọi cặp lệnh được đề xuất phải tuân thủ tuyệt đối các ràng buộc cứng về kích cỡ và chủng loại container, điều kiện tái sử dụng vỏ, tương thích hàng hóa, biểu giá tuyến và đặc biệt là chuỗi thời gian bảo đảm container hàng xuất về cảng kịp thời hạn đóng máng (\textit{closing time}) của tàu.
+    \item \textbf{Tốc độ xử lý đáp ứng vận hành:} Với quy mô khoảng 500 lệnh mỗi miền trong ngày, tổng thời gian tính toán cần đạt dưới 60 giây để nhân viên ĐHVT có thể chủ động điều chỉnh dữ liệu, thử nghiệm phương án sửa đổi và chạy lại nhiều lần trong ca làm việc.
+    \item \textbf{Khả năng giải thích và kiểm soát:} Hệ thống không hoạt động như một ``hộp đen'' thay thế con người mà cung cấp bản kế hoạch nháp kèm căn cứ minh bạch cho từng đề xuất (quãng đường rỗng, thời gian dự phòng trước \textit{closing time}, mức tiết kiệm dự kiến, lý do loại các cặp không đạt và phương án thay thế khả dụng), giúp người điều phối kiểm chứng và phê duyệt trước khi ban hành lệnh chính thức.
+\end{itemize}
+
+Xuất phát từ cơ sở học thuật và những thách thức thực tiễn phân tích ở trên, đề tài \textbf{``Tối ưu hóa ghép cặp lệnh trả--đóng và điều phối vận tải container theo thời gian thực tại VSICO''} được thực hiện nhằm xây dựng mô hình tối ưu hóa toàn cục kết hợp cơ chế tái lập kế hoạch theo thời gian thực, góp phần nâng cao hiệu quả ghép cặp và hỗ trợ bộ phận ĐHVT lập, cập nhật và kiểm soát kế hoạch vận chuyển một cách khoa học và tin cậy.

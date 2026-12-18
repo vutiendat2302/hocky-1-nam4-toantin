@@ -1,0 +1,152 @@
+% ==============================================================================
+% PREAMBLE — KHÓA LUẬN TỐT NGHIỆP (HUS - KHOA TOÁN - CƠ - TIN HỌC)
+% Biên dịch bằng pdfLaTeX + Biber (tương thích chạy cục bộ và Overleaf)
+% ==============================================================================
+
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[fontsize=13pt]{scrextend}
+\usepackage[english, vietnamese]{babel}
+\usepackage[a4paper, top=2.5cm, bottom=2.5cm, left=3.0cm, right=2.0cm]{geometry}
+
+\usepackage{mathptmx}
+\usepackage{indentfirst}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{needspace}
+\usepackage{url}
+
+% Toán học và trích dẫn
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{csquotes}
+\setquotestyle{english}
+
+% Đồ họa vector TikZ (khung bìa và sơ đồ minh họa)
+\usepackage{tikz}
+\usetikzlibrary{calc, arrows.meta, positioning, shapes.geometric, fit, backgrounds}
+
+% Bảng màu học thuật thống nhất cho sơ đồ TikZ
+\definecolor{husnavy}{HTML}{000000}
+\definecolor{husblue}{HTML}{000000}
+\definecolor{huslight}{HTML}{F5F5F5}
+\definecolor{husorange}{HTML}{000000}
+\definecolor{husorangebg}{HTML}{F5F5F5}
+\definecolor{husgreen}{HTML}{000000}
+\definecolor{husgreenbg}{HTML}{F5F5F5}
+\definecolor{husgray}{HTML}{000000}
+\definecolor{husborder}{HTML}{808080}
+\definecolor{hussoftbg}{HTML}{FAFAFA}
+
+% Định dạng đoạn văn và danh sách
+\raggedbottom
+\setlength{\parindent}{1.27cm}
+\linespread{1.5}
+
+\usepackage{enumitem}
+\setlist[itemize,1]{label=--, leftmargin=1.6cm, itemsep=3pt, topsep=4pt}
+\setlist[itemize,2]{label=+, leftmargin=1.0cm, itemsep=2pt}
+\setlist[enumerate,1]{leftmargin=1.6cm, itemsep=3pt, topsep=4pt}
+
+% Chuẩn hóa tên các danh mục theo cấu trúc khóa luận
+\addto\captionsvietnamese{%
+    \renewcommand{\contentsname}{Mục lục}%
+    \renewcommand{\listfigurename}{Danh mục hình vẽ}%
+    \renewcommand{\listtablename}{Danh mục bảng biểu}%
+}
+
+% Tùy chỉnh Mục lục, Danh mục hình vẽ và bảng biểu
+\usepackage{tocloft}
+\setlength{\cftbeforesecskip}{8pt}
+\setlength{\cftbeforesubsecskip}{3pt}
+\setlength{\cftbeforesubsubsecskip}{2pt}
+\setlength{\cftbeforefigskip}{8pt}
+\setlength{\cftbeforetabskip}{8pt}
+
+% Header & Footer
+\usepackage{fancyhdr}
+\setlength{\headheight}{18pt}
+\pagestyle{fancy}
+\tocloftpagestyle{fancy}
+
+\fancyhf{}
+\fancyhead[L]{\small\textit{Tối ưu hóa ghép cặp lệnh trả--đóng và điều phối vận tải container tại VSICO}}
+\fancyhead[C]{}
+\fancyhead[R]{}
+\fancyfoot[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Chú thích hình vẽ và bảng biểu
+\usepackage{caption}
+\captionsetup{
+    justification=centering,
+    font=it,
+    labelfont=bf,
+    skip=8pt
+}
+\captionsetup[table]{position=top}
+\captionsetup[figure]{position=bottom}
+
+% Tài liệu tham khảo (BibLaTeX + Biber, chuẩn IEEE)
+\usepackage[backend=biber, style=ieee, language=english, autolang=none]{biblatex}
+\appto\bibsetup{\raggedright}
+\DeclareLanguageMapping{vietnamese}{english}
+\addbibresource{reference.bib}
+
+% Siêu liên kết (nạp sau biblatex)
+\usepackage[plainpages=false, pdfpagelabels=true]{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=black,
+    urlcolor=black,
+    pdftitle={Tối ưu hóa ghép cặp lệnh trả--đóng và điều phối vận tải container theo thời gian thực tại VSICO},
+    pdfauthor={Vũ Tiến Đạt}
+}
+
+% Đánh số hình vẽ và bảng biểu theo Chương (1.1, 1.2, 2.1, ...)
+\makeatletter
+\@addtoreset{figure}{section}
+\@addtoreset{table}{section}
+\makeatother
+\renewcommand{\thefigure}{\arabic{section}.\arabic{figure}}
+\renewcommand{\thetable}{\arabic{section}.\arabic{table}}
+
+% Tiền tố "Hình " và "Bảng " trong Danh mục hình vẽ / bảng biểu
+\renewcommand{\cftfigpresnum}{Hình\ }
+\renewcommand{\cftfigaftersnum}{.}
+\setlength{\cftfignumwidth}{5.2em}
+\renewcommand{\cfttabpresnum}{Bảng\ }
+\renewcommand{\cfttabaftersnum}{.}
+\setlength{\cfttabnumwidth}{5.2em}
+
+% Định dạng cấp mục Chương 1., 1.1., 1.1.1.
+\renewcommand{\thesection}{Chương \arabic{section}.}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}.}
+\renewcommand{\thesubsubsection}{\arabic{section}.\arabic{subsection}.\arabic{subsubsection}.}
+
+\setlength{\cftsecnumwidth}{6.2em}
+\setlength{\cftsubsecnumwidth}{2.6em}
+\setlength{\cftsubsubsecnumwidth}{3.5em}
+
+% Macro hỗ trợ vẽ khung viền đôi trang bìa và trang phụ bìa
+\newcommand{\drawcoverborder}{%
+    \begin{tikzpicture}[overlay, remember picture]
+        \draw[line width=2.2pt, color=husnavy]
+            ($ (current page.north west) + (2.0cm, -2.0cm) $)
+            rectangle
+            ($ (current page.south east) + (-2.0cm, 2.0cm) $);
+        \draw[line width=0.8pt, color=husnavy]
+            ($ (current page.north west) + (2.18cm, -2.18cm) $)
+            rectangle
+            ($ (current page.south east) + (-2.18cm, 2.18cm) $);
+    \end{tikzpicture}%
+}

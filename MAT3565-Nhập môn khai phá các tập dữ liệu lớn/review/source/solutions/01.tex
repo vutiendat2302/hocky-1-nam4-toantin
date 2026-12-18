@@ -1,0 +1,130 @@
+% !TeX root = main.tex
+\sol{1}{3}{Từ giao dịch đến các cặp phổ biến}
+\refslide{02, trang 4–17 và 31–38. Giáo trình MMDS, mục 6.1–6.2.}
+\hd{Quy ước để kiểm tra bằng tay}
+Chọn thứ tự từ điển trên tên tiếng Anh. Ký hiệu $A$ là beer (bia), $B$ là bread (bánh mì), $C$ là cola, $D$ là diapers (tã), $E$ là eggs (trứng), $M$ là milk (sữa). Viết $AB$ thay cho $\{A,B\}$. Ngưỡng đếm là $\lceil 10\cdot0.40\rceil=4$.
+
+Gọi $T(X)$ là tập mã giỏ chứa đủ $X$. Đếm bằng $|T(X)|$. Vì $X\subseteq Y$ kéo theo $T(Y)\subseteq T(X)$, tập lớn hơn không thể phổ biến hơn tập con. Đó là lý do Apriori có thể tỉa trước khi đếm.
+\hd{Mức 1}
+\tstart{clrc}
+$C_1$ & Mã giỏ & Số đếm & Thuộc $L_1$\\
+$A$ & 2, 3, 4, 7, 8, 9 & 6 & Có\\
+$B$ & 1, 2, 4, 5, 6, 8, 9, 10 & 8 & Có\\
+$C$ & 3, 5 &2 & Không\\
+$D$ & 2, 3, 4, 5, 7, 8, 9, 10 & 8 & Có\\
+$E$ & 1, 2, 6, 10 & 4 & Có\\
+$M$ & 1, 3, 4, 5, 6, 7, 9, 10 & 8 & Có\tend
+Giữ $L_1=\{A,B,D,E,M\}$. Không sinh cặp chứa $C$. Mười cặp còn lại đều qua bước kiểm tra tập con vì hai mục đã thuộc $L_1$.
+\hd{Mức 2}
+\tstart{clrc}
+$C_2$ & Giao hai danh sách mã giỏ & Đếm & Giữ\\
+$AB$ & 2, 4, 8, 9 &4& Có\\
+$AD$ & 2, 3, 4, 7, 8, 9 &6& Có\\
+$AE$ & 2 &1& Không\\
+$AM$ & 3, 4, 7, 9 &4& Có\\
+$BD$ & 2, 4, 5, 8, 9, 10 &6& Có\\
+$BE$ & 1, 2, 6, 10 &4& Có\\
+$BM$ & 1, 4, 5, 6, 9, 10 &6& Có\\
+$DE$ & 2, 10 &2& Không\\
+$DM$ & 3, 4, 5, 7, 9, 10 &6& Có\\
+$EM$ & 1, 6, 10 &3& Không\tend
+\take{$L_2=\{AB,AD,AM,BD,BE,BM,DM\}$. Các cặp $AB,AM,BE$ đều được giữ vì đạt đúng ngưỡng.}
+\page{CÂU 1\quad / \quad TIẾP}{Ghép, tỉa và điều kiện dừng}
+\hd{Mức 3. Chỉ ghép cùng tiền tố}
+Hai cặp trong $L_2$ được ghép nếu có cùng mục đầu tiên. Có ba nhóm tiền tố. Nhóm $A$ cho ba cách ghép, nhóm $B$ cho ba cách, còn nhóm $D$ chỉ có $DM$ nên không ghép được.
+\tstart{ccllc}
+Ghép & Tạo & Tập con còn phải kiểm tra & Giỏ chứa & Đếm\\
+$AB+AD$ & $ABD$ & $BD$ đạt & 2, 4, 8, 9 &4\\
+$AB+AM$ & $ABM$ & $BM$ đạt & 4, 9 &2\\
+$AD+AM$ & $ADM$ & $DM$ đạt & 3, 4, 7, 9 &4\\
+$BD+BE$ & $BDE$ & $DE$ thiếu, tỉa & 2, 10 & $2^*$\\
+$BD+BM$ & $BDM$ & $DM$ đạt & 4, 5, 9, 10 &4\\
+$BE+BM$ & $BEM$ & $EM$ thiếu, tỉa & 1, 6, 10 & $3^*$\tend
+Dấu $*$ chỉ số đếm đối chiếu bằng vét cạn. Apriori bỏ hai tập này trước khi quét dữ liệu. Ví dụ $BDE$ không thể xuất hiện quá hai lần vì mọi giỏ chứa nó đều phải chứa $DE$.
+\begin{align*}
+J_3&=\{ABD,ABM,ADM,BDE,BDM,BEM\},\\
+C_3&=J_3\setminus\{BDE,BEM\}=\{ABD,ABM,ADM,BDM\},\\
+L_3&=\{ABD,ADM,BDM\}.
+\end{align*}
+$ABM$ qua kiểm tra tập con nhưng chỉ có hai giỏ chứa cả ba mục. Điều kiện mọi tập con đều phổ biến chỉ là điều kiện cần.
+\hd{Mức 4. Vì sao không cần quét tiếp?}
+Tiền tố hai ký hiệu của $ABD,ADM,BDM$ lần lượt là $AB,AD,BD$. Không có hai tiền tố giống nhau, do đó $J_4=C_4=L_4=\varnothing$. Nếu dùng phép hợp rộng hơn để thử $ABDM$, tập con $ABM$ đã thiếu ở $L_3$, nên vẫn phải tỉa. Mọi tập có ít nhất bốn phần tử đều chứa tập con bốn phần tử, do đó không thể có nghiệm lớn hơn.
+\flow{$6$ mục\\$5$ đạt}{$10$ cặp\\$7$ đạt}{$6$ bộ ba\\$4$ đếm, $3$ đạt}{$0$ bộ bốn\\Dừng}
+\take{\textbf{Đáp số.} Có $5+7+3=15$ tập phổ biến. Phân biệt số sau ghép, số sau tỉa và số sau đếm khi viết bảng.}
+\sol{2}{2}{Sinh và đọc toàn bộ luật}
+Với mỗi $X$ phổ biến có ít nhất hai mục, lần lượt chọn $y\in X$ và đặt $H=X\setminus\{y\}$. Luật $H\to y$ có hỗ trợ $n(X)/10$, độ tin cậy $n(X)/n(H)$ và độ nâng $10n(X)/(n(H)n(y))$.
+\hd{Ví dụ thay số}
+$T(AB)=\{2,4,8,9\}$ và cả bốn giỏ đều có $D$. Với $AB\to D$ ta có
+\[
+\supp=\tfrac4{10}=0.4000,\qquad \conf=\tfrac44=1.0000,\qquad
+\lift=\frac{1}{8/10}=1.2500.
+\]
+Đổi sang $AD\to B$ giữ nguyên tử số 4 nhưng mẫu là $n(AD)=6$, nên $\conf=4/6<0.70$. Chiều luật quyết định việc đạt ngưỡng.
+\hd{Mười một luật đạt yêu cầu}
+\tstart{ccrrr}
+Luật & Tỉ số đếm & Support & Confidence & Lift\\
+$A\to D$ & 6/6 &0.6000&1.0000&1.2500\\
+$D\to A$ & 6/8 &0.6000&0.7500&1.2500\\
+$B\to D$ & 6/8 &0.6000&0.7500&0.9375\\
+$D\to B$ & 6/8 &0.6000&0.7500&0.9375\\
+$E\to B$ & 4/4 &0.4000&1.0000&1.2500\\
+$B\to M$ & 6/8 &0.6000&0.7500&0.9375\\
+$M\to B$ & 6/8 &0.6000&0.7500&0.9375\\
+$D\to M$ & 6/8 &0.6000&0.7500&0.9375\\
+$M\to D$ & 6/8 &0.6000&0.7500&0.9375\\
+$AB\to D$ & 4/4 &0.4000&1.0000&1.2500\\
+$AM\to D$ & 4/4 &0.4000&1.0000&1.2500\tend
+Có $7\cdot2+3\cdot3=23$ luật cần xét. Từ cặp có 5 luật trượt, gồm hai chiều của $AB,AM$ và $B\to E$. Từ bộ ba, bảy luật còn lại đều có confidence $4/6$. Vậy còn $23-5-7=11$.
+\hd{Hai quyết định khác nhau}
+\textbf{Gợi ý bổ sung.} Thử đề xuất bánh mì khi giỏ đã có trứng mà chưa có bánh mì. Tần suất có bánh mì tăng từ $80\%$ lên $100\%$ trong bốn giỏ có trứng. Cần thử nghiệm vì mẫu rất nhỏ.
+
+\textbf{Dự trù tồn kho.} Dùng $A\to D$ để theo dõi nhu cầu đồng thời của bia và tã trong dữ liệu mẫu. Sáu lần cùng xuất hiện chưa chứng minh sản phẩm này làm tăng nhu cầu sản phẩm kia.
+\warn{Luật $B\to M$ đạt confidence $75\%$ nhưng mức nền của sữa là $80\%$. Lift $0.9375<1$ cảnh báo rằng chỉ nhìn confidence dễ chọn nhầm gợi ý.}
+\sol{3}{3}{Cài đặt và kiểm chứng bằng vét cạn}
+\refslide{Notebook HW01, các ô ghép, tỉa, sinh luật và kiểm tra.}
+\hd{Thuật toán từng mức}
+Dùng tuple sắp thứ tự làm khóa và bảng băm lưu số đếm. Tính ngưỡng nguyên với phép làm tròn lên. Ví dụ ngưỡng 0.4 trên 3 giỏ đòi 2 giỏ, làm tròn xuống sẽ nhận nhầm tập chỉ có 1 giỏ.
+\note{1. Đếm từng mục một lần trên mỗi giỏ. Chọn $L_1$ theo ngưỡng.\\
+2. Nhóm phần tử của $L_{k-1}$ theo tiền tố $k-2$. Ghép từng cặp đuôi trong nhóm.\\
+3. Kiểm tra đủ $k$ tập con có kích thước $k-1$. Loại ngay nếu có tập con thiếu.\\
+4. Sinh tổ hợp $k$ từ các mục còn hợp lệ trong giỏ. Chỉ tăng đếm nếu tổ hợp nằm trong $C_k$.\\
+5. Lọc theo số đếm, lưu $L_k$ rồi lặp tới khi rỗng hoặc đạt giới hạn.}
+\hd{Đoạn Python quyết định}
+{\small\begin{verbatim}
+J = join(L)
+C = {x: 0 for x in J
+     if all(y in L for y in combinations(x, k-1))}
+for t in T:
+    for x in combinations(sorted(singles.intersection(t)), k):
+        if x in C:
+            C[x] += 1
+L = {x: v for x, v in C.items() if v >= threshold}
+\end{verbatim}}
+\hd{Tại sao không mất nghiệm?}
+Nếu $x_1<\cdots<x_k$ là một tập phổ biến, hai tập thu được khi bỏ lần lượt $x_k$ và $x_{k-1}$ đều phổ biến, có cùng tiền tố và chắc chắn được ghép. Mọi tập con còn lại cũng phổ biến. Vì thế tập này qua bước tỉa và được đếm chính xác.
+\hd{Kiểm tra không phụ thuộc bước ghép}
+Liệt kê $\sum_{k=1}^6\binom6k=2^6-1=63$ tổ hợp. Với mỗi tổ hợp, quét 10 giỏ và đếm số lần nó là tập con. Lọc số đếm từ bốn trở lên rồi so sánh toàn bộ từ điển, gồm cả tên tập và số lần xuất hiện.
+\take{Hai từ điển trùng nhau với 15 khóa. Notebook còn thử đầu vào rỗng và trường hợp ngưỡng nhân số giỏ không nguyên. Nếu không có ứng viên, hàm trả kết quả các mức trước và dừng.}
+\sol{4}{2}{Chi phí khi số giỏ tăng mười lần}
+\warn{\textbf{Thí nghiệm trên bộ sinh thay thế.} Kích thước tìm kiếm chủ động giới hạn ở 3. Không được suy ra không tồn tại tập phổ biến lớn hơn 3.}
+\hd{Dữ liệu và cách đo}
+Mỗi giỏ rút có hoàn lại 8 mã từ 0 đến 499 theo xác suất tỉ lệ với $(i+1)^{-0.75}$, rồi bỏ trùng. Với xác suất $0.05$ thêm bộ $\{10,11,12\}$ để tạo đồng xuất hiện. Dùng PCG64 seed 3565 cho mã và 3566 cho cờ thêm bộ. Mẫu nhỏ là tiền tố của mẫu lớn.
+
+Ngưỡng $0.02$ tương ứng 200 và 2.000 giỏ. Dùng một lượt đo thời gian với \code{perf_counter} và một lượt riêng đo đỉnh cấp phát Python bằng \code{tracemalloc}. Loại chi phí sinh và lưu đầu vào có sẵn. Đây là bộ nhớ tăng thêm của thuật toán, không phải tổng RAM của tiến trình.
+\tstart{rrrrrr}
+Giỏ & $k$ & Sau ghép / khởi tạo & Số bị tỉa & Được đếm & Phổ biến\\
+10.000&1&500&0&500&76\\
+&2&2.850&0&2.850&40\\
+&3&230&192&38&4\\
+100.000&1&500&0&500&74\\
+&2&2.701&0&2.701&41\\
+&3&231&190&41&4\tend
+\tstart{rrr}
+Số giỏ & Thời gian (giây) & Bộ nhớ đỉnh tăng thêm (MiB)\\
+10.000&0.041323&0.537773\\
+100.000&0.392354&0.437988\tend
+\chart{hw01}
+\hd{Diễn giải}
+Thời gian tăng khoảng $9.49$ lần. Với $f_t$ mục đơn phổ biến trong giỏ $t$, sau lọc cần xét $\sum_t[\binom{f_t}{2}+\binom{f_t}{3}]$ tổ hợp, ngoài chi phí quét, sắp và ghép. Việc xử lý lặp trên từng giỏ là nguồn chi phí chính khi $N$ lớn. Đỉnh cấp phát phụ thuộc lượng ứng viên cùng tồn tại. Mẫu lớn có ít cặp hơn vì $74<76$, nên đỉnh không buộc tăng.
+
+\textbf{Cải tiến.} Lưu danh sách ID giỏ theo mục. Giao các danh sách ngắn trước và dừng nếu số ID còn khả dụng dưới ngưỡng. Cần cân nhắc thêm bộ nhớ cho chỉ mục khi dữ liệu dày.

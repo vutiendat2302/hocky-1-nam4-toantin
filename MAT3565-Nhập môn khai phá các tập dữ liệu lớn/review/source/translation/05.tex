@@ -1,0 +1,15 @@
+% !TeX root = main.tex
+\problem{5}{Phát hiện bản trùng trong kho tin tức}{LSH • Ứng dụng}{3–4}
+Một dịch vụ tin tức lưu 20 triệu bài viết và nhận thêm 100.000 bài mỗi ngày. Mỗi bài có văn bản, khoảng 400 shingle phân biệt gồm năm từ, nhà xuất bản, ngôn ngữ, thời điểm và vector nhúng văn bản 384 chiều đã chuẩn hóa. Cần gom các bản sao và bản chỉnh sửa nhẹ vào cùng nhóm. Các bài độc lập viết về cùng một sự kiện vẫn phải được giữ riêng.
+
+Mục tiêu thiết kế là recall ứng viên ít nhất $95\%$ đối với các cặp bản trùng có Jaccard ít nhất $0.80$, trung bình tối đa 100 ứng viên cho mỗi bài mới và độ trễ truy vấn phân vị 95 (p95) ở mức 150 ms. Chỉ mục tương đồng văn bản và kho vector nhúng dùng chung ngân sách 64 GB thập phân. Đây là các mục tiêu cần đánh giá, chưa có bảo đảm đạt được.
+\tstart{cccc}
+Phương án & Số dải $b$ & Số hàng mỗi dải $r$ & Số phần tử chữ ký\\
+A&16&8&128\\
+B&32&4&128\\
+C&8&16&128\tend
+\ask{1}{Phân biệt hai nghĩa của sự tương đồng}{2}Xác định cách biểu diễn và thước đo tương đồng cho việc phát hiện bản gần sao chép và việc tìm nội dung liên quan về ngữ nghĩa. Giải thích ảnh hưởng của chuẩn hóa, văn bản khuôn mẫu, bài ngắn và ngôn ngữ. Quyết định chỗ dùng MinHash, chỗ dùng LSH siêu phẳng ngẫu nhiên và kết quả nào có thể gộp an toàn.
+\ask{2}{Kiểm tra tính khả thi bằng số}{3}Tính xác suất lý tưởng để MinHash sinh ứng viên cho mỗi cấu hình khi $s=0.80$ và $s=0.30$. Trong mô hình cố ý đơn giản hóa, coi cả 20 triệu bài không trùng đều có độ tương đồng $0.30$ với bài mới. Ước tính số ứng viên sai kỳ vọng bằng 20 triệu nhân xác suất va chạm. Xác định có lựa chọn nào đồng thời đạt mục tiêu recall và số ứng viên trong mô hình này hay không. Nếu không, nêu rõ và đề xuất thay đổi kèm lập luận về tác động lên cả hai mục tiêu.
+\ask{3}{Thiết kế dịch vụ}{3}Mô tả tiền xử lý, truy xuất ứng viên, kiểm tra chính xác, gom nhóm, thêm dần, xóa và xây dựng lại chỉ mục. Ước tính dung lượng thô khi mỗi bài có 128 phần tử chữ ký kiểu số nguyên không dấu 32 bit và 384 tọa độ nhúng float32. Xác định thêm các chi phí chỉ mục. Giải thích cách xử lý một bài được chia sẻ rất nhiều và một bucket quá lớn.
+\ask{4}{Đo hiệu quả}{2}Thiết kế đánh giá có nhãn gồm bản sao viết lại, bài không liên quan và các bài tường thuật riêng về cùng sự kiện. Báo cáo recall theo cặp, precision sau kiểm tra, số ứng viên và độ trễ theo từng nhóm. Giải thích vì sao các kết quả ghép cặp tốt chưa bảo đảm nhóm bản trùng tạo theo tính bắc cầu là đúng.
+\submit{Báo cáo tối đa ba trang, gồm bảng tính khả thi, ước tính lưu trữ và sơ đồ dịch vụ. Không cần triển khai thực tế hay dữ liệu bên ngoài. Không trình bày số ứng viên kỳ vọng từ mô hình đơn giản hóa như kết quả đo hệ thống.}

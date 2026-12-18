@@ -1,0 +1,63 @@
+% !TeX root = main.tex
+\sol{1}{2}{Biến nhật ký thành tín hiệu học tập}
+\refslide{07, trang 7–20, 35–42. 08, trang 19–49. 19, trang 33–36.}
+Đơn vị ra quyết định là cặp học viên và thời điểm yêu cầu $t$. Mục tiêu là hoàn thành một khóa được gợi ý trong 28 ngày sau $t$. Giả sử hệ thống biết phiên bản danh mục tại từng thời điểm và lưu được liên kết từ lượt hiển thị đến tương tác tiếp theo.
+\hd{Chọn tín hiệu và tránh đếm lặp}
+\tstart{lcp{8.3cm}}
+Tín hiệu & Điểm đề xuất & Giải thích\\
+Hiển thị & 0 & Ghi nhận cơ hội tiếp xúc. Không mặc nhiên coi là thích.\\
+Xem đủ 30 giây & 1 & Loại bớt lượt bấm nhầm. Giữ một lần mỗi khóa mỗi ngày.\\
+Đăng ký & 3 & Ý định rõ hơn xem. Loại trùng theo người và khóa.\\
+Tiến độ tăng & $4\Delta p$ & Chỉ tính mức tăng của kỷ lục tiến độ, $0\le p\le1$.\\
+Hoàn thành & 6 & Bằng chứng mạnh để học sở thích cho khóa khác.\tend
+Với mỗi ngày, lấy mức cao nhất trong nhóm xem, đăng ký, hoàn thành và cộng phần tiến độ tăng. Không cộng lại sự kiện lặp cùng mã. Tín hiệu lịch sử có chu kỳ bán rã 30 ngày được tính theo
+\[
+w_{ui}(t)=\sum_{d<t} a_{uid}\,2^{-(t-d)/30},
+\]
+trong đó $t-d$ tính bằng ngày. Đăng ký cách đây 30 ngày chỉ còn đóng góp $3/2=1.5$. Trọng số và chu kỳ này là giả định cần chọn lại trên tập xác thực.
+
+\textbf{Phản hồi âm yếu.} Một lần hiển thị có \code{exposure_id} mà không có tương tác sau 48 giờ chỉ được tính là bỏ qua khi cửa sổ đã khép tại $t$. Giảm nhẹ ưu tiên nếu bỏ qua nhiều lần. Khóa chưa hiển thị là chưa biết, không gán nhãn âm chắc chắn.
+\hd{Điều kiện đủ tư cách}
+Lọc khóa đang mở, đúng ngôn ngữ và trình độ phù hợp, đã đạt tất cả điều kiện tiên quyết trước $t$. Loại khóa đã xong, chuyển khóa đang học sang khu vực tiếp tục học. Khóa đã xong vẫn góp vào hồ sơ và chứng minh tiên quyết. Với dưới năm tương tác, tăng tỷ trọng nội dung và độ phổ biến.
+\take{Chỉ dùng thông tin biết trước thời điểm yêu cầu. Tiến độ và hoàn thành sau đó chỉ được dùng làm nhãn khi đánh giá.}
+\sol{2}{3}{Sinh ứng viên và xếp hạng lai}
+\flow{Lịch sử\\và danh mục}{Ba nguồn\\ứng viên}{Hợp, lọc\\chấm điểm}{Kiểm tra lại\\trả tối đa 5}
+\textbf{Mốc phổ biến $P$.} Xếp theo tỷ lệ hoàn thành 28 ngày trong cùng ngôn ngữ và trình độ, làm trơn bằng trung bình nhóm. Chỉ dùng các lượt gợi ý đã quan sát đủ 28 ngày. Mốc này dùng được cho học viên mới nhưng ít cá nhân hóa.
+
+\textbf{Lọc cộng tác $F$.} Học vector người và khóa bằng phân rã ma trận phản hồi ngầm. Đặt $p_{ui}=\mathbf1[w_{ui}>0]$, $c_{ui}=1+\gamma\log(1+w_{ui})$. Tối thiểu hóa tổng $c_{ui}(p_{ui}-x_u^\top y_i)^2$ cộng chuẩn bình phương hai ma trận nhân $\lambda$. Ô chưa thấy mang trọng số thấp. Người có hành vi tương tự giúp tìm chủ đề ngoài hồ sơ cũ, song vector rất mới thường kém tin cậy.
+
+\textbf{Nội dung $C$.} Tạo vector từ tiêu đề, chủ đề, trình độ và ngôn ngữ. Lấy trung bình có trọng số $w_{ui}$ các vector đã học rồi tính cosine với khóa ứng viên. Khóa mới có thể được giới thiệu ngay dù chưa có tương tác.
+\hd{Cách kết hợp}
+Lấy tối đa 50 khóa hợp lệ từ mỗi nguồn, hợp theo mã, loại trùng, tính lại đặc trưng và chuẩn hóa từng điểm về $[0,1]$ theo hiệu chuẩn trên tập xác thực. Với người có lịch sử thưa, thử
+\[
+S=0.50C+0.20F+0.30P.
+\]
+Với ít nhất năm tương tác, thử $0.35C+0.45F+0.20P$. Thiếu tín hiệu nào thì bỏ thành phần đó và chuẩn hóa phần còn lại. Xếp giảm dần theo $S$, hòa thì theo mã tăng. Kiểm tra lại điều kiện tiên quyết và trạng thái mở ngay trước khi trả. Bù từ danh sách hợp lệ kế tiếp.
+
+\textbf{Người mới.} Hỏi chủ đề và trình độ tự chọn. Nếu có, dùng $C,P$ và chuẩn hóa lại. Nếu không có, dùng $P$ của nhóm phù hợp. Không đủ dữ liệu về tiên quyết thì chỉ lấy khóa nhập môn không yêu cầu điều kiện chưa xác nhận.
+
+\textbf{Khóa mới.} Dùng nội dung, mức nền của nhóm và một tỷ lệ thăm dò nhỏ trong các khóa đủ điều kiện. Không gán điểm phản hồi cộng tác bằng 0 rồi phạt khóa mới. Nếu không có ứng viên hợp lệ, trả rỗng và gợi ý bổ sung sở thích.
+\sol{3}{3}{Đánh giá theo thời gian và vận hành}
+Giả sử 180 ngày đầu của sáu tháng được đánh số 1–180. Huấn luyện mô hình ban đầu đến hết ngày 90, chỉ dùng nhãn 28 ngày của yêu cầu đến ngày 62. Xác thực trên ngày 91–120, quan sát kết quả tới ngày 148. Khóa tham số và huấn luyện lại đến hết ngày 148, nhãn hoàn chỉnh đến ngày 120. Kiểm thử ngày 149–152, quan sát hết ngày 180. Cửa sổ kiểm thử ngắn nên cần báo khoảng bất định và lặp lại khi có thêm nhật ký.
+
+Với mỗi mốc $t$, dựng lại lịch sử và toàn bộ khóa đủ điều kiện khi đó. Gọi $R_t$ là các khóa hợp lệ được hoàn tất trong $(t,t+28]$, $L_t$ là danh sách tối đa năm dự đoán. Đặt $g_j=1$ khi mục thứ $j$ nằm trong $R_t$, các vị trí thiếu có $g_j=0$.
+\[
+\mathrm{Recall@5}=\frac{|R_t\cap L_t|}{|R_t|},\quad
+\mathrm{NDCG@5}=\frac{\sum_{j=1}^5 g_j/\log_2(j+1)}
+{\sum_{j=1}^{\min(5,|R_t|)}1/\log_2(j+1)}.
+\]
+Lấy trung bình trên yêu cầu có $R_t$ khác rỗng và báo tỷ lệ yêu cầu bị loại. Coverage bằng số khóa phân biệt đã gợi ý chia cho số khóa phân biệt từng hợp lệ. Tách người mới, người có 1–4 tương tác, nhóm còn lại và khóa mới. Nhật ký chịu thiên lệch từ hệ thống cũ.
+
+Thử A/B ngẫu nhiên theo học viên, so với mốc phổ biến. Chỉ số chính là tỷ lệ học viên đủ điều kiện hoàn thành ít nhất một khóa được gợi ý trong 28 ngày từ lần hiển thị đầu. Theo dõi tỷ lệ rời bỏ, vi phạm tiên quyết, độ phủ và độ trễ. Chờ đủ 28 ngày cho cả hai nhóm.
+\subsol{4}{2}{Một yêu cầu cụ thể}
+An có ba tương tác, đã xong Python cơ bản, chưa học Đại số tuyến tính. Các khóa sau đang mở, cùng ngôn ngữ. Dùng trọng số dành cho lịch sử thưa.
+\tstart{lcccl}
+Khóa & $C$ & $F$ & $P$ & Kết quả\\
+K1 · pandas & .90&.80&.70& .8200\\
+K2 · Vẽ dữ liệu & .80&.60&.80& .7600\\
+K3 · Học sâu & .95&.85&.90& Loại vì thiếu Đại số tuyến tính\\
+K4 · SQL & .60&.70&.90& .7100\\
+K5 · Git & .50&.40&.60& .5100\tend
+Trả K1, K2, K4, K5. K1 có điểm $0.45+0.16+0.21=0.82$, phù hợp vì An đã học Python và quan tâm xử lý bảng. Chỉ còn bốn khóa hợp lệ.
+
+Cập nhật mô hình mỗi đêm, đồng bộ điều kiện học khi có thay đổi. Mục tiêu đề xuất p95 dưới 150 ms. Giám sát thời gian, tỷ lệ rỗng và lỗi dữ liệu. Nếu chấm điểm bị lỗi, dùng danh sách phổ biến đã lọc lại.

@@ -1,0 +1,93 @@
+% ==============================================================================
+% MAIN.TEX — KHÓA LUẬN TỐT NGHIỆP NGÀNH TOÁN TIN (ĐHKHTN - ĐHQGHN)
+% Đề tài: Tối ưu hóa ghép cặp lệnh trả–đóng và điều phối vận tải container
+%         theo thời gian thực tại VSICO
+% Sinh viên: Vũ Tiến Đạt (23000111) | GVHD: ThS. Trần Bùi Quang Long (VSICO)
+% ==============================================================================
+
+\documentclass{article}
+
+\input{preamble}
+
+\begin{document}
+
+% ------------------------------------------------------------------------------
+% PHẦN BÌA (KHÔNG ĐÁNH SỐ TRANG)
+% ------------------------------------------------------------------------------
+\pagenumbering{alph}
+
+% STT 2: Trang phụ bìa
+\setcounter{page}{2}
+\input{frontmatter/02_subcover}
+
+% ------------------------------------------------------------------------------
+% PHẦN MỞ ĐẦU HÀNH CHÍNH & DANH MỤC (SỐ TRANG LA MÃ: I, II, III, ...)
+% ------------------------------------------------------------------------------
+\pagenumbering{Roman}
+\setcounter{page}{1}
+
+% STT 3: Lời cảm ơn
+\input{frontmatter/03_acknowledgments}
+\clearpage
+
+% STT 4: Tóm tắt
+\input{frontmatter/04_abstract}
+\clearpage
+
+% STT 5: Mục lục
+\tableofcontents
+\clearpage
+
+% STT 6: Danh mục hình vẽ
+\phantomsection
+\addcontentsline{toc}{section}{Danh mục hình vẽ}
+\listoffigures
+\clearpage
+
+% STT 7: Danh mục bảng biểu
+\phantomsection
+\addcontentsline{toc}{section}{Danh mục bảng biểu}
+\listoftables
+\clearpage
+
+% STT 8: Danh mục ký hiệu và chữ viết tắt
+\input{frontmatter/05_symbols}
+\clearpage
+
+% ------------------------------------------------------------------------------
+% NỘI DUNG CHÍNH KHÓA LUẬN (SỐ TRANG Ả RẬP: 1, 2, 3, ...)
+% ------------------------------------------------------------------------------
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% STT 9: Mở đầu
+\input{chapters/00_introduction}
+\clearpage
+
+% STT 10: Chương 1. Tổng quan nghiên cứu
+\input{chapters/01_literature_review}
+\clearpage
+
+% STT 11: Chương 2. Mô hình toán học và phương pháp giải (bỏ chú thích khi viết)
+% \input{chapters/02_methodology}
+% \clearpage
+
+% STT 12: Chương 3. Thực nghiệm và đánh giá kết quả (bỏ chú thích khi viết)
+% \input{chapters/03_experiments}
+% \clearpage
+
+% STT 13: Kết luận và hướng phát triển (bỏ chú thích khi viết)
+% \input{chapters/04_conclusion}
+% \clearpage
+
+% ------------------------------------------------------------------------------
+% PHẦN CUỐI KHÓA LUẬN
+% ------------------------------------------------------------------------------
+% STT 14: Tài liệu tham khảo
+\input{backmatter/01_references}
+
+% STT 15: Phụ lục (bỏ chú thích khi bổ sung nội dung phụ lục)
+% \clearpage
+% \input{backmatter/02_appendix}
+
+\end{document}

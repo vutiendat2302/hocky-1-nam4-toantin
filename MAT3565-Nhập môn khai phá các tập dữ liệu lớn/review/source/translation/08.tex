@@ -1,0 +1,20 @@
+% !TeX root = main.tex
+\problem{8}{Tính PageRank trên đồ thị có hướng}{PageRank • Thực hành}{4–5}
+Xét sáu trang từ A đến F. Mỗi liên kết đi ra được chọn với xác suất như nhau. Đồ thị có các liên kết dưới đây. Trang F là đỉnh treo (dangling node) dù nó không xuất hiện ở đầu nào của cạnh trong tệp dữ liệu.
+\tstart{cl}
+Trang & Các đỉnh kề theo chiều đi ra\\
+A & B, C\\
+B & C\\
+C & A\\
+D & C, E\\
+E & D, C\\
+F & Không có\tend
+Dùng quy ước vector cột. $P[i,j]$ là xác suất đi từ trang $j$ đến trang $i$. Thay cột của đỉnh treo bằng vector dịch chuyển ngẫu nhiên $v$. Khởi tạo vector hạng đều. Đầu tiên dùng $v$ đều và hệ số suy giảm (damping factor) $\alpha=0.85$, với $\alpha$ là xác suất đi theo liên kết.
+\[
+x^{(t+1)}=\alpha Px^{(t)}+(1-\alpha)v,\qquad x^{(0)}=v=\tfrac16\mathbf{1}.
+\]
+\ask{1}{Xây dựng mô hình chuyển}{2}Viết $P$ theo thứ tự A, B, C, D, E, F. Kiểm tra tổng mỗi cột là 1 và giải thích khối lượng xác suất ở đỉnh treo được phân phối thế nào. Giải thích vì sao đảo chiều cạnh sẽ thay đổi ý nghĩa thứ hạng.
+\ask{2}{Mô phỏng các bước lặp}{2}Tính đủ ba vòng đầu bằng tay hoặc máy tính cầm tay. Giữ ít nhất sáu chữ số sau dấu thập phân trong quá trình tính, báo cáo bốn chữ số và kiểm tra tổng khối lượng. Định lượng phần mất đi trong lần cập nhật đầu nếu bỏ nhầm khối lượng ở đỉnh treo.
+\ask{3}{Cài đặt PageRank thưa}{4}Cài đặt cập nhật theo cạnh, không xây ma trận đặc. Dừng khi khoảng cách $L_1$ giữa hai lần lặp liên tiếp nhỏ hơn $10^{-8}$, tối đa 10.000 lần. Báo cáo điểm cuối, thứ hạng, số bước và phần dư điểm bất động cho $\alpha=0.50,0.85,0.95$. Xác minh mọi điểm không âm và tổng bằng một. Giải thích chi phí thời gian và bộ nhớ theo số đỉnh, số cạnh.
+\ask{4}{Cá nhân hóa bước đi}{2}Đặt $v(A)=0.5$, $v(D)=0.5$, các phần tử khác bằng 0 và $\alpha=0.85$. Vẫn bắt đầu từ vector đều ban đầu, thay cột đỉnh treo bằng $v$ mới. Tính các điểm mới và giải thích hai thay đổi so với dịch chuyển đều.
+\submit{Ma trận chuyển, ba lần lặp đầu, mã nguồn, bảng hội tụ và diễn giải. Phá hòa theo mã đỉnh khi bằng điểm. Tệp \code{hw08_nodes.csv} và \code{hw08_edges.csv}. Chỉ được dùng thư viện PageRank để kiểm chứng độc lập.}

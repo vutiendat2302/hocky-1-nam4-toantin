@@ -1,0 +1,10 @@
+% !LW recipe = latexmk (xelatex)
+\documentclass[11pt,a4paper]{article}
+% Support both the review/ build script and a build beside this main.tex.
+\IfFileExists{source/style.tex}{\def\srcdir{source}}{\def\srcdir{..}}
+\input{\srcdir/style.tex}
+\newcommand{\edition}{PHIẾU BÀI TẬP\quad / \quad Bản dịch tiếng Việt\quad • \quad Mining Massive Datasets}
+\hypersetup{pdftitle={MAT3565 – Phiếu bài tập tiếng Việt}}
+\begin{document}\color{ink}
+\sheet{00}\sheet{01}\sheet{02}\sheet{03}\sheet{04}\sheet{05}\sheet{06}\sheet{07}\sheet{08}\sheet{09}\sheet{10}
+\end{document}

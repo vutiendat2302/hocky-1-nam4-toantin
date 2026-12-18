@@ -1,0 +1,60 @@
+% !TeX root = main.tex
+\clearpage\gdef\running{Phụ lục\quad/\quad Tra nhanh}
+\hypertarget{formula}{}\pdfbookmark[0]{Công thức và cách chọn phương pháp}{congthuc}
+\tagline{TRA NHANH\quad / \quad 01}
+\titleline{Giỏ hàng và tìm kiếm tương tự}
+\hd{1. Từ số đếm đến luật}
+Cho $N$ giỏ, ký hiệu $n_X$ là số giỏ chứa đủ $X$. Vế trái $X$ và vế phải $Y$ khác rỗng, rời nhau. Mẫu số phải khác 0.
+\[
+\supp(X)=n_X/N,\quad \conf(X\to Y)=n_{X\cup Y}/n_X,\quad
+\lift(X\to Y)=\frac{N n_{X\cup Y}}{n_Xn_Y}.
+\]
+Lift bằng 1 ứng với tần suất chung bằng mức kỳ vọng khi độc lập. Lớn hơn 1 là liên hệ dương, nhỏ hơn 1 là liên hệ âm. Không suy quan hệ nhân quả từ số đếm.
+\tstart{lp{10.2cm}}
+Cách làm & Khi nào và vì sao\\
+Apriori & Tập con không phổ biến loại được mọi tập chứa nó. Ghép, tỉa, đếm rồi mới sinh luật.\\
+PCY & Khi quá nhiều cặp, băm các cặp vào ô đếm ở lượt đầu. Ô dưới ngưỡng loại được mọi cặp trong ô, ô đủ ngưỡng vẫn phải đếm lại.\\
+SON & Phân vùng lớn, lấy hợp nghiệm cục bộ theo ngưỡng tỉ lệ rồi kiểm tra trên toàn bộ dữ liệu.\tend
+\hd{2. Chọn đúng xác suất cho một hàng}
+\tstart{llp{5.3cm}}
+Biểu diễn & Tương đồng & Xác suất khớp $p$\\
+Tập shingle & $J=|A\cap B|/|A\cup B|$ & MinHash dùng $p=J$.\\
+Vector khác 0 & $c=x^\top y/(\|x\|_2\|y\|_2)$ & Siêu phẳng ngẫu nhiên dùng $p=1-\arccos(c)/\pi$.\tend
+Có $b$ dải, $r$ hàng mỗi dải, $m=br$. Với các hàng độc lập,
+\[
+P(\text{ứng viên})=1-(1-p^r)^b,\quad
+\mathrm{Precision}=\frac{TP}{TP+FP},\quad
+\mathrm{Recall}=\frac{TP}{TP+FN}.
+\]
+Tăng $b$ khi giữ $r$ mở thêm cơ hội trùng. Tăng $r$ khi giữ $b$ làm từng dải khó trùng. Nếu giữ $m$, hai tham số thay đổi đồng thời. Xác minh chỉ loại ứng viên sai đã tìm, không cứu được cặp đúng chưa từng xuất hiện.
+\take{\hyperlink{b1}{Bài 1–2. Giỏ hàng}\qquad\hyperlink{b3}{Bài 3. MinHash}\qquad\hyperlink{b4}{Bài 4. Góc}\qquad\hyperlink{b5}{Bài 5. Kho tin}}
+\clearpage\tagline{TRA NHANH\quad / \quad 02}
+\titleline{Dự đoán điểm và PageRank}
+\hd{3. Lọc cộng tác theo người dùng}
+Dùng $\mu_u$ tính trên toàn bộ điểm đã biết trong tập huấn luyện của $u$. Đặt $d_{ui}=r_{ui}-\mu_u$, chỉ dùng các mục chung $I=I(u,v)$ trong phép tính cosine.
+\[
+s_{uv}=\frac{\sum_{i\in I}d_{ui}d_{vi}}{\sqrt{\sum_{i\in I}d_{ui}^2}\sqrt{\sum_{i\in I}d_{vi}^2}},\quad
+\widehat r_{ui}=\clip_{[1,5]}\left(\mu_u+
+\frac{\sum_{v\in N(u,i)}s_{uv}d_{vi}}{\sum_{v\in N(u,i)}|s_{uv}|}\right).
+\]
+Riêng bài 6 cần ít nhất hai mục chung, chuẩn khác 0 và tối đa hai hàng xóm dương đã chấm mục cần dự đoán. Nếu không có hàng xóm, dùng trung bình người dùng. Với $n$ ô kiểm thử, sai số $e_i=\widehat r_i-r_i$ cho
+\[
+\mathrm{MAE}=\frac{1}{n}\sum_i |e_i|,\qquad
+\mathrm{RMSE}=\sqrt{\frac{1}{n}\sum_i e_i^2}.
+\]
+Dùng MAE để đọc mức lệch điển hình theo đơn vị điểm, RMSE nhấn mạnh sai số lớn. Dùng Recall@K để đo tìm đủ, NDCG@K để xét vị trí, coverage để xét độ phủ trên danh mục.
+\hd{4. Bước đi ngẫu nhiên}
+Cạnh $j\to i$ tương ứng $P_{ij}=1/d_j$ khi phân đều trên $d_j$ cạnh ra. Nếu $d_j=0$, thay cả cột bằng $v$. Dùng vector cột và $0<\alpha<1$.
+\begin{align*}
+x^{(t+1)}&=\alpha Px^{(t)}+(1-\alpha)v,\\
+(I-\alpha P)\pi&=(1-\alpha)v,\\
+\nrm{x^{(t)}-\pi}&\le\min\left(2\alpha^t,\frac{\alpha}{1-\alpha}\nrm{x^{(t)}-x^{(t-1)}}\right).
+\end{align*}
+Để bảo đảm sai số tối đa $\varepsilon$ với $0<\varepsilon<2$, dùng một trong hai tiêu chí
+\[
+t\ge\left\lceil\frac{\log(\varepsilon/2)}{\log\alpha}\right\rceil
+\qquad\text{hoặc}\qquad
+\delta_t\le\frac{1-\alpha}{\alpha}\varepsilon.
+\]
+\warn{Luôn kiểm tra tổng xác suất bằng 1 và không âm. Khi cá nhân hóa, nhớ đổi cả vector dịch chuyển lẫn cột đỉnh treo. Chỉ thay khởi tạo nếu đề yêu cầu.}
+\take{\hyperlink{b6}{Bài 6–7. Hệ gợi ý}\qquad\hyperlink{b8}{Bài 8. PageRank}\qquad\hyperlink{b9}{Bài 9. Chứng minh}\qquad\hyperlink{b10}{Bài 10. Tích hợp}}

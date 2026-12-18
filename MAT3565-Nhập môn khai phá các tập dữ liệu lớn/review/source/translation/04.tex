@@ -1,0 +1,27 @@
+% !TeX root = main.tex
+\problem{4}{Tìm vector bằng siêu phẳng ngẫu nhiên}{LSH • Thực hành phép chiếu ngẫu nhiên}{5–6}
+Xây dựng phương pháp tìm kiếm xấp xỉ theo độ tương đồng cosine cho truy vấn $q=(1,1,0)$ và tám vector dưới đây. Chuẩn hóa các vector khi tính cosine.
+\tstart{clcl}
+Vector & Tọa độ & Vector & Tọa độ\\
+A & $(2,1,0)$ & E & $(1,0,1)$\\
+B & $(1,2,0)$ & F & $(0,1,1)$\\
+C & $(-1,1,0)$ & G & $(1,1,2)$\\
+D & $(-2,-1,0)$ & H & $(-1,-2,0)$\tend
+\tstart{clcl}
+Siêu phẳng & Pháp tuyến & Siêu phẳng & Pháp tuyến\\
+$a_1$ & $(1,0,1)$ & $a_4$ & $(-2,1,1)$\\
+$a_2$ & $(0,1,-1)$ & $a_5$ & $(1,1,-2)$\\
+$a_3$ & $(1,-2,1)$ & $a_6$ & $(2,-1,-1)$\tend
+Gán bit 1 nếu $a^\top x$ không âm, kể cả đúng bằng 0, ngược lại gán 0. Giữ thứ tự bit từ $a_1$ tới $a_6$. Đây là LSH bằng siêu phẳng ngẫu nhiên (random hyperplanes) cho độ tương đồng theo góc. Chỉ chiếu ngẫu nhiên xuống ít chiều chưa tạo thành chỉ mục sinh ứng viên được dùng ở đây.
+\[
+\cos(x,q)=\frac{x^\top q}{\|x\|_2\|q\|_2},\qquad
+h_a(x)=\mathbf{1}[a^\top x\ge0].
+\]
+\ask{1}{Tính đáp án chính xác}{2}Tính tám độ tương đồng cosine, nêu ba hàng xóm gần nhất chính xác và liệt kê mọi vector có cosine ít nhất $0.80$. Khi bằng điểm, ưu tiên theo mã vector.
+\ask{2}{Mô phỏng chỉ mục}{3}Tính toàn bộ chữ ký sáu bit, kể cả truy vấn. Chia thành ba dải gồm hai bit liên tiếp. Lấy các ứng viên trùng truy vấn ở ít nhất một dải trọn vẹn. Xếp lại ứng viên bằng cosine chính xác. Báo cáo recall theo ngưỡng và tỷ lệ giảm số ứng viên so với tám phép so sánh chính xác. Chỉ ra ứng viên sai và cặp đúng bị bỏ sót nếu có.
+\[
+p(c)=1-\frac{\arccos(c)}{\pi},\qquad P_{b,r}(c)=1-\big(1-p(c)^r\big)^b.
+\]
+\ask{3}{Liên hệ phép băm với hình học}{2}Với các siêu phẳng độc lập có pháp tuyến gồm các tọa độ chuẩn tắc độc lập, giải thích xác suất trùng một bit và suy ra công thức chia dải trên. Tính tại $c=0,0.50,0.90$ khi $(b,r)=(3,2)$. Giải thích vì sao không thể thay thẳng Jaccard bằng cosine trong công thức va chạm MinHash. Các pháp tuyến cho sẵn chỉ dùng để mô phỏng.
+\ask{4}{Thí nghiệm có kiểm soát}{3}Dùng \code{generate_scale_data.py} tạo 5.000 vector chuẩn hóa 32 chiều và 40 truy vấn thuộc 20 cụm. Sinh 64 siêu phẳng Gaussian với seed 42. So sánh $(8,4),(16,4),(8,8)$ bằng $br$ siêu phẳng đầu tiên. Ở ngưỡng cosine $0.80$, báo cáo recall gộp, số ứng viên trung bình, số phép tính cosine chính xác, thời gian truy vấn, ước tính bộ nhớ chữ ký và các mục trong bucket. So với vét cạn, tách thời gian xây chỉ mục khỏi truy vấn và giải thích sai khác so với lý thuyết.
+\submit{Mô phỏng dữ liệu nhỏ, tính xác suất, mã và bảng thí nghiệm. Recall gộp bằng tổng số cặp đúng tìm được chia cho tổng số cặp đúng trên mọi truy vấn. Loại ứng viên trùng trước khi chấm điểm. Đầu vào gồm \code{hw04_vectors.csv}, \code{hw04_hyperplanes.csv} và \code{generate_scale_data.py}.}

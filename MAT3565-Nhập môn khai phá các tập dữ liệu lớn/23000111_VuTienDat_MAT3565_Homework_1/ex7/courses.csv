@@ -1,0 +1,6 @@
+course_id,title,prerequisite,available,content,collaborative,popularity
+K1,pandas,Python Basics,1,0.90,0.80,0.70
+K2,Data Visualization,Python Basics,1,0.80,0.60,0.80
+K3,Deep Learning,Linear Algebra,1,0.95,0.85,0.90
+K4,SQL,,1,0.60,0.70,0.90
+K5,Git,,1,0.50,0.40,0.60
