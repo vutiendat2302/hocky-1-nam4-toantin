@@ -1,0 +1,27 @@
+% !TeX root = main.tex
+\problem{2}{Nguyên lý mạng nơ-ron đồ thị (Principle of a graph neural network)}{Mạng nơ-ron đồ thị}{15}
+Sử dụng lại đồ thị từ Bài 1. Lúc này mỗi người dùng có một vector đặc trưng hai chiều $x_v$. Xem các vector đặc trưng là vector cột; bảng dưới đây liệt kê các tọa độ của chúng.
+\tstart{cc}
+Đỉnh & Các thành phần vector đặc trưng\\
+$A$ & $(1, 0)$\\
+$B$ & $(0, 1)$\\
+$C$ & $(1, 1)$\\
+$D$ & $(2, 0)$\\
+$E$ & $(0, 2)$\\
+$F$ & $(1, 0)$\tend
+Xét một mạng GNN hai tầng được khởi tạo bởi $h_v^{(0)} = x_v$. Gọi $N(v)$ là tập các đỉnh kề của $v$, không bao gồm chính $v$. Tại mỗi tầng $\ell$,
+\[
+m_v^{(\ell)} = \frac{1}{|N(v)|}\sum_{u \in N(v)} h_u^{(\ell-1)}, \qquad
+h_v^{(\ell)} = \ReLU\!\left(W_s h_v^{(\ell-1)} + W_n m_v^{(\ell)}\right).
+\]
+Đối với phép tính ở ý (c), sử dụng các ma trận dưới đây ở cả hai tầng. Áp dụng hàm $\ReLU$ theo từng tọa độ. Quá trình cập nhật diễn ra đồng bộ: mọi giá trị ở một tầng chỉ dùng các giá trị từ tầng trước đó. Không có hệ số chệch (bias) hay bước chuẩn hóa bổ sung nào.
+\[
+W_s = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}, \qquad
+W_n = \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}.
+\]
+
+\ask{a}{Vì sao kết hợp đặc trưng và lân cận? (Why combine features and neighborhoods?)}{7}Giải thích vì sao một mạng GNN nên học biểu diễn của một đỉnh từ cả đặc trưng riêng của nó lẫn thông tin từ vùng lân cận. Mỗi nguồn thông tin có thể cung cấp điều hữu ích gì mà nguồn kia dễ bỏ sót? Dùng hai đỉnh $A$ và $F$ để minh họa hạn chế của việc chỉ dùng đặc trưng. Sau đó đưa ra một ví dụ cụ thể trong đó hai người dùng có vùng lân cận đồ thị tương đồng nhưng lại có thuộc tính khác nhau có ý nghĩa đối với dự đoán, và giải thích hạn chế của việc chỉ dùng cấu trúc đồ thị. Liên hệ phần giải thích của bạn với số hạng tự đặc trưng và số hạng lân cận trong quy tắc cập nhật.
+
+\ask{b}{Thông tin lân cận (Neighborhood information)}{4}Việc thay đổi đặc trưng ban đầu của $E$ có thể ảnh hưởng tới biểu diễn tầng một của $C$ hay không? Tầng sớm nhất mà sự thay đổi đó có thể ảnh hưởng tới $C$ là tầng nào, và thông qua đường đi nào? Giải thích vì sao việc sắp xếp lại thứ tự các đỉnh kề của một đỉnh không làm thay đổi đầu ra của mô hình này. Lưu ý rằng việc có khả năng ảnh hưởng không đồng nghĩa với việc mọi thay đổi đặc trưng đều chắc chắn làm thay đổi giá trị số đầu ra.
+
+\ask{c}{Một nút mới (A new node)}{4}Thêm đỉnh $G$ có vector đặc trưng $(1, 2)^\top$ cùng các cạnh $GA$ và $GE$. Tính $h_G^{(1)}$ trên đồ thị mở rộng. Giải thích cách mạng GNN đã huấn luyện có thể sinh ra biểu diễn này mà không cần khớp một vector tham số mới riêng cho đỉnh $G$, đồng thời nêu rõ những thông tin đặc trưng và lân cận mà nó cần dùng.

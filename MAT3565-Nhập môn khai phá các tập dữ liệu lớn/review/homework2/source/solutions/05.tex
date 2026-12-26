@@ -1,0 +1,108 @@
+% !TeX root = main.tex
+\sol{a}{4}{Trực giác xác suất của bản phác thảo Flajolet--Martin}
+\refslide{16-streams.pdf, trang 38--43 (Phân tích xác suất đuôi $r$ bit $0$).}
+\hd{1. Suy ra $\Pr(\rho(x) \ge r)$ với $1 \le r \le 64$}
+Do hàm băm $h$ ánh xạ một mã ID $x$ đều trên không gian $2^{64}$ chuỗi nhị phân độ dài $64$, mỗi bit nhận giá trị $0$ hoặc $1$ độc lập với xác suất $\frac{1}{2}$. Sự kiện $\rho(x) \ge r$ (chuỗi $h(x)$ kết thúc bằng ít nhất $r$ chữ số $0$, gồm cả trường hợp toàn bit $0$ khi $r = 64$) tương đương với việc $r$ bit thấp nhất của $h(x)$ đều bằng $0$, trong khi $64 - r$ bit cao hơn nhận giá trị tùy ý. Vì vậy:
+\[
+\Pr(\rho(x) \ge r) = \frac{2^{64-r}}{2^{64}} = 2^{-r} \qquad (1 \le r \le 64).
+\]
+
+\hd{2. Suy ra $\Pr(R < r)$ khi luồng có $D > 0$ phần tử phân biệt}
+Gọi $\{x_1, x_2, \dots, x_D\}$ là tập $D$ mã người dùng phân biệt đã xuất hiện trong luồng. Do hàm băm $h$ là \textbf{ổn định} (xác định), mọi lần xuất hiện lặp lại của cùng một mã $x_i$ đều sinh ra cùng giá trị $\rho(x_i)$ và không làm thay đổi giá trị cực đại $R = \max_{1 \le i \le D} \rho(x_i)$.
+
+Sự kiện $R < r$ xảy ra khi và chỉ khi \emph{mọi} phần tử phân biệt $x_i$ đều thỏa $\rho(x_i) < r$. Do $h(x_1), \dots, h(x_D)$ độc lập và cùng phân phối với $\Pr(\rho(x_i) < r) = 1 - \Pr(\rho(x_i) \ge r) = 1 - 2^{-r}$, ta thu được:
+\[
+\Pr(R < r) = \prod_{i=1}^{D} \Pr(\rho(x_i) < r) = \left(1 - 2^{-r}\right)^D.
+\]
+
+\hd{3. Vì sao $R$ phản ánh bậc độ lớn của $D$ bất kể tần suất lặp?}
+Sử dụng xấp xỉ $1 - u \approx e^{-u}$ (với $u = 2^{-r}$ nhỏ):
+\[
+\Pr(R < r) = \left(1 - 2^{-r}\right)^D \approx \exp\!\left(-\frac{D}{2^r}\right),
+\qquad
+\Pr(R \ge r) = 1 - \left(1 - 2^{-r}\right)^D \approx 1 - \exp\!\left(-\frac{D}{2^r}\right).
+\]
+Xét hai vùng đối lập theo tỉ số $D / 2^r$:
+\begin{itemize}
+  \item Nếu $2^r \ll D$ (tức $r \ll \log_2 D$): $D / 2^r$ rất lớn $\implies \Pr(R < r) \approx e^{-D/2^r} \to 0$, nghĩa là gần như chắc chắn $R \ge r$.
+  \item Nếu $2^r \gg D$ (tức $r \gg \log_2 D$): $D / 2^r$ rất nhỏ $\implies \Pr(R < r) \approx e^{-D/2^r} \to 1$, nghĩa là gần như chắc chắn $R < r$.
+\end{itemize}
+Do xác suất chuyển gấp từ gần $0$ sang gần $1$ xung quanh mốc $2^r \approx D$ (hay $r \approx \log_2 D$), giá trị $R$ tập trung quanh $\log_2 D$ và $\widehat{D} = 2^R$ mang thông tin về bậc độ lớn của $D$. Đặc biệt, vì $R$ chỉ lấy $\max$ trên các giá trị băm khác nhau, việc một ID lặp lại hàng triệu lần không hề làm tăng $R$ hay làm chệch phân phối $(1 - 2^{-r})^D$.
+
+\sol{b}{4}{Thuật toán luồng (Streaming algorithm)}
+\refslide{16-streams.pdf, trang 39; pratice/lab09/estimate\_number\_elements.ipynb.}
+Để xử lý tường minh trường hợp \textbf{luồng rỗng}, ta khởi tạo $R \leftarrow -1$ (hoặc dùng cờ \code{is_empty}). Nếu chưa nhận ID nào, hàm ước lượng trả về $0$ thay vì $2^0 = 1$.
+
+\begin{pseudo}{Thuật toán 5.1: Phác thảo Flajolet--Martin một thanh ghi (64-bit)}
+\item \kw{Thủ tục} \fn{Init}():
+\item \ind $R \leftarrow -1$ \cmt{giá trị canh báo hiệu luồng đang rỗng}
+\item \ind Chọn hàm băm ổn định $h : \mathcal{U} \to \{0, 1\}^{64}$
+\item \kw{Thủ tục} \fn{Update}($id$):
+\item \ind $y \leftarrow h(id)$ \cmt{số nguyên không dấu $64$-bit}
+\item \ind \kw{Nếu} $y = 0$: $r \leftarrow 64$
+\item \ind \kw{Ngược lại}: $r \leftarrow \fn{CTZ64}(y)$ \cmt{đếm số bit $0$ liên tiếp từ bit thấp nhất}
+\item \ind \kw{Nếu} $r > R$: $R \leftarrow r$
+\item \kw{Hàm} \fn{Estimate}():
+\item \ind \kw{Nếu} $R = -1$: \kw{Trả về} $0$ \cmt{xử lý tường minh luồng rỗng}
+\item \ind \kw{Trả về} $2^R$
+\end{pseudo}
+
+\hd{Vì sao lặp lại một ID đã thấy không làm thay đổi bản phác thảo?}
+Giả sử mã $x$ đã xuất hiện trước đó tại thời điểm $t_1$. Do hàm băm $h$ ổn định (tất định), tại thời điểm $t_1$ thuật toán đã tính $r = \rho(h(x))$ và cập nhật $R \leftarrow \max(R, r)$, suy ra tại mọi thời điểm $t > t_1$ ta luôn có $R \ge r$ (vì $R$ đơn điệu không giảm). Khi $x$ xuất hiện lại, $h(x)$ vẫn trả về đúng giá trị cũ nên $\rho(h(x)) = r \le R$, phép gán $\max(R, r) = R$ giữ nguyên hoàn toàn trạng thái thanh ghi (tính lũy đẳng của phép lấy cực đại).
+
+\hd{Phân tích thời gian xử lý và bộ nhớ}
+\begin{itemize}
+  \item \textbf{Thời gian xử lý:} Mỗi lần gọi \fn{Update}($id$) thực hiện $1$ phép băm $64$-bit, $1$ lệnh đếm bit $0$ cuối \fn{CTZ64} (thực thi $O(1)$ bằng chỉ thị phần cứng hoặc vòng lặp tối đa $64$ bước) và $1$ phép so sánh $\implies \mathbf{O(1)}$ mỗi sự kiện (duyệt 1 lượt). Hàm \fn{Estimate}() chỉ dịch bit $1 \ll R \implies \mathbf{O(1)}$.
+  \item \textbf{Bộ nhớ sử dụng:} Chỉ cần lưu duy nhất một thanh ghi số nguyên $R \in \{-1, 0, 1, \dots, 64\}$ (có $66$ trạng thái, chỉ cần tối thiểu $7$ bit, hoặc một biến nguyên nhỏ $O(1)$) cùng không gian hằng cho hạt giống hàm băm $h$. Tổng bộ nhớ là $\mathbf{O(1)}$ (hoặc $O(\log \log U)$ tính theo bit nếu tổng quát hóa độ rộng chuỗi băm là $\log_2 U$), nhỏ hơn rất nhiều so với $O(D)$ của bảng băm lưu toàn bộ ID.
+\end{itemize}
+
+\sol{c}{4}{Tính vết bằng tay trên chuỗi băm 8-bit}
+Trước hết, đếm số chữ số $0$ liên tiếp ở cuối $\rho(u)$ cho từng mã người dùng:
+\tstart{ccc}
+Mã người dùng & Giá trị băm $8$-bit & Số bit $0$ cuối $\rho(u)$\\
+$u_1$ & \code{10110101} & $0$\\
+$u_2$ & \code{01101100} & $2$\\
+$u_3$ & \code{11010010} & $1$\\
+$u_4$ & \code{10001000} & $3$\\
+$u_5$ & \code{10101110} & $1$\tend
+
+Khởi tạo $R = -1$ (trước bước $1$, luồng rỗng nên $\widehat{D} = 0$). Xử lý lần lượt $9$ phần tử của dãy $u_1, u_2, u_1, u_3, u_4, u_2, u_5, u_4, u_1$:
+\tstart{ccccccc}
+Bước $t$ & ID đến & Băm $8$-bit & $\rho(u)$ & $R$ sau bước $t$ & $\widehat{D} = 2^R$ & Số phân biệt thật $D_t$\\
+$0$ (rỗng) & --- & --- & --- & $-1$ & $0$ & $0$\\
+$1$ & $u_1$ & \code{10110101} & $0$ & $0$ & $1$ & $1$\\
+$2$ & $u_2$ & \code{01101100} & $2$ & $2$ & $4$ & $2$\\
+$3$ & $u_1$ & \code{10110101} & $0$ & $2$ & $4$ & $2$\\
+$4$ & $u_3$ & \code{11010010} & $1$ & $2$ & $4$ & $3$\\
+$5$ & $u_4$ & \code{10001000} & $3$ & $3$ & $8$ & $4$\\
+$6$ & $u_2$ & \code{01101100} & $2$ & $3$ & $8$ & $4$\\
+$7$ & $u_5$ & \code{10101110} & $1$ & $3$ & $8$ & $5$\\
+$8$ & $u_4$ & \code{10001000} & $3$ & $3$ & $8$ & $5$\\
+$9$ & $u_1$ & \code{10110101} & $0$ & $3$ & $8$ & $5$\tend
+
+\hd{So sánh ước lượng cuối cùng và tính sai số tương đối}
+Kết thúc luồng, tập phần tử phân biệt là $\{u_1, u_2, u_3, u_4, u_5\}$ nên số phần tử phân biệt thực tế là $D = 5$, trong khi bản phác thảo ghi nhận $R = 3$ và trả về ước lượng $\widehat{D} = 2^3 = 8$ (ước lượng cao hơn thực tế $3$ đơn vị). Sai số tương đối là:
+\[
+\frac{|\widehat{D} - D|}{D} = \frac{|8 - 5|}{5} = \frac{3}{5} = \mathbf{0.6000} \quad (60.00\%).
+\]
+Có thể thấy các bước lặp lại ($t = 3, 6, 8, 9$) hoàn toàn không làm đổi $R$, đồng thời một thanh ghi đơn chỉ có thể trả về các lũy thừa của $2$ ($1, 2, 4, 8, \dots$) nên sai số trên một lần chạy khá lớn.
+
+\sol{d}{3}{Cải thiện độ tin cậy với nhiều bản phác thảo độc lập}
+\refslide{16-streams.pdf, trang 44 (Vì sao $\E[2^R] = \infty$ và cách kết hợp trung vị của các trung bình nhóm).}
+\hd{Vì sao một hậu tố $0$ dài bất thường làm ước lượng mất ổn định?}
+Vì $R$ là giá trị \emph{cực đại} và $\widehat{D} = 2^R$ tăng theo hàm mũ của $R$, chỉ cần \textbf{một} phần tử duy nhất trong toàn bộ luồng tình cờ băm ra hậu tố dài bất thường (ví dụ lớn hơn giá trị điển hình thêm $\Delta$ bit $0$) là ước lượng $\widehat{D}$ bị nhân vọt lên $2^\Delta$ lần — kể cả khi mọi phần tử khác đều bình thường. Hệ quả lý thuyết (slide \code{16-streams.pdf}, trang 44) là xác suất $R$ tăng thêm $1$ giảm đi một nửa nhưng giá trị $2^R$ lại tăng gấp đôi, khiến $\widehat{D}$ có đuôi phân phối cực nặng (phương sai khổng lồ, thậm chí $\E[2^R] = \infty$ ở giới hạn chuỗi băm dài vô hạn).
+
+\hd{Cách kết hợp $s$ bản phác thảo độc lập (Median-of-Means)}
+Ta duy trì đồng thời $s$ bản phác thảo độc lập dùng $s$ hàm băm độc lập $h_1, \dots, h_s$, thu được $s$ thanh ghi $R_1, \dots, R_s$ và $s$ ước lượng thô $\widehat{D}_j = 2^{R_j}$:
+\begin{itemize}
+  \item \emph{Nếu chỉ lấy trung bình cộng (mean):} Một ngoại lai duy nhất $2^{R_j}$ quá lớn vẫn kéo vọt trung bình chung lên cao.
+  \item \emph{Nếu chỉ lấy trung vị (median):} Chống ngoại lai tốt, nhưng trung vị của các lũy thừa $2^{R_j}$ vẫn bị lượng tử hóa (chỉ rơi vào các lũy thừa của $2$ hoặc trung bình hai lũy thừa kề nhau).
+  \item \textbf{Kết hợp trung vị của các trung bình nhóm (Median-of-Means):} Chia $s = g \cdot b$ bản phác thảo thành $g$ nhóm rời nhau, mỗi nhóm kích thước $b$ (ví dụ $b = O(\log D)$ hoặc một hằng số nhỏ tùy độ chính xác mục tiêu). Trong mỗi nhóm $t \in \{1, \dots, g\}$, tính trung bình cộng $\bar{D}_t = \frac{1}{b}\sum_{j \in \text{nhóm } t} 2^{R_j}$ (làm mịn độ rời rạc lũy thừa $2$ và giảm phương sai); sau đó lấy \textbf{trung vị} $\widehat{D}_{\mathrm{final}} = \mathrm{median}(\bar{D}_1, \dots, \bar{D}_g)$ để loại bỏ ảnh hưởng của các ngoại lai cực lớn (vì một giá trị ngoại lai chỉ làm nhiễu tối đa một nhóm, không thể dịch chuyển trung vị khi ít hơn một nửa số nhóm bị nhiễu).
+\end{itemize}
+
+\hd{Ảnh hưởng của số bản phác thảo $s$ tới bộ nhớ và thời gian xử lý}
+Khi sử dụng $s$ bản phác thảo độc lập, cả hai tài nguyên đều \textbf{tăng tuyến tính theo $s$}:
+\begin{itemize}
+  \item \textbf{Bộ nhớ:} Tăng gấp $s$ lần thành $\mathbf{O(s)}$ (cần lưu $s$ thanh ghi $R_1, \dots, R_s$ và $s$ hạt giống hàm băm).
+  \item \textbf{Thời gian xử lý mỗi sự kiện:} Tăng gấp $s$ lần thành $\mathbf{O(s)}$ vì mỗi mã ID đến phải được băm và cập nhật vào cả $s$ thanh ghi (và bước \fn{Estimate}() tốn $O(s)$ hoặc $O(g \log g)$ để tính trung bình nhóm và trung vị).
+\end{itemize}

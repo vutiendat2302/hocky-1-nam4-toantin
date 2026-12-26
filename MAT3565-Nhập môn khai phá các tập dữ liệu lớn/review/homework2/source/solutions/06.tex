@@ -1,0 +1,160 @@
+% !TeX root = main.tex
+\sol{a}{4}{Mô hình tối ưu và chứng minh các tính chất (Model and properties)}
+\refslide{18-submodular.pdf, trang 9--23 (Maximum Coverage và định nghĩa lợi ích biên giảm dần).}
+\hd{1. Phát biểu bài toán tối ưu có ràng buộc}
+Đặt tập nền các trang cộng đồng là $V = \{A, B, C, D, E\}$, tập vũ trụ các nhóm khán giả là $U = \{1, 2, \dots, 12\}$, với mỗi $i \in V$ có tập tiếp cận $R_i \subseteq U$. Với ngân sách $k$ trang ($k = 2$ trong bài toán cụ thể), bài toán cực đại hóa độ phủ có ràng buộc lực lượng là:
+\[
+\max_{S \subseteq V} \; f(S) = \left|\bigcup_{i \in S} R_i\right|
+\qquad \text{với ràng buộc} \qquad |S| \le k.
+\]
+Để gọn ký hiệu, đặt $C(S) = \bigcup_{j \in S} R_j$ là tập các nhóm khán giả đã được tiếp cận bởi tập trang $S$, khi đó $f(S) = |C(S)|$.
+
+\hd{2. Chứng minh $f$ chuẩn hóa, không âm và đơn điệu}
+\begin{itemize}
+  \item \textbf{Chuẩn hóa (Normalized) và không âm:} Khi $S = \emptyset$, hợp rỗng $C(\emptyset) = \bigcup_{i \in \emptyset} R_i = \emptyset$, nên $f(\emptyset) = |\emptyset| = 0$. Hơn nữa $f(S) = |C(S)| \ge 0$ với mọi $S \subseteq V$.
+  \item \textbf{Đơn điệu (Monotone):} Với mọi $S \subseteq T \subseteq V$, mọi phần tử nằm trong hợp theo $S$ đều nằm trong hợp theo $T$, tức $C(S) \subseteq C(T)$. Suy ra $f(S) = |C(S)| \le |C(T)| = f(T)$.
+\end{itemize}
+
+\hd{3. Biểu diễn lợi ích biên và chứng minh tính submodular}
+Với mọi $S \subseteq V$ và $i \in V$, ta phân hoạch rời nhau $C(S \cup \{i\}) = C(S) \cup R_i = C(S) \sqcup \big(R_i \setminus C(S)\big)$. Lấy lực lượng hai vế cho biểu diễn lợi ích biên:
+\[
+\Delta(i \mid S) = f(S \cup \{i\}) - f(S) = \left|C(S) \cup R_i\right| - |C(S)| = \left|R_i \setminus C(S)\right| = \left|R_i \setminus \bigcup_{j \in S} R_j\right|.
+\]
+Tức $\Delta(i \mid S)$ chính là \textbf{số lượng nhóm khán giả mới được tiếp cận thêm} khi bổ sung trang $i$ vào tập $S$.
+
+\textbf{Chứng minh bất đẳng thức lợi ích biên giảm dần (submodularity):} Lấy bất kỳ $S \subseteq T \subseteq V$ và $i \in V \setminus T$. Vì $S \subseteq T$, ta có $C(S) \subseteq C(T)$. Khi lấy hiệu tập hợp với cùng một tập $R_i$, việc trừ đi một tập lớn hơn sẽ để lại một tập nhỏ hơn hoặc bằng:
+\[
+R_i \setminus C(T) \;\subseteq\; R_i \setminus C(S).
+\]
+Lấy lực lượng hai vế, ta thu được ngay:
+\[
+\Delta(i \mid T) = \left|R_i \setminus C(T)\right| \;\le\; \left|R_i \setminus C(S)\right| = \Delta(i \mid S).
+\]
+Vậy $f$ là hàm chuẩn hóa, không âm, đơn điệu và \textbf{submodular}. \hfill$\square$
+
+\sol{b}{4}{Thuật toán tham lam và thực thi với $k = 2$}
+\refslide{18-submodular.pdf, trang 11--17; pratice/lab10/max\_cover\_exercise.ipynb.}
+\begin{pseudo}{Thuật toán 6.1: Lựa chọn tham lam (Greedy Maximum Coverage) với ngân sách $k$}
+\item \kw{Thủ tục} \fn{GreedySelect}($V, \{R_i\}_{i \in V}, k$):
+\item \ind $S \leftarrow \emptyset$;\quad $C \leftarrow \emptyset$ \cmt{$S$: tập trang đã chọn; $C$: tập nhóm đã phủ}
+\item \ind \kw{Với} $t = 1, 2, \dots, \min(k, |V|)$:
+\item \ind\ind $i^* \leftarrow \kw{None}$;\quad $\Delta_{\max} \leftarrow -1$
+\item \ind\ind \kw{Với mỗi} $i \in V \setminus S$ theo thứ tự bảng chữ cái:
+\item \ind\ind\ind $\Delta \leftarrow |R_i \setminus C|$ \cmt{lợi ích biên $\Delta(i \mid S)$}
+\item \ind\ind\ind \kw{Nếu} $\Delta > \Delta_{\max}$: \cmt{dấu $>$ nghiêm ngặt giữ trang đứng trước khi hòa}
+\item \ind\ind\ind\ind $\Delta_{\max} \leftarrow \Delta$;\quad $i^* \leftarrow i$
+\item \ind\ind \kw{Nếu} $\Delta_{\max} = 0$: \kw{Dừng vòng lặp} \cmt{không thể phủ thêm nhóm nào}
+\item \ind\ind $S \leftarrow S \cup \{i^*\}$;\quad $C \leftarrow C \cup R_{i^*}$
+\item \ind \kw{Trả về} $S$ và độ phủ $|C|$
+\end{pseudo}
+
+\hd{Thực thi từng vòng trên bảng dữ liệu ($k = 2$, phá hòa theo bảng chữ cái)}
+Khởi tạo $S_0 = \emptyset$, $C_0 = \emptyset$, $f(S_0) = 0$.
+\begin{itemize}
+  \item \textbf{Vòng lặp 1 ($S_0 = \emptyset,\; C_0 = \emptyset$):}
+  \begin{align*}
+  \Delta(A \mid \emptyset) &= |\{1,2,3,4,7,8,9,10\}| = \mathbf{8}, &
+  \Delta(B \mid \emptyset) &= |\{1,2,3,4,5,6\}| = 6,\\
+  \Delta(C \mid \emptyset) &= |\{7,8,9,10,11,12\}| = 6, &
+  \Delta(D \mid \emptyset) &= |\{1,5,7,11\}| = 4,\\
+  \Delta(E \mid \emptyset) &= |\{2,6,8,12\}| = 4.
+  \end{align*}
+  Lợi ích biên lớn nhất duy nhất là $8$ tại trang $\mathbf{A}$. Chọn $i_1 = \mathbf{A}$. Sau vòng 1:
+  \[
+  S_1 = \{A\},\qquad C_1 = \{1, 2, 3, 4, 7, 8, 9, 10\},\qquad f(S_1) = 8.
+  \]
+  \item \textbf{Vòng lặp 2 ($S_1 = \{A\},\; C_1 = \{1,2,3,4,7,8,9,10\}$):} Tính lợi ích biên cho $4$ trang còn lại:
+  \begin{align*}
+  \Delta(B \mid \{A\}) &= |R_B \setminus C_1| = |\{5, 6\}| = \mathbf{2}, &
+  \Delta(C \mid \{A\}) &= |R_C \setminus C_1| = |\{11, 12\}| = 2,\\
+  \Delta(D \mid \{A\}) &= |R_D \setminus C_1| = |\{5, 11\}| = 2, &
+  \Delta(E \mid \{A\}) &= |R_E \setminus C_1| = |\{6, 12\}| = 2.
+  \end{align*}
+  Cả bốn trang $B, C, D, E$ hòa nhau ở mức lợi ích biên bằng $2$. Áp dụng quy tắc phá hòa theo thứ tự bảng chữ cái, chọn $i_2 = \mathbf{B}$. Sau vòng 2:
+  \[
+  S_2 = \{A, B\},\qquad C_2 = \{1, 2, 3, 4, 5, 6, 7, 8, 9, 10\},\qquad f(S_2) = 10.
+  \]
+\end{itemize}
+\tstart{clcl}
+Vòng & Lợi ích biên các trang còn lại & Trang chọn & Các nhóm đã tiếp cận ($f(S_t)$)\\
+$1$ & $A:8,\; B:6,\; C:6,\; D:4,\; E:4$ & $\mathbf{A}$ & $\{1,2,3,4,7,8,9,10\}$ ($8$)\\
+$2$ & $B:2,\; C:2,\; D:2,\; E:2$ (hòa $\to$ chọn $B$) & $\mathbf{B}$ & $\{1,2,3,4,5,6,7,8,9,10\}$ ($10$)\tend
+
+\sol{c}{3}{So sánh với nghiệm tối ưu (Comparison with the optimum)}
+\refslide{18-submodular.pdf, trang 12--17 (Ví dụ kinh điển Greedy chọn $A$ nên bỏ lỡ cặp tối ưu $\{B, C\}$).}
+\begin{center}
+\begin{tikzpicture}[x=0.95cm,y=0.62cm,font=\sffamily\footnotesize]
+% Hàng nhóm 1..12
+\foreach \g in {1,...,12}{%
+  \node[draw=grayblue!60,fill=faint,minimum width=7mm,minimum height=5.5mm](n\g) at (\g,2.2){\g};}
+\node[left=3mm of n1,font=\sffamily\footnotesize\bfseries,text=ink]{Nhóm};
+% Greedy {A,B}
+\draw[fill=sand,draw=amber,rounded corners=2pt] (0.55,0.85) rectangle (10.45,1.55);
+\node[text=amber,font=\sffamily\footnotesize\bfseries] at (5.5,1.2){Greedy $\{A, B\}$: phủ $10/12$ nhóm (bỏ sót $11, 12$)};
+% Optimal {B,C}
+\draw[fill=ice,draw=teal,rounded corners=2pt] (0.55,-0.2) rectangle (6.45,0.5);
+\node[text=teal,font=\sffamily\footnotesize\bfseries] at (3.5,0.15){$B = \{1\text{--}6\}$};
+\draw[fill=ice,draw=teal,rounded corners=2pt] (6.55,-0.2) rectangle (12.45,0.5);
+\node[text=teal,font=\sffamily\footnotesize\bfseries] at (9.5,0.15){$C = \{7\text{--}12\}$};
+\node[left=3mm of n1,yshift=-13mm,font=\sffamily\footnotesize\bfseries,text=teal]{Tối ưu};
+\end{tikzpicture}
+\end{center}
+
+\hd{Nghiệm tối ưu và chứng minh tính tối ưu}
+Xét cặp $S^* = \{B, C\}$. Ta có:
+\[
+R_B \cup R_C = \{1, 2, 3, 4, 5, 6\} \cup \{7, 8, 9, 10, 11, 12\} = \{1, 2, \dots, 12\} = U \implies f(\{B, C\}) = 12.
+\]
+Vì toàn bộ khán giả chỉ có $|U| = 12$ nhóm nên với mọi tập con $S \subseteq V$ ta luôn có $f(S) \le 12$. Do $\{B, C\}$ đạt đúng chặn trên tuyệt đối $12$ và $|S^*| = 2 \le k$, nên $\mathbf{S^* = \{B, C\}}$ chắc chắn là một nghiệm tối ưu toàn cục. (Kiểm tra đủ cả $\binom{5}{2} = 10$ cặp cho thấy $\{B,C\}$ là nghiệm tối ưu \emph{duy nhất}: các cặp chứa $A$ đạt $10$, các cặp còn lại $\{B,D\}, \{B,E\}, \{C,D\}, \{C,E\}, \{D,E\}$ đều đạt $8$.)
+
+\hd{Tỉ số giữa độ phủ tham lam và độ phủ tối ưu}
+\[
+\frac{f(S_{\mathrm{greedy}})}{f(S^*)} = \frac{10}{12} = \frac{5}{6} \approx \mathbf{0.8333} \quad (83.33\%).
+\]
+
+\hd{Sự khác biệt giữa bảo đảm xấp xỉ và tìm ra nghiệm tối ưu}
+Ví dụ này minh họa rõ hai khía cạnh cốt lõi:
+\begin{enumerate}
+  \item \textbf{Bảo đảm xấp xỉ không đồng nghĩa với tối ưu chính xác:} Thuật toán tham lam chỉ bảo đảm nghiệm không tệ hơn một tỉ lệ chặn dưới nhất định, chứ không hứa hẹn tìm ra nghiệm tối ưu toàn cục. Ở đây lựa chọn thiển cận ban đầu chọn $A$ ($8$ nhóm) đã ``cắt ngang'' phủ trùng một phần lớn cả $B$ lẫn $C$, khiến bước 2 không thể phục hồi cặp rời nhau bổ trợ hoàn hảo $\{B, C\}$ ($10 < 12$).
+  \item \textbf{Cận trường hợp xấu nhất thường bảo thủ hơn thực tế:} Trong thực nghiệm trên từng bài toán cụ thể, tỉ số đạt được ($5/6 \approx 0.8333$) có thể cao hơn đáng kể so với cận lý thuyết trường hợp xấu nhất $1 - 1/e \approx 0.6321$.
+\end{enumerate}
+
+\sol{d}{4}{Bảo đảm trường hợp xấu nhất và mở rộng quy mô bằng Lazy Greedy (CELF)}
+\refslide{18-submodular.pdf, trang 18 và 35--39 (Định lý Nemhauser--Wolsey--Fisher và thuật toán Lazy Greedy).}
+\hd{1. Bảo đảm xấp xỉ trường hợp xấu nhất chuẩn}
+Theo định lý Nemhauser--Wolsey--Fisher (1978), với mọi hàm tập $f$ chuẩn hóa ($f(\emptyset)=0$), không âm, đơn điệu và submodular dưới ràng buộc lực lượng $|S| \le k$, nghiệm tham lam $S_{\mathrm{greedy}}$ luôn thỏa mãn:
+\[
+f(S_{\mathrm{greedy}}) \;\ge\; \left(1 - \left(1 - \frac{1}{k}\right)^k\right) f(S^*) \;>\; \left(1 - \frac{1}{e}\right) f(S^*) \;\approx\; 0.6321\, f(S^*).
+\]
+(Với $k = 2$, cận phụ thuộc $k$ là $1 - (1 - \tfrac{1}{2})^2 = 0.7500$, còn cận tổng quát không phụ thuộc $k$ là $1 - 1/e \approx 0.6321$.)
+
+\hd{2. Vì sao lợi ích biên vòng trước là chặn trên cho vòng sau?}
+Trong quá trình tham lam, tập đã chọn tăng dần theo quan hệ bao hàm: $\emptyset = S_0 \subset S_1 \subset \dots \subset S_{t_1} \subseteq S_{t_2}$ với mọi $t_1 \le t_2$. Nhờ tính chất \textbf{submodular (lợi ích biên giảm dần)} đã chứng minh ở ý (a), với mọi trang ứng viên $i \notin S_{t_2}$:
+\[
+\Delta(i \mid S_{t_2}) \;\le\; \Delta(i \mid S_{t_1}).
+\]
+Do đó, bất kỳ lợi ích biên nào đã tính ở một vòng trước $t_1$ đều là một \textbf{chặn trên hợp lệ (valid upper bound)} $u_i$ cho lợi ích biên thực sự của trang $i$ tại mọi vòng sau $t_2 \ge t_1$.
+
+\hd{3. Tăng tốc trên hàng triệu trang bằng Hàng đợi ưu tiên (Lazy Greedy / CELF)}
+Với $|V|$ lên tới hàng triệu trang, Greedy chuẩn ở ý (b) đòi hỏi $O(k|V|)$ lần tính lại tập hợp $R_i \setminus C$. Thuật toán \textbf{Lazy Greedy (CELF)} dùng một \textbf{hàng đợi ưu tiên cực đại (max-heap)} lưu bộ ba $(u_i,\; i,\; \mathrm{iter}_i)$ cho mỗi ứng viên $i$, trong đó $u_i$ là chặn trên lợi ích biên mới nhất, $\mathrm{iter}_i$ là vòng lặp lần cuối $u_i$ được cập nhật, và khóa ưu tiên xếp giảm dần theo $u_i$ (nếu $u_i$ bằng nhau thì ưu tiên $i$ đứng trước theo bảng chữ cái để giữ đúng quy tắc phá hòa).
+
+\needspace{19\baselineskip}
+\begin{pseudo}{Thuật toán 6.2: Lazy Greedy (CELF) sử dụng Max-Heap}
+\item \kw{Khởi tạo:} $S \leftarrow \emptyset$;\quad $C \leftarrow \emptyset$;\quad $H \leftarrow$ max-heap rỗng
+\item \kw{Với mỗi} $i \in V$: chèn $(|R_i|,\; i,\; 0)$ vào $H$ \cmt{chỉ duyệt toàn bộ $V$ đúng $1$ lần}
+\item \kw{Với} $t = 1, 2, \dots, \min(k, |V|)$:
+\item \ind \kw{Lặp vô hạn}:
+\item \ind\ind $(u_i, i, \mathrm{iter}_i) \leftarrow \fn{PopMax}(H)$
+\item \ind\ind \kw{Nếu} $\mathrm{iter}_i = t$: \cmt{chặn trên đã là giá trị chính xác tại vòng $t$}
+\item \ind\ind\ind $S \leftarrow S \cup \{i\}$;\quad $C \leftarrow C \cup R_i$;\quad \kw{Thoát vòng lặp}
+\item \ind\ind $\Delta_{\mathrm{new}} \leftarrow |R_i \setminus C|$ \cmt{chỉ tính lại cho phần tử đứng đầu heap}
+\item \ind\ind \kw{Nếu} $H$ rỗng \kw{hoặc} $(\Delta_{\mathrm{new}}, i)$ thắng đỉnh mới của $H$ theo thứ tự ưu tiên:
+\item \ind\ind\ind $S \leftarrow S \cup \{i\}$;\quad $C \leftarrow C \cup R_i$;\quad \kw{Thoát vòng lặp}
+\item \ind\ind \kw{Ngược lại}: chèn $(\Delta_{\mathrm{new}}, i, t)$ trở lại $H$
+\end{pseudo}
+
+\hd{Vì sao Lazy Greedy bảo toàn đúng lựa chọn tham lam và tiết kiệm chi phí?}
+\begin{itemize}
+  \item \textbf{Tính đúng đắn tuyệt đối:} Khi một ứng viên $i$ được chọn tại dòng 7 hoặc dòng 10, lợi ích biên chính xác hiện tại $\Delta(i \mid S_{t-1})$ của nó lớn hơn hoặc bằng (và thắng phá hòa bảng chữ cái so với) chặn trên $u_j$ của phần tử đứng đầu heap $H$, tức lớn hơn hoặc bằng $u_j$ của \emph{mọi} ứng viên $j$ còn lại trong $H$. Vì $u_j \ge \Delta(j \mid S_{t-1})$ theo tính submodular, suy ra $\Delta(i \mid S_{t-1}) \ge \Delta(j \mid S_{t-1})$ với mọi $j \in V \setminus S_{t-1}$. Do đó Lazy Greedy luôn chọn \textbf{chính xác cùng một phần tử} (và cùng nghiệm $S_{\mathrm{greedy}}$) như Greedy chuẩn.
+  \item \textbf{Hiệu quả trên quy mô lớn:} Đa số hàng triệu trang có chặn trên ban đầu rất nhỏ không bao giờ ngoi lên đỉnh heap ở các vòng $t \ge 2$ nên \textbf{không cần tính lại lợi ích biên}. Trên thực tế mỗi vòng thường chỉ cần đánh giá lại một số rất nhỏ phần tử đứng đầu (giảm hàng trăm lần số phép tính hàm mục tiêu $f$).
+\end{itemize}

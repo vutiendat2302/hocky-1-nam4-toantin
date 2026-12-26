@@ -1,0 +1,109 @@
+% !LW recipe = latexmk
+% !TeX program = pdflatex
+\documentclass{article}
+\input{theme}
+\hypersetup{pdftitle={Homework 2 Question 5 - Estimating distinct elements in a stream},
+            pdfauthor={Vũ Tiến Đạt}}
+
+\begin{document}
+\pagenumbering{alph}
+\cover{5}{Estimating distinct elements in a stream}
+\pagenumbering{arabic}
+
+\section{Probability intuition (4 marks).}
+\subhead{1. Tính $\Pr(\rho(x) \ge r)$ với $1 \le r \le 64$}
+Do hàm băm ổn định $h$ ánh xạ mỗi mã ID $x$ đều trên tập $2^{64}$ chuỗi nhị phân $64$-bit, mỗi bit nhận $0$ hoặc $1$ độc lập với xác suất $\frac{1}{2}$. Sự kiện $\rho(x) \ge r$ (chuỗi $h(x)$ có ít nhất $r$ chữ số $0$ ở cuối, bao gồm chuỗi toàn $0$ khi $r = 64$) xảy ra khi và chỉ khi $r$ bit thấp nhất đều bằng $0$ và $64 - r$ bit còn lại nhận giá trị bất kỳ. Do đó:
+\[
+  \Pr(\rho(x) \ge r) = \frac{2^{64-r}}{2^{64}} = 2^{-r} \qquad (1 \le r \le 64).
+\]
+
+\subhead{2. Tính $\Pr(R < r)$ khi luồng có $D > 0$ mã ID phân biệt}
+Gọi $\{x_1, x_2, \dots, x_D\}$ là tập $D$ mã người dùng phân biệt trong luồng. Do $h$ là hàm xác định (ổn định), mọi lần xuất hiện lặp lại của cùng một mã $x_i$ tạo ra cùng giá trị $\rho(x_i)$ và không làm đổi cực đại $R = \max_{1 \le i \le D}\rho(x_i)$.
+
+Sự kiện $R < r$ xảy ra khi và chỉ khi $\rho(x_i) < r$ với mọi $i = 1, \dots, D$. Do các mã phân biệt được băm độc lập và $\Pr(\rho(x_i) < r) = 1 - 2^{-r}$, ta có:
+\[
+  \Pr(R < r) = \prod_{i=1}^{D} \Pr(\rho(x_i) < r) = \left(1 - 2^{-r}\right)^D.
+\]
+
+\subhead{3. Vì sao $R$ phản ánh bậc độ lớn của $D$ dù có nhiều phần tử lặp?}
+Sử dụng xấp xỉ $1 - u \approx e^{-u}$ (với $u = 2^{-r}$ nhỏ):
+\[
+  \Pr(R < r) = \left(1 - 2^{-r}\right)^D \approx \exp\!\left(-\frac{D}{2^r}\right), \qquad
+  \Pr(R \ge r) \approx 1 - \exp\!\left(-\frac{D}{2^r}\right).
+\]
+\begin{itemize}
+  \item Khi $2^r \ll D$: tỉ số $D / 2^r$ rất lớn $\implies \Pr(R < r) \to 0$, tức gần như chắc chắn $R \ge r$.
+  \item Khi $2^r \gg D$: tỉ số $D / 2^r$ rất nhỏ $\implies \Pr(R < r) \to 1$, tức gần như chắc chắn $R < r$.
+\end{itemize}
+Do xác suất chuyển mạnh từ gần $0$ sang gần $1$ quanh ngưỡng $2^r \approx D$ (tức $r \approx \log_2 D$), giá trị $R$ cung cấp thông tin trực tiếp về bậc độ lớn của $D$ (nên $\widehat{D} = 2^R$ xấp xỉ quy mô của $D$). Hơn nữa, vì phân phối $(1 - 2^{-r})^D$ chỉ phụ thuộc số phần tử phân biệt $D$, tần suất lặp của từng ID hoàn toàn không ảnh hưởng tới $R$.
+
+\newpage
+\section{Streaming algorithm (4 marks).}
+Dùng giá trị canh $R = -1$ để phân biệt tường minh \textbf{luồng rỗng} (trả về $0$) với luồng có phần tử băm kết thúc bằng bit $1$ ($R = 0 \implies \widehat{D} = 2^0 = 1$).
+
+\begin{pseudo}{Thuật toán: Phác thảo Flajolet--Martin một thanh ghi (64-bit)}
+\item \kw{Thủ tục} \fn{Init}():
+\item \ind $R \leftarrow -1$ \cmt{giá trị canh báo hiệu luồng rỗng}
+\item \ind Chọn hàm băm ổn định $h : \mathcal{U} \to \{0, 1\}^{64}$
+\item \kw{Thủ tục} \fn{Update}($id$):
+\item \ind $y \leftarrow h(id)$ \cmt{số nguyên không dấu $64$-bit}
+\item \ind \kw{Nếu} $y = 0$: $r \leftarrow 64$
+\item \ind \kw{Ngược lại}: $r \leftarrow \fn{CTZ64}(y)$ \cmt{đếm số bit $0$ liên tiếp ở cuối}
+\item \ind \kw{Nếu} $r > R$: $R \leftarrow r$
+\item \kw{Hàm} \fn{Estimate}():
+\item \ind \kw{Nếu} $R = -1$: \kw{Trả về} $0$ \cmt{xử lý tường minh luồng rỗng}
+\item \ind \kw{Trả về} $2^R$
+\end{pseudo}
+
+\subhead{Bất biến trước các lần xuất hiện lặp lại}
+Nếu mã $x$ đã xuất hiện trước đó, thuật toán đã tính $r = \rho(h(x))$ và cập nhật $R \ge r$ (và $R$ chỉ tăng không giảm theo thời gian). Khi $x$ xuất hiện lại, hàm băm ổn định cho đúng cùng chuỗi $h(x)$ và cùng giá trị $\rho(h(x)) = r \le R$, do đó phép gán $\max(R, r) = R$ giữ nguyên trạng thái bản phác thảo.
+
+\subhead{Phân tích thời gian xử lý và bộ nhớ}
+\begin{itemize}
+  \item \textbf{Thời gian:} Mỗi lệnh \fn{Update} thực hiện $1$ lần băm $64$-bit, $1$ phép đếm bit $0$ cuối \fn{CTZ64} ($O(1)$ bằng chỉ thị phần cứng hoặc tối đa $64$ phép dịch bit) và $1$ phép so sánh $\implies O(1)$ mỗi phần tử đến. Lệnh \fn{Estimate} chỉ dịch bit $1 \ll R \implies O(1)$.
+  \item \textbf{Bộ nhớ:} Lưu duy nhất thanh ghi $R \in \{-1, 0, \dots, 64\}$ (tối thiểu $7$ bit cho $66$ trạng thái) cộng bộ nhớ hằng cho hạt giống của $h$, tổng bộ nhớ $O(1)$, không phụ thuộc $D$ hay độ dài luồng.
+\end{itemize}
+
+\newpage
+\section{Hand-worked trace (4 marks).}
+Đếm số bit $0$ liên tiếp ở cuối cho từng giá trị băm $8$-bit:
+\[
+  \rho(u_1)=0,\quad \rho(u_2)=2,\quad \rho(u_3)=1,\quad \rho(u_4)=3,\quad \rho(u_5)=1.
+\]
+Khởi đầu luồng rỗng ($R = -1,\ \widehat{D} = 0$). Bảng dưới theo dõi từng bước trên dãy $u_1, u_2, u_1, u_3, u_4, u_2, u_5, u_4, u_1$:
+\begin{bang}{ccccccc}
+Bước $t$ & ID & Băm $8$-bit & $\rho(u)$ & $R$ & $\widehat{D}=2^R$ & $D_t$ (thật)\\
+\midrule
+$0$ & (rỗng) & --- & --- & $-1$ & $0$ & $0$\\
+$1$ & $u_1$ & \texttt{10110101} & $0$ & $0$ & $1$ & $1$\\
+$2$ & $u_2$ & \texttt{01101100} & $2$ & $2$ & $4$ & $2$\\
+$3$ & $u_1$ & \texttt{10110101} & $0$ & $2$ & $4$ & $2$\\
+$4$ & $u_3$ & \texttt{11010010} & $1$ & $2$ & $4$ & $3$\\
+$5$ & $u_4$ & \texttt{10001000} & $3$ & $3$ & $8$ & $4$\\
+$6$ & $u_2$ & \texttt{01101100} & $2$ & $3$ & $8$ & $4$\\
+$7$ & $u_5$ & \texttt{10101110} & $1$ & $3$ & $8$ & $5$\\
+$8$ & $u_4$ & \texttt{10001000} & $3$ & $3$ & $8$ & $5$\\
+$9$ & $u_1$ & \texttt{10110101} & $0$ & $3$ & $8$ & $5$\\
+\end{bang}
+
+\subhead{So sánh và sai số tương đối}
+Sau bước $9$, tập ID phân biệt là $\{u_1, u_2, u_3, u_4, u_5\}$ nên số phần tử phân biệt thực tế là $D = 5$, trong khi bản phác thảo cho $R = 3$ và ước lượng $\widehat{D} = 2^3 = 8$ (lớn hơn thực tế $3$ đơn vị). Sai số tương đối:
+\[
+  \frac{|\widehat{D} - D|}{D} = \frac{|8 - 5|}{5} = \frac{3}{5} = \mathbf{0.6000}\quad (60.00\%).
+\]
+
+\section{Improving reliability (3 marks).}
+\subhead{Vì sao một hậu tố $0$ dài bất thường làm mất ổn định ước lượng?}
+Vì $R$ là cực đại và $\widehat{D} = 2^R$ phụ thuộc hàm mũ vào $R$, chỉ cần \textbf{một} phần tử duy nhất tình cờ có hậu tố $0$ dài hơn bình thường $\Delta$ bit sẽ làm ước lượng nhảy vọt gấp $2^\Delta$ lần. Về mặt phân phối, mỗi khi $R$ tăng $1$ thì xác suất giảm một nửa nhưng giá trị $2^R$ lại nhân đôi, tạo đuôi cực nặng (trong giới hạn không chặn độ dài băm, $\E[2^R] = \infty$).
+
+\subhead{Kết hợp $s$ bản phác thảo độc lập (Median-of-Means)}
+Duy trì đồng thời $s = g \cdot b$ bản phác thảo độc lập dùng các hàm băm độc lập $h_1, \dots, h_s$, thu được các ước lượng $\widehat{D}_j = 2^{R_j}$:
+\begin{enumerate}
+  \item Chia $s$ bản phác thảo thành $g$ nhóm rời nhau, mỗi nhóm gồm $b$ bản phác thảo.
+  \item Tính \textbf{trung bình cộng} $\bar{D}_t = \frac{1}{b}\sum_{j \in \text{nhóm } t} 2^{R_j}$ trong từng nhóm để giảm phương sai và khắc phục việc mỗi thanh ghi chỉ nhận giá trị lũy thừa của $2$.
+  \item Lấy \textbf{trung vị} $\widehat{D}_{\mathrm{final}} = \mathrm{median}(\bar{D}_1, \dots, \bar{D}_g)$ giữa $g$ nhóm để loại bỏ tác động của ngoại lai (một hậu tố $0$ cực dài chỉ ảnh hưởng tối đa một nhóm, không làm lệch trung vị khi đa số nhóm ổn định).
+\end{enumerate}
+
+\subhead{Tác động của số bản phác thảo $s$ tới bộ nhớ và thời gian}
+Cả bộ nhớ lẫn thời gian xử lý mỗi phần tử đều \textbf{tăng tuyến tính theo $s$}: bộ nhớ là $O(s)$ (lưu $s$ thanh ghi $R_j$ và $s$ hạt giống hàm băm), thời gian cập nhật mỗi sự kiện là $O(s)$ (tính $s$ hàm băm và cập nhật $s$ thanh ghi).
+\end{document}

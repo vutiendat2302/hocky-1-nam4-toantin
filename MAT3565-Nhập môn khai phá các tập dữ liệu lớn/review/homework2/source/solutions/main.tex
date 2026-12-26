@@ -1,0 +1,90 @@
+% !LW recipe = latexmk (xelatex)
+\documentclass[11pt,a4paper]{article}
+% Hỗ trợ cả chạy từ review/homework2/ và chạy trực tiếp bên cạnh main.tex.
+\IfFileExists{source/style.tex}{\def\srcdir{source}}{\def\srcdir{..}}
+\input{\srcdir/style.tex}
+\newcommand{\edition}{HOMEWORK 2 — LỜI GIẢI CHI TIẾT\quad / \quad \hyperlink{index}{Về mục lục}\quad • \quad \hyperlink{formula}{Tra công thức}}
+\hypersetup{pdftitle={MAT3565 – Homework 2 – Lời giải chi tiết 6 bài tập}}
+\begin{document}\color{ink}
+\thispagestyle{empty}
+\pdfbookmark[0]{Trang bìa}{bia}
+\tagline{MAT3565\qquad / \qquad NHẬP MÔN KHAI PHÁ CÁC TẬP DỮ LIỆU LỚN}
+\vspace{12mm}
+{\sffamily\bfseries\fontsize{34}{42}\selectfont Lời giải chi tiết\\[3pt]\textcolor{teal}{Homework 2 · 6 bài tập}\par}
+\vspace{4mm}
+{\sffamily\Large Mining Massive Datasets\par}
+\vspace{9mm}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\fill[ink,rounded corners=8pt](0,0)rectangle(16.6,7.1);
+% Minh họa đồ thị 2 cộng đồng + đỉnh G kết nối sang luồng dữ liệu & tối ưu phủ
+\foreach \k/\x/\y in {1/2.0/4.8,2/2.0/2.2,3/4.5/3.5,4/7.4/3.5,5/9.9/4.8,6/9.9/2.2,7/6.0/5.8}{%
+  \coordinate(n\k) at (\x,\y);}
+\foreach \i/\j in {1/2,1/3,2/3,3/4,4/5,4/6,5/6}{%
+  \draw[ice!65!ink,line width=1.1pt] (n\i)--(n\j);}
+\draw[amber!75!white,line width=1.1pt,dashed] (n7)--(n1) (n7)--(n5);
+\foreach \k/\r in {1/.32,2/.36,3/.46,4/.46,5/.36,6/.32}{%
+  \fill[teal!60!white](n\k) circle(\r);\fill[white](n\k) circle(.10);}
+\fill[amber!85!white](n7) circle(.36);\fill[white](n7) circle(.10);
+% Chuỗi thanh ghi / luồng dữ liệu bên phải
+\foreach \idx/\h in {1/1.2,2/2.4,3/1.8,4/3.6,5/2.8,6/4.4,7/2.1}{%
+  \fill[teal!45!ink,rounded corners=2pt](11.3+\idx*0.62,1.2) rectangle (11.75+\idx*0.62,1.2+\h);}
+\draw[ice!50!ink,line width=.8pt](11.6,1.2)--(16.1,1.2);
+\end{tikzpicture}
+\vspace{8mm}
+\hd{Từ đồ thị, mạng nơ-ron đồ thị đến luồng dữ liệu và tối ưu submodular}
+\textbf{01–02}\quad Nhúng đỉnh (Node Embedding) và Mạng nơ-ron đồ thị (GNN)\\
+\textbf{03–05}\quad Lấy mẫu Reservoir phân tầng, Bộ lọc Bloom và Ước lượng Flajolet--Martin\\
+\textbf{06}\hspace{1.26em}Tối ưu hóa Submodular (Greedy và Lazy Greedy CELF)
+\vfill
+\tagline{22 Ý THÀNH PHẦN\qquad / \qquad KIỂM CHỨNG PYTHON\qquad / \qquad 100 ĐIỂM}
+\clearpage
+\hypertarget{index}{}\pdfbookmark[0]{Tra cứu theo bài và ý}{mucluc}
+\tagline{ĐIỀU HƯỚNG\quad / \quad CHỌN MỘT Ý ĐỂ MỞ LỜI GIẢI}
+\titleline{Mục lục và tài liệu đối chiếu}
+Bấm tên bài để mở đề dịch tiếng Việt. Bấm từng chữ cái ở cột cuối để tới lời giải tương ứng. Số trang slide tính từ trang đầu của tệp PDF trong thư mục \code{theory/}, kể cả trang bìa.
+\newcommand{\lk}[2]{\hyperlink{q#1-#2}{\textbf{(#2)}}}
+\newcommand{\entry}[4]{#1&\hyperlink{b#1}{#2} & #3 & \pageref*{trang#1} & #4}
+\tstart{cllcl}
+Bài & Đề bài & Slide & Trang & Ý\\
+\entry{1}{Nguyên lý nhúng đỉnh}{12, 13}{\lk{1}{a}\ \lk{1}{b}\ \lk{1}{c}\ \lk{1}{d}}\\
+\entry{2}{Nguyên lý mạng nơ-ron đồ thị}{13}{\lk{2}{a}\ \lk{2}{b}\ \lk{2}{c}}\\
+\entry{3}{Lấy mẫu luồng nhấp chuột}{16, lab08}{\lk{3}{a}\ \lk{3}{b}\ \lk{3}{c}\ \lk{3}{d}}\\
+\entry{4}{Bộ lọc Bloom cho tiếp nhận sự kiện}{16, lab07}{\lk{4}{a}\ \lk{4}{b}}\\
+\entry{5}{Ước lượng phần tử phân biệt}{16, lab09}{\lk{5}{a}\ \lk{5}{b}\ \lk{5}{c}\ \lk{5}{d}}\\
+\entry{6}{Tối ưu submodular chọn chiến dịch}{18, lab10}{\lk{6}{a}\ \lk{6}{b}\ \lk{6}{c}\ \lk{6}{d}}\tend
+\hd{Tìm đúng tệp trong thư mục theory và pratice}
+\tstart{llp{7.1cm}}
+Thư mục & Tên tệp & Nội dung nên mở\\
+theory & \code{12-graphemb.pdf} & 5--11 (one-hot vs dense), 26--38 (encoder--decoder), 39--52 (random walk, negative sampling), 66 (link prediction).\\
+theory & \code{13-GNNs.pdf} & 5--6 (hạn chế shallow), 16--25 (đồ thị tính toán, gộp lân cận), 39--46 (message \& aggregation), 69 (ReLU).\\
+theory & \code{16-streams.pdf} & 11--16 (đơn vị mẫu), 17--21 (Reservoir Sampling), 23--33 (Bloom Filter), 35--44 (Flajolet--Martin).\\
+theory & \code{18-submodular.pdf} & 9--23 (Max Coverage, submodular, cận $1-1/e$), 35--39 (Lazy Greedy / CELF).\\
+pratice & \code{lab07/Bloom_filtering.ipynb} & Cài đặt mảng bit và $k$ hàm băm độc lập.\\
+pratice & \code{lab08/reservoir_sampling.ipynb} & Thuật toán R và đối chiếu phân phối mẫu--luồng.\\
+pratice & \code{lab09/estimate_number_elements.ipynb} & Đếm số bit 0 cuối và tổng hợp nhiều hàm băm.\\
+pratice & \code{lab10/max_cover_exercise.ipynb} & Cài đặt thuật toán tham lam cực đại hóa độ phủ.\tend
+\take{\hyperlink{guide}{Quy ước trình bày và kiểm chứng số liệu}\qquad
+\hyperlink{formula}{Bảng công thức cuối tài liệu}}
+\clearpage\hypertarget{guide}{}\pdfbookmark[0]{Quy ước và kiểm chứng}{guidebook}
+\tagline{QUY ƯỚC\quad / \quad KIỂM CHỨNG ĐỘC LẬP}
+\titleline{Cách dùng tài liệu}
+\hd{Quy ước tính toán và trình bày}
+\textbf{Độ chính xác số học.} Toàn bộ xác suất, phân số và tổng vector ở các bước trung gian được giữ dạng chính xác (phân số hữu tỉ hoặc biểu thức đóng) trước khi làm tròn đến \textbf{4 chữ số thập phân} theo yêu cầu đề bài.
+
+\textbf{Hệ đơn vị và logarit.} Mọi phép tính sử dụng logarit tự nhiên $\ln(\cdot)$. Dung lượng bộ nhớ nhị phân dùng quy ước $1\text{ MiB} = 2^{20}\text{ byte} = 1\,048\,576\text{ byte}$.
+
+\textbf{Yêu cầu cho bài thiết kế thuật toán.} Mỗi câu thiết kế ở Bài 3, 4, 5 và 6 đều trình bày đủ bốn thành phần: mã giả có đánh số dòng, giải thích/chứng minh tính đúng đắn, xử lý biên (luồng chưa đầy, luồng rỗng, dương tính giả, phá hòa bảng chữ cái), và phân tích thời gian/bộ nhớ.
+\hd{Kiểm chứng tự động bằng Python}
+Đề Homework 2 không yêu cầu nộp mã cài đặt chạy thực tế. Tuy nhiên, toàn bộ bảng tính tay, phép quy đổi và mô phỏng độc lập đã được kiểm tra bằng chương trình \code{verify_hw2.py} chạy bằng Python 3 chuẩn (không cần thư viện ngoài).
+\tstart{lp{9.6cm}}
+Hàm kiểm tra & Nội dung kiểm chứng tự động\\
+\code{verify_q1()} & Phân phối bước 1, bước 2, phân phối ngữ cảnh bằng phân số chính xác và đối chiếu Monte Carlo $200\,000$ lượt đi.\\
+\code{verify_q2()} & Tính $h_G^{(1)} = (1.5, 1.0)^\top$, kiểm tra truyền tin 2 bước $E \to D \to C$ và minh họa hiện tượng bão hòa $\ReLU$.\\
+\code{verify_q3()} & Mô phỏng $120\,000$ lượt Stratified Reservoir Sampling kiểm chứng xác suất đồng đều trên mọi tập con kích thước $k$.\\
+\code{verify_q4()} & Quy đổi $m = 100\,663\,296$ bit, tính $k^* \approx 6.9774$ và kiểm tra FPR cho $k \in \{5, 6, 7, 8, 9\}$.\\
+\code{verify_q5()} & Mô phỏng đầy đủ 9 bước dãy băm 8-bit, đối chiếu $R$, $\widehat{D}=8$, $D=5$ và sai số tương đối $0.6000$.\\
+\code{verify_q6()} & So khớp Greedy chuẩn, Lazy Greedy (CELF) phá hòa bảng chữ cái, và vét cạn toàn bộ $\binom{5}{2}=10$ cặp.\tend
+\warn{\textbf{Lưu ý ký hiệu ở Bài 4.} Slide \code{16-streams.pdf} (trang 31--33) ký hiệu $n$ là số bit và $m$ là số khóa, trong khi đề Homework 2 đảo ngược vai trò: $m$ là số bit mảng Bloom và $n$ là số mã phân biệt. Tài liệu này tuân thủ tuyệt đối ký hiệu của đề bài.}
+\ans{01}\ans{02}\ans{03}\ans{04}\ans{05}\ans{06}
+\input{\srcdir/solutions/end.tex}
+\end{document}

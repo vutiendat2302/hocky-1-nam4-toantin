@@ -1,0 +1,113 @@
+% !TeX root = main.tex
+\sol{a}{7}{Vì sao cần kết hợp đặc trưng đỉnh và thông tin lân cận?}
+\refslide{13-GNNs.pdf, trang 16--25 và 39--46.}
+\hd{Sự bổ trợ giữa đặc trưng riêng và cấu trúc lân cận}
+Trong mạng xã hội, biểu diễn đầy đủ của một người dùng $v$ phụ thuộc vào hai nguồn thông tin độc lập bổ sung cho nhau:
+\begin{itemize}
+  \item \textbf{Đặc trưng riêng ($x_v$):} Phản ánh thuộc tính nội tại của người dùng (nhân khẩu học, sở thích khai báo, tần suất hoạt động, hồ sơ tài khoản) — những tín hiệu mà riêng cấu trúc kết bạn không thể suy ra.
+  \item \textbf{Thông tin lân cận ($N(v)$ và đặc trưng của hàng xóm):} Phản ánh ngữ cảnh xã hội, cộng đồng mà $v$ thuộc về, vai trò cấu trúc (nút lõi, nút cầu nối) và tính đồng chất (homophily: người dùng thường có xu hướng tương đồng với bạn bè) — những tín hiệu mà riêng $x_v$ không có, đặc biệt khi hồ sơ cá nhân thiếu, nhiễu hoặc trùng nhau.
+\end{itemize}
+
+\hd{Minh họa hạn chế khi chỉ dùng đặc trưng: Đỉnh $A$ và đỉnh $F$}
+Trong bảng dữ liệu của đề bài, hai đỉnh $A$ và $F$ có vector đặc trưng \textbf{hoàn toàn giống hệt nhau}:
+\[
+x_A = \begin{bmatrix} 1 \\ 0 \end{bmatrix} = x_F.
+\]
+Nếu mô hình chỉ sử dụng đặc trưng riêng $x_v$ (như một MLP trên từng đỉnh độc lập), nó buộc phải gán cùng một biểu diễn và cùng một dự đoán cho $A$ và $F$. Tuy nhiên trên đồ thị, $A$ và $F$ nằm ở \textbf{hai cộng đồng khác hẳn nhau} (khoảng cách $3$ bước qua cầu $CD$) và có tập lân cận rất khác nhau:
+\begin{itemize}
+  \item $A$ thuộc tam giác $\{A, B, C\}$, có $N(A) = \{B, C\}$ với $m_A^{(1)} = \frac{1}{2}\big((0,1)^\top + (1,1)^\top\big) = (0.5, 1)^\top$.
+  \item $F$ thuộc tam giác $\{D, E, F\}$, có $N(F) = \{D, E\}$ với $m_F^{(1)} = \frac{1}{2}\big((2,0)^\top + (0,2)^\top\big) = (1, 1)^\top$.
+\end{itemize}
+Nhờ thông tin lân cận, ngay sau tầng $1$ mạng GNN phân biệt rõ $A$ với $F$: $h_A^{(1)} = \ReLU((1.5, -1)^\top) = (1.5, 0)^\top$ còn $h_F^{(1)} = \ReLU((2, -1)^\top) = (2, 0)^\top$, phản ánh đúng vị trí khác nhau trong mạng.
+
+\hd{Hạn chế khi chỉ dùng cấu trúc đồ thị (ví dụ cụ thể)}
+Xét hai người dùng có vùng lân cận đồ thị hoàn toàn đối xứng hoặc giống hệt nhau, chẳng hạn trên đồ thị đề bài hai đỉnh $A$ và $B$ đều có bậc $2$, cùng nằm trong tam giác $\{A, B, C\}$, cùng nối nhau và cùng nối nút cầu $C$ (tồn tại phép tự đẳng cấu đồ thị hoán đổi $A \leftrightarrow B$). Trong thực tế mạng xã hội, hãy xét hai sinh viên cùng lớp có danh sách bạn bè gần như trùng khớp (cùng cụm lân cận), nhưng người thứ nhất có hồ sơ quan tâm mạnh đến công nghệ và thường xuyên mua hàng điện tử, trong khi người thứ hai chỉ quan tâm thể thao và chưa từng mua đồ điện tử. Nếu chỉ dựa vào cấu trúc đồ thị (không dùng $x_v$), mọi phương pháp thuần cấu trúc sẽ cho hai người dùng biểu diễn đồng nhất (vì đối xứng topo) và không thể dự đoán chính xác hành vi hay sở thích riêng biệt của từng người.
+
+\hd{Liên hệ với hai số hạng trong quy tắc cập nhật GNN}
+Trong công thức cập nhật của tầng $\ell$:
+\[
+h_v^{(\ell)} = \ReLU\!\Big(\underbrace{W_s h_v^{(\ell-1)}}_{\text{tự đặc trưng (self-feature)}} \;+\; \underbrace{W_n m_v^{(\ell)}}_{\text{thông điệp lân cận (neighbor)}}\Big).
+\]
+\begin{itemize}
+  \item Số hạng $W_s h_v^{(\ell-1)}$ bảo toàn và biến đổi tuyến tính thông tin riêng của bản thân đỉnh $v$ từ tầng trước, giúp phân biệt hai đỉnh có cấu trúc đối xứng như $A$ và $B$ (hay hai sinh viên cùng vòng bạn bè).
+  \item Số hạng $W_n m_v^{(\ell)}$ đưa trung bình biểu diễn các đỉnh kề $u \in N(v)$ vào cập nhật, giúp phân biệt hai đỉnh có cùng đặc trưng ban đầu nhưng khác cộng đồng như $A$ và $F$.
+  \item Việc học tách biệt hai ma trận $W_s$ và $W_n$ cho phép mô hình tự cân bằng tầm quan trọng giữa bản thân đỉnh và hàng xóm (thậm chí gán dấu đối nghịch như ở tọa độ thứ hai của $W_n$, tạo bộ lọc hiệu giữa tự thân và lân cận).
+\end{itemize}
+
+\sol{b}{4}{Lan truyền thông tin lân cận và bất biến thứ tự}
+\refslide{13-GNNs.pdf, trang 16--22 (Computation graph theo độ sâu $k$) và trang 41--46 (Hàm gộp đối xứng).}
+\hd{Ảnh hưởng của đặc trưng ban đầu $x_E$ tới biểu diễn của $C$}
+\begin{itemize}
+  \item \textbf{Ở tầng 1 ($h_C^{(1)}$): Không thể ảnh hưởng.} Theo quy tắc cập nhật đồng bộ, $h_C^{(1)}$ chỉ phụ thuộc vào $h_C^{(0)} = x_C$ và $m_C^{(1)} = \frac{1}{3}(x_A + x_B + x_D)$ vì $N(C) = \{A, B, D\}$. Do $E \notin N(C)$ (khoảng cách đồ thị $d(C, E) = 2$), việc thay đổi $x_E$ hoàn toàn không xuất hiện trong phép tính $h_C^{(1)}$.
+  \item \textbf{Tầng sớm nhất có thể ảnh hưởng:} \textbf{Tầng $\ell = 2$ ($h_C^{(2)}$)}, thông qua đường đi ngắn nhất duy nhất độ dài $2$ là $\mathbf{E \to D \to C}$:
+  \begin{enumerate}
+    \item Tại tầng $1$, vì $E \in N(D) = \{C, E, F\}$, $x_E$ đi vào $m_D^{(1)}$ và do đó có thể làm thay đổi $h_D^{(1)}$.
+    \item Tại tầng $2$, vì $D \in N(C)$, $h_D^{(1)}$ đi vào $m_C^{(2)}$ và do đó có thể làm thay đổi $h_C^{(2)}$.
+  \end{enumerate}
+\end{itemize}
+
+\warn{\textbf{Lưu ý về tính ``có thể ảnh hưởng'':} Tồn tại đường lan truyền $E \to D \to C$ ở tầng $2$ chỉ là điều kiện cần để $x_E$ tác động tới $h_C^{(2)}$, không bảo đảm mọi thay đổi $x_E$ đều làm đổi giá trị số đầu ra. Chẳng hạn với $W_s, W_n$ của đề, thành phần thứ hai của $W_s x_D + W_n m_D^{(1)}$ là $0 - \frac{1}{3}(1 + x_{E,2} + 0) = -\frac{1+x_{E,2}}{3}$; khi tăng $x_{E,2}$ từ $2$ lên $100$, giá trị này vẫn âm và bị $\ReLU$ cắt về $0$, nên $h_D^{(1)}$ và $h_C^{(2)}$ đều giữ nguyên không đổi.}
+
+\hd{Vì sao đổi thứ tự các đỉnh kề không làm thay đổi đầu ra?}
+Trong bước gộp lân cận:
+\[
+m_v^{(\ell)} = \frac{1}{|N(v)|}\sum_{u \in N(v)} h_u^{(\ell-1)}.
+\]
+Phép cộng vector trong $\R^d$ có tính \textbf{giao hoán} và \textbf{kết hợp}, còn mẫu số $|N(v)|$ chỉ phụ thuộc số lượng đỉnh kề. Do đó với mọi hoán vị $\pi$ của tập hàng xóm $N(v)$, giá trị trung bình $m_v^{(\ell)}$ là hoàn toàn bất biến (permutation-invariant). Vì $W_s h_v^{(\ell-1)}$ và hàm $\ReLU$ cũng không phụ thuộc thứ tự liệt kê hàng xóm, toàn bộ đầu ra $h_v^{(\ell)}$ ở mọi tầng đều bất biến với việc sắp xếp lại danh sách kề.
+
+\sol{c}{4}{Tính biểu diễn cho nút mới $G$ và tính quy nạp (A new node)}
+\refslide{13-GNNs.pdf, trang 6 và 16--25 (Chia sẻ trọng số và tổng quát hóa quy nạp).}
+\begin{center}
+\begin{tikzpicture}[>=Stealth,thick,
+  node/.style={circle,draw=teal,fill=ice,minimum size=8mm,font=\sffamily\bfseries},
+  new/.style={circle,draw=amber,fill=sand,minimum size=8mm,font=\sffamily\bfseries,text=amber}]
+\node[node](A) at (0,1.1){A};
+\node[node](B) at (0,-1.1){B};
+\node[node](C) at (2.0,0){C};
+\node[node](D) at (4.2,0){D};
+\node[node](E) at (6.2,1.1){E};
+\node[node](F) at (6.2,-1.1){F};
+\node[new](G) at (3.1,2.2){G};
+\draw[grayblue!70] (A)--(B) (A)--(C) (B)--(C) (C)--(D) (D)--(E) (D)--(F) (E)--(F);
+\draw[amber,very thick,dashed] (G)--(A) (G)--(E);
+\node[font=\sffamily\footnotesize,above right=0pt and 2pt of G,text=amber]{$x_G = (1, 2)^\top$};
+\node[font=\sffamily\footnotesize,left=2pt of A,text=grayblue]{$(1,0)^\top$};
+\node[font=\sffamily\footnotesize,right=2pt of E,text=grayblue]{$(0,2)^\top$};
+\end{tikzpicture}
+\end{center}
+
+\hd{Tính $h_G^{(1)}$ trên đồ thị mở rộng}
+Đỉnh mới $G$ có đặc trưng khởi tạo $h_G^{(0)} = x_G = (1, 2)^\top$ và tập lân cận $N(G) = \{A, E\}$ với $|N(G)| = 2$. Từ bảng đề bài, $h_A^{(0)} = x_A = (1, 0)^\top$ và $h_E^{(0)} = x_E = (0, 2)^\top$.
+
+\textbf{Bước 1. Tính thông điệp lân cận $m_G^{(1)}$:}
+\[
+m_G^{(1)} = \frac{1}{|N(G)|}\big(h_A^{(0)} + h_E^{(0)}\big)
+= \frac{1}{2}\left(\begin{bmatrix} 1 \\ 0 \end{bmatrix} + \begin{bmatrix} 0 \\ 2 \end{bmatrix}\right)
+= \frac{1}{2}\begin{bmatrix} 1 \\ 2 \end{bmatrix}
+= \begin{bmatrix} 0.5 \\ 1 \end{bmatrix}.
+\]
+\textbf{Bước 2. Kết hợp tuyến tính bằng $W_s$ và $W_n$:}
+\[
+W_s h_G^{(0)} + W_n m_G^{(1)}
+= \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}\begin{bmatrix} 1 \\ 2 \end{bmatrix}
++ \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}\begin{bmatrix} 0.5 \\ 1 \end{bmatrix}
+= \begin{bmatrix} 1 \\ 2 \end{bmatrix} + \begin{bmatrix} 0.5 \\ -1 \end{bmatrix}
+= \begin{bmatrix} 1.5 \\ 1 \end{bmatrix}.
+\]
+\textbf{Bước 3. Áp dụng $\ReLU$ theo từng tọa độ:}
+\[
+h_G^{(1)} = \ReLU\!\left(\begin{bmatrix} 1.5 \\ 1 \end{bmatrix}\right)
+= \begin{bmatrix} \max(0,\, 1.5) \\ \max(0,\, 1) \end{bmatrix}
+= \begin{bmatrix} 1.5 \\ 1 \end{bmatrix}
+= \begin{bmatrix} 1.5000 \\ 1.0000 \end{bmatrix}.
+\]
+
+\hd{Cơ chế sinh biểu diễn không cần khớp tham số mới (Tính quy nạp --- Inductive)}
+Khác với phương pháp nhúng nông ở Bài 1 (học một vector $z_v$ riêng cho từng ID đỉnh), mạng GNN học một \textbf{hàm gộp tham số hóa dùng chung} gồm các ma trận trọng số $(W_s, W_n)$ chia sẻ trên toàn bộ đồ thị. Do tham số không gắn với mã định danh đỉnh, khi $G$ xuất hiện ta chỉ cần thực hiện một lượt truyền xuôi (forward pass) trên đồ thị tính toán cục bộ của $G$ bằng đúng các ma trận $(W_s, W_n)$ đã huấn luyện mà không cần huấn luyện lại hay khớp vector riêng cho $G$.
+
+\textbf{Thông tin đặc trưng và lân cận cần thiết:}
+\begin{itemize}
+  \item Để tính biểu diễn tầng $1$ ($h_G^{(1)}$): cần vector đặc trưng của bản thân nút mới $x_G$, danh sách hàng xóm bậc một $N(G) = \{A, E\}$, và vector đặc trưng ban đầu của các hàng xóm đó $\{x_A, x_E\}$.
+  \item Mở rộng cho mạng $2$ tầng ($h_G^{(2)}$): ngoài các thông tin trên, cần thêm tập hàng xóm bậc hai (hàng xóm của $A$ và $E$, tức $B, C, D, F$ và $G$ trong đồ thị mở rộng) cùng các đặc trưng ban đầu tương ứng để tính trước $h_A^{(1)}$ và $h_E^{(1)}$.
+\end{itemize}
+\take{\textbf{Kết quả:} $h_G^{(1)} = (1.5000,\; 1.0000)^\top$. GNN giải quyết triệt để hạn chế transductive của Bài 1(d) nhờ chia sẻ trọng số $(W_s, W_n)$ và tính toán trực tiếp trên vùng lân cận cục bộ.}

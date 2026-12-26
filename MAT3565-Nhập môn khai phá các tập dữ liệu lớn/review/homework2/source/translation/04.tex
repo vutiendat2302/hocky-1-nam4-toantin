@@ -1,0 +1,14 @@
+% !TeX root = main.tex
+\problem{4}{Bộ lọc Bloom cho tiếp nhận sự kiện (Bloom filtering for event ingestion)}{Thuật toán luồng dữ liệu}{15}
+Một nền tảng hậu cần (logistics) tiếp nhận các sự kiện trạng thái đơn hàng. Cơ chế thử lại (retry) có thể gửi cùng một \code{event_id} nhiều lần. Lần xuất hiện đầu tiên của mỗi mã ID phải được chuyển tiếp (forward), còn các lần xuất hiện sau đó phải bị chặn bỏ (suppress). Một tập chính xác lưu trên đĩa (disk-based exact set) lưu toàn bộ các ID đã được chuyển tiếp, nhưng các thao tác tra cứu thành viên tường minh trên đĩa rất tốn kém.
+
+Hãy thiết kế một tầng tiền kiểm tra bằng bộ lọc Bloom nhằm giảm số lần tra cứu đĩa này. Có tối đa $10\,000\,000$ mã ID phân biệt đến trong một ngày theo giờ UTC, và mảng bit Bloom có ngân sách bộ nhớ là $12\text{ MiB}$, trong đó $1\text{ MiB} = 2^{20}\text{ byte}$. Mục tiêu xác suất dương tính giả (false-positive probability) tại mức tải tối đa đó là không vượt quá $1\%$.
+
+Giả sử chỉ có một tiến trình (worker) xử lý tuần tự các sự kiện, tập chính xác và bộ lọc đều khởi đầu rỗng mỗi ngày, và không có ID nào bị xóa trong ngày. Bỏ qua sự cố sập máy và truy cập đồng thời. Các hàm băm ổn định, độc lập và đều. Tập trên đĩa nằm ngoài ngân sách bộ nhớ của Bloom. Tính riêng số lần tra cứu thành viên tường minh với thao tác ghi.
+
+\ask{a}{Thiết kế thuật toán (Algorithm design)}{8}Viết mã giả cho việc xử lý một sự kiện, bao gồm kiểm tra thành viên bằng Bloom, tra cứu tập chính xác trên đĩa, chèn phần tử và chuyển tiếp sự kiện. Nêu rõ chuyện gì xảy ra khi kết quả Bloom là âm tính và khi kết quả Bloom là dương tính. Chứng minh rằng không có sự kiện mới nào bị mất và không có bản trùng nào bị chuyển tiếp dưới các giả thiết đã cho. Giải thích vì sao việc loại bỏ mọi sự kiện cho kết quả Bloom dương tính là sai. Phân tích thời gian và bộ nhớ trong RAM.
+
+\ask{b}{Định cỡ bộ lọc (Sizing the filter)}{7}Dùng $m$ ký hiệu số bit, $n$ là số mã ID phân biệt được chèn vào, và $k$ là số hàm băm. Sử dụng công thức xấp xỉ bên dưới, đổi ngân sách bộ nhớ sang số bit, chọn một số nguyên $k$ xấp xỉ cực tiểu hóa tỉ lệ dương tính giả tại sức chứa tối đa, và tính tỉ lệ đó. Biện luận lựa chọn bằng cách so sánh với các giá trị nguyên lân cận. Thiết kế này có đạt mục tiêu đề ra hay không?
+\[
+p \approx \left(1 - e^{-kn/m}\right)^k.
+\]

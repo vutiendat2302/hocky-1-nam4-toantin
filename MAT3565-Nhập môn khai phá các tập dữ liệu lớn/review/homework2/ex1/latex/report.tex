@@ -1,0 +1,132 @@
+% !LW recipe = latexmk
+% !TeX program = pdflatex
+\documentclass{article}
+\input{theme}
+\hypersetup{pdftitle={Homework 2 Question 1 - Principle of node embedding},
+            pdfauthor={Vũ Tiến Đạt}}
+
+\begin{document}
+\pagenumbering{alph}
+\cover{1}{Principle of node embedding}
+\pagenumbering{arabic}
+
+\section{Representation (4 marks).}
+\subhead{Ý nghĩa của biểu diễn nhúng $z_v \in \R^d$}
+Gán cho mỗi đỉnh $v \in V$ một vector nhúng $z_v \in \R^d$ nghĩa là ánh xạ đỉnh từ cấu trúc đồ thị rời rạc sang một không gian liên tục số chiều thấp ($d \ll |V|$) sao cho \textbf{độ tương đồng hình học} trong không gian nhúng (ví dụ tích vô hướng $z_u^\top z_v$ hoặc độ tương đồng cosine) xấp xỉ \textbf{độ tương đồng cấu trúc} giữa các đỉnh trên đồ thị gốc:
+\[
+  \mathrm{sim}_{G}(u, v) \approx z_u^\top z_v.
+\]
+Mỗi tọa độ của $z_v$ là một đặc trưng ẩn liên tục, tạo nên biểu diễn phân tán (distributed representation) về vị trí và ngữ cảnh xã hội của người dùng mà không cần thiết kế đặc trưng thủ công.
+
+\subhead{Vì sao biểu diễn số chiều thấp học được hữu ích hơn mã hóa one-hot?}
+\begin{bang}{lp{4.9cm}p{5.2cm}}
+Tiêu chí & Mã định danh one-hot $e_v \in \{0,1\}^{|V|}$ & Vector nhúng $z_v \in \R^d$ ($d \ll |V|$)\\
+\midrule
+Kích thước & Số chiều $|V|$ rất lớn (hàng triệu), cực thưa, tốn bộ nhớ và tính toán. & Chiều $d$ cố định nhỏ (ví dụ $64$--$256$), vector đặc, nhân ma trận nhanh.\\
+Quan hệ hình học & Mọi cặp đỉnh khác nhau đều trực giao ($e_u^\top e_v = 0$, $\|e_u - e_v\|_2 = \sqrt{2}$), không mã hóa cấu trúc. & Các đỉnh gần nhau trên đồ thị nằm gần nhau trong $\R^d$, đo tương đồng liên tục.\\
+Tổng quát hóa & Không chia sẻ thông tin giữa các người dùng tương đồng ở mô hình hạ nguồn. & Dễ dàng cấp đầu vào cho phân loại, gợi ý, phân cụm với ít tham số hơn.\\
+\end{bang}
+
+\subhead{Các quan hệ đồ thị cần bảo toàn cho gợi ý mạng xã hội}
+\begin{itemize}
+  \item \textbf{Lân cận trực tiếp (bậc 1):} Người dùng đã là bạn bè trực tiếp ($uv \in E$) cần có vector nhúng gần nhau.
+  \item \textbf{Lân cận bậc cao và bạn chung (multi-hop / common neighbors):} Hai người chưa có cạnh trực tiếp nhưng có nhiều bạn chung hoặc nhiều đường đi ngắn nối nhau (nguyên lý đóng tam giác --- triadic closure) cần ở gần nhau để hỗ trợ gợi ý kết bạn.
+  \item \textbf{Cấu trúc cộng đồng (community / homophily):} Các người dùng thuộc cùng cụm liên kết dày đặc (như hai tam giác $\{A,B,C\}$ và $\{D,E,F\}$) cần gom thành cụm gần nhau trong $\R^d$, phản ánh nhóm bạn bè hoặc sở thích chung.
+\end{itemize}
+
+\newpage
+\section{Learning from walks (6 marks).}
+\begin{center}
+\begin{tikzpicture}[>=Stealth,thick,
+  vnode/.style={circle,draw=black,fill=ice,minimum size=8mm,font=\bfseries\small},
+  snode/.style={circle,draw=black,line width=1.2pt,fill=faint,minimum size=8mm,font=\bfseries\small}]
+\node[vnode](A) at (0,1.1){A};
+\node[snode](B) at (0,-1.1){B};
+\node[vnode](C) at (2.1,0){C};
+\node[vnode](D) at (4.5,0){D};
+\node[vnode](E) at (6.6,1.1){E};
+\node[vnode](F) at (6.6,-1.1){F};
+\draw (A)--(B) (A)--(C) (B)--(C) (C)--(D) (D)--(E) (D)--(F) (E)--(F);
+\draw[->,very thick,bend right=15] (B) to node[below right,font=\footnotesize]{$1/2$} (C);
+\draw[->,very thick,bend left=12] (C) to node[above,font=\footnotesize]{$1/3$} (D);
+\end{tikzpicture}
+\end{center}
+Đồ thị vô hướng, không có khuyên gồm hai tam giác $\{A,B,C\}$ và $\{D,E,F\}$ nối qua cầu $CD$. Các tập kề và bậc tương ứng là:
+\[
+  N(A)=\{B,C\}\ (2),\quad N(B)=\{A,C\}\ (2),\quad N(C)=\{A,B,D\}\ (3),
+\]
+\[
+  N(D)=\{C,E,F\}\ (3),\quad N(E)=\{D,F\}\ (2),\quad N(F)=\{D,E\}\ (2).
+\]
+
+\subhead{Phân phối xác suất sau bước 1 ($P_1$) và sau bước 2 ($P_2$)}
+Bước đi ngẫu nhiên xuất phát tại $B$, chọn đều đỉnh kề ở mỗi bước và cho phép quay lại đỉnh đã thăm.
+\begin{itemize}
+  \item \textbf{Sau bước 1:} Từ $B$ đi sang $A$ hoặc $C$ với xác suất đều $1/\deg(B) = 1/2$:
+  \[
+    P_1(A) = \frac{1}{2} = 0.5000,\quad P_1(C) = \frac{1}{2} = 0.5000,\quad
+    P_1(B)=P_1(D)=P_1(E)=P_1(F)=0.
+  \]
+  \item \textbf{Sau bước 2:} Áp dụng $P_2(v) = \sum_{w \in N(B)} P_1(w)\,P(v \mid w)$:
+  \begin{align*}
+    P_2(A) &= P_1(C)\,P(A \mid C) = \frac{1}{2}\cdot\frac{1}{3} = \frac{1}{6} \approx 0.1667,\\
+    P_2(B) &= P_1(A)\,P(B \mid A) + P_1(C)\,P(B \mid C) = \frac{1}{2}\cdot\frac{1}{2} + \frac{1}{2}\cdot\frac{1}{3} = \frac{1}{4}+\frac{1}{6} = \frac{5}{12} \approx 0.4167,\\
+    P_2(C) &= P_1(A)\,P(C \mid A) = \frac{1}{2}\cdot\frac{1}{2} = \frac{1}{4} = 0.2500,\\
+    P_2(D) &= P_1(C)\,P(D \mid C) = \frac{1}{2}\cdot\frac{1}{3} = \frac{1}{6} \approx 0.1667,\\
+    P_2(E) &= 0,\qquad P_2(F) = 0.
+  \end{align*}
+\end{itemize}
+
+\subhead{Phân phối ngữ cảnh huấn luyện $P_{\mathrm{ctx}}$}
+Chọn bước $1$ hoặc bước $2$ với xác suất bằng nhau ($1/2$ mỗi bước) và giữ trường hợp quay lại $B$ là ngữ cảnh hợp lệ: $P_{\mathrm{ctx}}(v) = \frac{1}{2}P_1(v) + \frac{1}{2}P_2(v)$.
+\begin{bang}{lrrrrrr}
+Đỉnh $v$ & $P_1(v)$ & $P_1(v)$ (thập phân) & $P_2(v)$ & $P_2(v)$ (thập phân) & $P_{\mathrm{ctx}}(v)$ & $P_{\mathrm{ctx}}(v)$ (thập phân)\\
+\midrule
+$A$ & $1/2$ & $0.5000$ & $1/6$  & $0.1667$ & $1/3$  & $0.3333$\\
+$B$ & $0$   & $0.0000$ & $5/12$ & $0.4167$ & $5/24$ & $0.2083$\\
+$C$ & $1/2$ & $0.5000$ & $1/4$  & $0.2500$ & $3/8$  & $0.3750$\\
+$D$ & $0$   & $0.0000$ & $1/6$  & $0.1667$ & $1/12$ & $0.0833$\\
+$E$ & $0$   & $0.0000$ & $0$    & $0.0000$ & $0$    & $0.0000$\\
+$F$ & $0$   & $0.0000$ & $0$    & $0.0000$ & $0$    & $0.0000$\\
+\midrule
+\textbf{Tổng} & $1$ & $1.0000$ & $1$ & $1.0000$ & $1$ & $1.0000$\\
+\end{bang}
+
+\subhead{Đỉnh không kề tạo cặp dương với $B$ và ý nghĩa}
+Đỉnh không kề với $B$ có thể tạo thành cặp huấn luyện dương $(B, D)$ là \textbf{đỉnh $D$} (cạnh $BD \notin E$, nhưng $P_{\mathrm{ctx}}(D) = \frac{1}{12} \approx 0.0833 > 0$ qua đường đi độ dài $2$: $B \to C \to D$). Các đỉnh $E, F$ cách $B$ khoảng cách $3$ nên không thể chạm tới trong $2$ bước. Điều này minh họa rằng học nhúng từ bước đi ngẫu nhiên nắm bắt được \textbf{độ gần bậc cao (multi-hop proximity / bạn chung)} ngoài các cạnh trực tiếp: hai người dùng chưa kết bạn nhưng có bạn chung $C$ vẫn đồng xuất hiện trong ngữ cảnh, kéo vector nhúng của họ lại gần nhau và tạo cơ sở cho bài toán gợi ý kết bạn.
+
+\newpage
+\section{Downstream application (6 marks).}
+\subhead{1. Biểu diễn đặc trưng cho cặp người dùng $(u, v)$}
+Vì quan hệ bạn bè là vô hướng, phép kết hợp $\phi(z_u, z_v)$ cần có tính \textbf{đối xứng} ($\phi(z_u, z_v) = \phi(z_v, z_u)$). Lựa chọn phổ biến và hiệu quả cao là tích Hadamard (nhân từng tọa độ) $\phi(z_u, z_v) = z_u \odot z_v \in \R^d$; có thể ghép thêm $|z_u - z_v|$ và $\frac{1}{2}(z_u + z_v)$, hoặc dùng tích vô hướng $z_u^\top z_v$ / cosine cho mô hình chấm điểm đơn giản.
+
+\subhead{2. Phân chia dữ liệu và chống rò rỉ cạnh giữ lại}
+\begin{itemize}
+  \item \textbf{Chia tập cạnh trước khi học nhúng:} Nếu có mốc thời gian hình thành cạnh, chọn ngưỡng $\tau_1 < \tau_2$ để chia thành $E_{\mathrm{train}}$ (trước $\tau_1$), $E_{\mathrm{val}}^+$ (trong $(\tau_1, \tau_2]$) và $E_{\mathrm{test}}^+$ (sau $\tau_2$). Nếu đồ thị tĩnh, tách ngẫu nhiên $E = E_{\mathrm{train}} \sqcup E_{\mathrm{val}}^+ \sqcup E_{\mathrm{test}}^+$ (ví dụ 80\%/10\%/10\%) sao cho $G_{\mathrm{train}} = (V, E_{\mathrm{train}})$ không làm cô lập các đỉnh quan trọng.
+  \item \textbf{Học vector nhúng hoàn toàn trên $G_{\mathrm{train}}$:} Toàn bộ các bước đi ngẫu nhiên và bước tối ưu $\{z_v\}$ chỉ được thực hiện trên đồ thị $G_{\mathrm{train}}$ đã \textbf{loại bỏ hoàn toàn} $E_{\mathrm{val}}^+$ và $E_{\mathrm{test}}^+$. Nếu không loại bỏ trước, các bước đi sẽ đi qua chính các cạnh kiểm thử, làm lộ nhãn và đánh giá sai lệch chất lượng mô hình.
+\end{itemize}
+
+\subhead{3. Tạo mẫu dương/âm và huấn luyện bộ chấm điểm}
+\begin{itemize}
+  \item \textbf{Mẫu dương ($y = 1$):} Dùng một phần cạnh tách riêng từ $E_{\mathrm{train}}$ (chia $E_{\mathrm{train}} = E_{\mathrm{msg}} \sqcup E_{\mathrm{sup}}^+$ để tránh bộ phân loại khớp quá mức vào các cạnh vừa tối ưu trong nhúng) hoặc dùng các cạnh của $E_{\mathrm{train}}$ kết hợp chính quy hóa.
+  \item \textbf{Mẫu âm ($y = 0$):} Lấy mẫu các cặp $(u, v)$ chưa có cạnh trên đồ thị (không trùng với bất kỳ tập dương nào), kết hợp giữa lấy mẫu ngẫu nhiên toàn đồ thị và mẫu âm khó (các cặp khoảng cách $2$--$3$ bước chưa kết bạn).
+  \item \textbf{Huấn luyện và gợi ý:} Huấn luyện mô hình phân loại nhị phân (Logistic Regression hoặc MLP với hàm mất mát binary cross-entropy) trên tập $\{(\phi(z_u, z_v), y_{uv})\}$ để dự đoán xác suất $\hat{s}(u, v) \in (0, 1)$. Khi gợi ý trên đồ thị lớn, lọc ứng viên chưa kết nối (bằng tìm kiếm lân cận gần nhất ANN theo $z_u$ hoặc tập bạn của bạn), chấm điểm và xếp hạng top-$K$.
+\end{itemize}
+
+\subhead{4. Thước đo đánh giá đề xuất}
+Đề xuất sử dụng \textbf{ROC-AUC} (diện tích dưới đường cong ROC) trên tập kiểm thử gồm $E_{\mathrm{test}}^+$ và tập cặp âm $E_{\mathrm{test}}^-$. Đại lượng này đo \textbf{xác suất mô hình gán điểm cao hơn cho một cạnh thật ngẫu nhiên so với một cặp không nối ngẫu nhiên}: $\Pr\big(\hat{s}(u^+, v^+) > \hat{s}(u^-, v^-)\big)$. ROC-AUC không phụ thuộc vào một ngưỡng cắt cứng; ngoài ra có thể báo cáo bổ sung \textbf{Hits@K} hoặc \textbf{Precision@K} để đo trực tiếp chất lượng danh sách top-$K$ hiển thị cho người dùng.
+
+\section{Generalization (4 marks).}
+\subhead{Nguồn gốc tín hiệu huấn luyện khi không có nhãn}
+Tín hiệu huấn luyện đến từ cơ chế \textbf{tự giám sát (self-supervised)} khai thác trực tiếp cấu trúc đồ thị: các cặp đỉnh $(u, v)$ cùng xuất hiện trên bước đi ngẫu nhiên đóng vai trò mẫu dương, còn các cặp đỉnh lấy mẫu ngẫu nhiên (negative samples) đóng vai trò mẫu âm. Hàm mục tiêu cực đại hóa log-hợp lý dự đoán ngữ cảnh lân cận từ vector nhúng, nhờ đó $z_v$ mã hóa cấu trúc mạng mà không cần bất kỳ nhãn người dùng nào.
+
+\subhead{Hạn chế khi có người dùng mới $G$ và công việc bổ sung}
+Phương pháp học một vector độc lập cho mỗi đỉnh hiện có (bảng tra cứu ma trận $Z \in \R^{d \times |V|}$, gọi là \emph{shallow embedding}) mang tính \textbf{chuyển nạp (transductive)}, do đó \textbf{không thể} lập tức trả về vector nhúng cho người dùng mới $G$: bảng $Z$ không có cột tham số nào được huấn luyện cho $G$, và cũng không có hàm mã hóa dùng chung ánh xạ từ cấu trúc lân cận sang $\R^d$.
+
+Để thu được biểu diễn cho $G$, cần thực hiện một trong các công việc bổ sung sau:
+\begin{enumerate}
+  \item \textbf{Huấn luyện lại toàn bộ:} Thêm $G$ cùng các cạnh của nó vào đồ thị rồi chạy lại bước đi ngẫu nhiên và tối ưu lại toàn bộ bảng $Z$ (tốn kém và làm xoay/dịch chuyển hệ tọa độ nhúng, buộc huấn luyện lại mô hình hạ nguồn).
+  \item \textbf{Tối ưu cục bộ (incremental folding-in):} Giữ cố định các vector $\{z_v\}$ cũ, sinh bước đi ngẫu nhiên qua $G$ và chỉ tối ưu riêng vector $z_G$ bằng SGD với negative sampling (nhanh hơn nhưng kém chính xác hơn khi đồ thị thay đổi nhiều).
+  \item \textbf{Chuyển sang bộ mã hóa quy nạp (inductive):} Thay bảng tra cứu bằng Mạng nơ-ron đồ thị (GNN) học ma trận trọng số chia sẻ trên mọi đỉnh.
+\end{enumerate}
+\end{document}

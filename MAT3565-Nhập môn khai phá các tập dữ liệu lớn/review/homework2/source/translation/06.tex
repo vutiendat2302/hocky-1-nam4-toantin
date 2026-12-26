@@ -1,0 +1,25 @@
+% !TeX root = main.tex
+\problem{6}{Tối ưu hóa submodular cho chọn chiến dịch (Submodular optimization for campaign selection)}{Tối ưu hóa Submodular}{15}
+Một chiến dịch truyền thông cộng đồng có thể đăng thông báo trên tối đa hai trang cộng đồng. Đối tượng khán giả gồm $12$ nhóm người dùng, đánh số từ $1$ đến $12$. Mỗi trang được chọn sẽ tiếp cận tập các nhóm liệt kê trong bảng dưới đây. Một nhóm được tiếp cận qua nhiều trang chỉ được tính một lần, và mọi nhóm có giá trị như nhau. Không có sự lan truyền bổ sung nào khác.
+\tstart{cl}
+Trang & Các nhóm người dùng tiếp cận được\\
+$A$ & $\{1, 2, 3, 4, 7, 8, 9, 10\}$\\
+$B$ & $\{1, 2, 3, 4, 5, 6\}$\\
+$C$ & $\{7, 8, 9, 10, 11, 12\}$\\
+$D$ & $\{1, 5, 7, 11\}$\\
+$E$ & $\{2, 6, 8, 12\}$\tend
+Gọi $S$ là tập các trang được chọn và $R_i$ là tập tiếp cận của trang $i$. Định nghĩa
+\[
+f(S) = \left|\bigcup_{i \in S} R_i\right|.
+\]
+
+\ask{a}{Mô hình và các tính chất (Model and properties)}{4}Phát biểu bài toán tối ưu cực đại hóa có ràng buộc. Chứng minh $f$ là hàm chuẩn hóa (normalized), đơn điệu (monotone) và dưới mô-đun (submodular). Biểu diễn lợi ích biên dưới đây theo các nhóm mới được tiếp cận, và dùng biểu diễn đó để chứng minh bất đẳng thức lợi ích biên giảm dần (diminishing-returns inequality):
+\[
+\Delta(i \mid S) = f(S \cup \{i\}) - f(S).
+\]
+
+\ask{b}{Lựa chọn tham lam (Greedy selection)}{4}Viết mã giả cho thuật toán lựa chọn tham lam với ngân sách tổng quát $k$ trang. Thực thi thuật toán trên bảng đã cho với $k = 2$, phá hòa theo thứ tự bảng chữ cái. Tại mỗi vòng lặp, báo cáo lợi ích biên của mọi trang còn lại, trang được chọn, và tập các nhóm đã tiếp cận được tính đến thời điểm đó.
+
+\ask{c}{So sánh với nghiệm tối ưu (Comparison with the optimum)}{3}Tìm một lựa chọn tối ưu gồm tối đa hai trang và chứng minh tính tối ưu. Tính tỉ số giữa độ phủ tham lam và độ phủ tối ưu. Ví dụ này cho thấy điều gì về sự khác biệt giữa một bảo đảm xấp xỉ và việc tìm ra nghiệm tối ưu?
+
+\ask{d}{Bảo đảm xấp xỉ và mở rộng quy mô (Guarantee and scale)}{4}Phát biểu bảo đảm xấp xỉ trường hợp xấu nhất chuẩn cho bài toán cực đại hóa tham lam một hàm chuẩn hóa, không âm, đơn điệu và submodular dưới ràng buộc lực lượng (cardinality constraint). Sau đó xét trường hợp có hàng triệu trang ứng viên: giải thích vì sao một lợi ích biên tính ở vòng trước là một chặn trên của lợi ích biên ở vòng sau, và mô tả cách dùng hàng đợi ưu tiên (priority queue) tận dụng các chặn trên này để tránh phải tính lại lợi ích biên của mọi ứng viên ở mỗi vòng mà vẫn bảo toàn đúng lựa chọn tham lam.

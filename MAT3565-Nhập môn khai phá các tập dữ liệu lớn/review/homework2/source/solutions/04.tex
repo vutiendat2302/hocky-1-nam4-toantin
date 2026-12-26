@@ -1,0 +1,95 @@
+% !TeX root = main.tex
+\sol{a}{8}{Thiết kế thuật toán: Tiền kiểm tra bằng bộ lọc Bloom}
+\refslide{16-streams.pdf, trang 23--27; pratice/lab07/Bloom\_filtering.ipynb.}
+\begin{center}
+\begin{tikzpicture}[>=Stealth,thick,
+  box/.style={rectangle,rounded corners=3pt,draw=teal,fill=ice,align=center,font=\sffamily\small,minimum height=10mm,inner sep=4pt},
+  dec/.style={rectangle,rounded corners=3pt,draw=ink,fill=faint,align=center,font=\sffamily\small,minimum height=10mm,inner sep=4pt}]
+\node[box,fill=ink,text=white,text width=25mm](ev){Sự kiện đến\\$(id, \mathrm{payload})$};
+\node[dec,right=7mm of ev,text width=28mm](bf){Kiểm tra Bloom\\$\forall i:\ B[h_i(id)]=1$?};
+\node[box,above right=4mm and 11mm of bf,text width=54mm](neg){\textbf{Bloom-negative (chắc chắn mới)}\\Bỏ qua tra đĩa $\to$ chèn Bloom, ghi đĩa, \textbf{chuyển tiếp}};
+\node[dec,below right=4mm and 11mm of bf,text width=54mm](pos){\textbf{Bloom-positive (có thể trùng)}\\Tra đĩa \fn{DiskLookup}($id$):\\Có $\to$ \textbf{chặn trùng} \;\textbar\; Không (FP) $\to$ ghi đĩa, \textbf{chuyển tiếp}};
+\draw[->,teal](ev)--(bf);
+\draw[->,teal](bf.east)|-node[above left,pos=0.75,font=\sffamily\footnotesize]{Không}(neg.west);
+\draw[->,amber](bf.east)|-node[below left,pos=0.75,font=\sffamily\footnotesize,text=amber]{Có}(pos.west);
+\end{tikzpicture}
+\end{center}
+
+\begin{pseudo}{Thuật toán 4.1: Tiền lọc Bloom giảm tra cứu tập chính xác trên đĩa}
+\item \kw{Thủ tục} \fn{InitializeDay}($m, k$):
+\item \ind $B \leftarrow$ mảng gồm $m$ bit khởi tạo toàn $0$ \cmt{chỉ số $0 \dots m-1$}
+\item \ind Chọn $k$ hàm băm ổn định, độc lập, đều $h_1, \dots, h_k : \mathcal{U} \to \{0, \dots, m-1\}$
+\item \ind $E_{\mathrm{disk}} \leftarrow \emptyset$ \cmt{tập chính xác trên đĩa khởi đầu rỗng mỗi ngày UTC}
+\item \kw{Thủ tục} \fn{ProcessEvent}($id, \mathrm{payload}$):
+\item \ind Tính $p_i \leftarrow h_i(id)$ với $i = 1, \dots, k$
+\item \ind \kw{Nếu tồn tại} $i \in \{1, \dots, k\}$ sao cho $B[p_i] = 0$: \cmt{Bloom-negative}
+\item \ind\ind \kw{Với mỗi} $i \in \{1, \dots, k\}$: $B[p_i] \leftarrow 1$ \cmt{chèn $id$ vào Bloom}
+\item \ind\ind \fn{DiskInsert}($E_{\mathrm{disk}}, id$) \cmt{thao tác ghi đĩa, không cần tra cứu}
+\item \ind\ind \fn{Forward}($id, \mathrm{payload}$) \cmt{chuyển tiếp sự kiện mới}
+\item \ind \kw{Ngược lại}: \cmt{Bloom-positive: mọi bit $B[p_i]$ đều bằng $1$}
+\item \ind\ind \kw{Nếu} \fn{DiskLookup}($E_{\mathrm{disk}}, id$) $=$ \kw{True}: \cmt{dương tính thật (trùng lặp)}
+\item \ind\ind\ind \fn{Suppress}($id$) \cmt{chặn bỏ bản gửi lại}
+\item \ind\ind \kw{Ngược lại}: \cmt{dương tính giả (sự kiện thực sự mới)}
+\item \ind\ind\ind \fn{DiskInsert}($E_{\mathrm{disk}}, id$) \cmt{các bit $B[p_i]$ đã bằng $1$ sẵn}
+\item \ind\ind\ind \fn{Forward}($id, \mathrm{payload}$)
+\end{pseudo}
+
+\hd{Hành vi ở hai nhánh kết quả Bloom}
+\begin{itemize}
+  \item \textbf{Khi Bloom-negative (ít nhất một bit $B[h_i(id)] = 0$):} Chắc chắn $id$ chưa từng xuất hiện trong ngày. Hệ thống \textbf{bỏ qua hoàn toàn thao tác tra cứu đĩa} \fn{DiskLookup}, bật toàn bộ $k$ bit tương ứng trong $B$ lên $1$, ghi $id$ vào tập chính xác trên đĩa và chuyển tiếp sự kiện.
+  \item \textbf{Khi Bloom-positive (cả $k$ bit $B[h_i(id)] = 1$):} Sự kiện có thể là bản trùng lặp hoặc là một mã mới rơi vào dương tính giả. Hệ thống thực hiện tra cứu tường minh \fn{DiskLookup}($E_{\mathrm{disk}}, id$): nếu tìm thấy thì chặn bỏ (suppress); nếu không tìm thấy (false positive) thì ghi $id$ vào tập đĩa và chuyển tiếp sự kiện.
+\end{itemize}
+
+\hd{Chứng minh tính đúng đắn dưới các giả thiết}
+Xét bất biến (invariant) theo trình tự xử lý tuần tự của một worker duy nhất (không xóa, không sập máy, khởi đầu rỗng): \emph{tại mọi thời điểm, $E_{\mathrm{disk}}$ chứa đúng tập các mã ID đã được chuyển tiếp, và với mọi $x \in E_{\mathrm{disk}}$ ta có $B[h_i(x)] = 1$ với mọi $i = 1, \dots, k$.}
+\begin{itemize}
+  \item \textbf{Không có sự kiện mới nào bị mất:} Khi $id$ xuất hiện lần đầu, $id \notin E_{\mathrm{disk}}$. Nếu rơi vào nhánh Bloom-negative, nó được chuyển tiếp ngay tại dòng 10. Nếu rơi vào nhánh Bloom-positive, dòng 12 trả về \kw{False} (vì $E_{\mathrm{disk}}$ là tập chính xác), nên nó vẫn được chuyển tiếp tại dòng 16.
+  \item \textbf{Không có bản trùng nào bị chuyển tiếp:} Sau lần xuất hiện đầu tiên, $id$ đã được ghi vào $E_{\mathrm{disk}}$ và cả $k$ bit $B[h_i(id)]$ đều bằng $1$ (và không bao giờ đặt lại về $0$ vì không xóa). Ở mọi lần gửi lại sau đó, do các hàm băm ổn định, $id$ chắc chắn đi vào nhánh Bloom-positive, sau đó \fn{DiskLookup}($E_{\mathrm{disk}}, id$) trả về \kw{True} và bị chặn bỏ tại dòng 13.
+\end{itemize}
+
+\hd{Vì sao loại bỏ mọi sự kiện Bloom-positive là sai?}
+Một bộ lọc Bloom có thể sinh \textbf{dương tính giả (false positive)}: một mã $id$ hoàn toàn mới có thể tình cờ băm đúng vào $k$ vị trí bit đã từng được bật lên $1$ bởi các mã phân biệt khác trước đó. Nếu hệ thống loại bỏ ngay mọi sự kiện Bloom-positive mà không kiểm tra lại bằng $E_{\mathrm{disk}}$, toàn bộ các sự kiện trạng thái đơn hàng mới rơi vào dương tính giả (khoảng $0.79\%$ ở cuối ngày) sẽ bị \textbf{mất vĩnh viễn}, vi phạm yêu cầu bắt buộc mọi lần xuất hiện đầu tiên phải được chuyển tiếp.
+
+\hd{Phân tích thời gian và bộ nhớ trong RAM}
+\begin{itemize}
+  \item \textbf{Bộ nhớ trong RAM:} Mảng bit $B$ chiếm đúng $m$ bit ($12\text{ MiB} = 12\,582\,912\text{ byte}$), cộng thêm bộ nhớ hằng $O(k)$ lưu tham số/hạt giống của $k$ hàm băm. (Tập chính xác $E_{\mathrm{disk}}$ nằm trên đĩa, ngoài ngân sách RAM của Bloom.)
+  \item \textbf{Thời gian xử lý trong RAM:} Mỗi sự kiện cần tính tối đa $k$ giá trị băm và đọc/ghi tối đa $k$ bit trong mảng $B$, tốn $O(k)$ thời gian (tức $O(1)$ khi $k = 7$ cố định; thậm chí nhánh âm tính dừng sớm ngay khi gặp bit $0$ đầu tiên).
+  \item \textbf{Tác động giảm tra cứu đĩa:} Các thao tác \fn{DiskLookup} chỉ xảy ra trên các bản trùng lặp (bắt buộc phải nhận diện) và trên một tỉ lệ nhỏ $\le p$ các sự kiện mới bị dương tính giả, loại bỏ được tới $(1 - p) > 99.2\%$ số lần tra cứu đĩa cho các sự kiện mới. (Thao tác ghi \fn{DiskInsert} vẫn chỉ xảy ra đúng $1$ lần cho mỗi ID phân biệt.)
+\end{itemize}
+
+\sol{b}{7}{Định cỡ bộ lọc Bloom (Sizing the filter)}
+\refslide{16-streams.pdf, trang 28--33 (Xấp xỉ phi tiêu--bia và tối ưu số hàm băm $k$).}
+\warn{\textbf{Lưu ý ký hiệu:} Đề bài dùng $m$ cho số bit của mảng Bloom và $n$ cho số mã ID phân biệt (ngược với thứ tự chữ cái trên slide \code{16-streams.pdf} trang 31--33). Toàn bộ tính toán bên dưới tuân thủ đúng ký hiệu $m, n, k$ của đề.}
+
+\hd{Bước 1: Quy đổi ngân sách bộ nhớ sang số bit}
+Với ngân sách $12\text{ MiB}$ và quy ước $1\text{ MiB} = 2^{20}\text{ byte} = 1\,048\,576\text{ byte}$, mỗi byte gồm $8$ bit:
+\[
+m = 12 \times 2^{20} \times 8 = 12 \times 1\,048\,576 \times 8 = 100\,663\,296\text{ bit}.
+\]
+Tại sức chứa tối đa $n = 10\,000\,000$ mã ID phân biệt, số bit trung bình trên mỗi mã ID là:
+\[
+\frac{m}{n} = \frac{100\,663\,296}{10\,000\,000} = 10.0663296 \approx 10.0663\text{ bit/ID}.
+\]
+
+\hd{Bước 2: Tìm giá trị tối ưu liên tục $k^*$}
+Xét hàm xấp xỉ tỉ lệ dương tính giả theo biến thực $k > 0$:
+\[
+p(k) = \left(1 - e^{-kn/m}\right)^k \implies g(k) = \ln p(k) = k \ln\!\left(1 - e^{-kn/m}\right).
+\]
+Đặt $t = e^{-kn/m} \in (0, 1)$, ta có $k = -\frac{m}{n}\ln t$, nên $g(k) = -\frac{m}{n}\ln t \cdot \ln(1 - t)$. Biểu thức $\ln t \cdot \ln(1 - t)$ đối xứng giữa $t$ và $1 - t$ và đạt cực đại duy nhất tại $t = \frac{1}{2}$ (tương đương đạo hàm $g'(k) = 0$ khi $e^{-k^* n/m} = \frac{1}{2}$):
+\[
+k^* = \frac{m}{n}\ln 2 = 10.0663296 \times 0.69314718\ldots \approx 6.9774.
+\]
+Tại điểm tối ưu liên tục $k^* \approx 6.9774$, mật độ bit $1$ bằng đúng $1 - e^{-k^* n/m} = \frac{1}{2}$ và cận dưới lý thuyết là $p(k^*) = 2^{-k^*} \approx 0.007935$.
+
+\hd{Bước 3: So sánh các giá trị nguyên lân cận và chọn $k$}
+Vì $k$ phải là số nguyên dương và $k^* \approx 6.9774$ rất sát $7$, ta tính trực tiếp $p(k) = (1 - e^{-kn/m})^k$ cho các giá trị lân cận $k \in \{5, 6, 7, 8, 9\}$ (giữ nguyên độ chính xác đầy đủ của $m/n = 10.0663296$):
+\tstart{crrrr}
+Số hàm băm $k$ & $kn/m$ & $1 - e^{-kn/m}$ & Xấp xỉ $p(k)$ & Phần trăm (\%)\\
+$5$ & $0.4967$ & $0.3915$ & $0.0092$ ($0.009193$) & $0.9193\%$\\
+$6$ & $0.5960$ & $0.4490$ & $0.0082$ ($0.008195$) & $0.8195\%$\\
+$\mathbf{7}$ & $\mathbf{0.6954}$ & $\mathbf{0.5011}$ & $\mathbf{0.0079\ (0.007936)}$ & $\mathbf{0.7936\%}$\\
+$8$ & $0.7947$ & $0.5483$ & $0.0082$ ($0.008168$) & $0.8168\%$\\
+$9$ & $0.8941$ & $0.5910$ & $0.0088$ ($0.008798$) & $0.8798\%$\tend
+
+\take{\textbf{Kết luận:} Chọn $\mathbf{k = 7}$ hàm băm. Đây là số nguyên cực tiểu hóa tỉ lệ dương tính giả tại sức chứa tối đa ($p(7) \approx 0.007936$, làm tròn $4$ chữ số thập phân là $\mathbf{0.0079}$ hay $\mathbf{0.7936\%}$), nhỏ hơn rõ rệt so với $k = 6$ ($0.8195\%$) và $k = 8$ ($0.8168\%$). Vì $0.7936\% \le 1\%$ ($0.0079 \le 0.0100$), \textbf{thiết kế hoàn toàn đạt mục tiêu đề ra}.}

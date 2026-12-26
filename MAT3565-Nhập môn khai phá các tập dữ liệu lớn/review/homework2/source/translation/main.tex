@@ -1,0 +1,10 @@
+% !LW recipe = latexmk (xelatex)
+\documentclass[11pt,a4paper]{article}
+% Hỗ trợ cả chạy từ review/homework2/ và chạy trực tiếp bên cạnh main.tex.
+\IfFileExists{source/style.tex}{\def\srcdir{source}}{\def\srcdir{..}}
+\input{\srcdir/style.tex}
+\newcommand{\edition}{HOMEWORK 2\quad / \quad Bản dịch tiếng Việt\quad • \quad Mining Massive Datasets}
+\hypersetup{pdftitle={MAT3565 – Homework 2 – Đề bài tiếng Việt}}
+\begin{document}\color{ink}
+\sheet{00}\sheet{01}\sheet{02}\sheet{03}\sheet{04}\sheet{05}\sheet{06}
+\end{document}

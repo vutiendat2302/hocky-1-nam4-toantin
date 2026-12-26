@@ -1,0 +1,19 @@
+% !TeX root = main.tex
+\problem{3}{Lấy mẫu luồng nhấp chuột theo khu vực (Sampling a regional clickstream)}{Thuật toán luồng dữ liệu}{20}
+Một nền tảng thương mại điện tử nhận một luồng sự kiện nhấp chuột đan xen từ bốn thị trường: Việt Nam, Thái Lan, Malaysia và Singapore. Mỗi bản ghi gồm \code{(event_id, user_id, market, latency_ms)}. Mọi \code{event_id} là duy nhất, mặc dù một người dùng có thể tạo ra nhiều sự kiện. Các sự kiện đến lần lượt từng cái một, và không thể phát lại luồng dữ liệu.
+
+Nền tảng muốn duy trì một mẫu đại diện để giám sát độ trễ bên trong từng thị trường, với các yêu cầu sau:
+\begin{itemize}
+  \item Tại mọi thời điểm, giữ lại đúng $\min(k, n_c)$ sự kiện từ thị trường $c$, trong đó $k = 1\,000$ và $n_c$ là số sự kiện đã thấy từ thị trường đó tính đến hiện tại.
+  \item Với mỗi thị trường, mọi tập con có đúng kích thước yêu cầu đó phải có xác suất được chọn như nhau.
+  \item Lưu lượng truy cập hàng ngày là chưa biết trước và có thể chênh lệch rất lớn giữa các thị trường.
+  \item Lưu tối đa $4\,000$ bản ghi sự kiện tổng cộng, cộng thêm một số hằng các bộ đếm cho mỗi thị trường. Xử lý mỗi sự kiện đúng một lần.
+\end{itemize}
+
+\ask{a}{Vì sao các cách tiếp cận ngây thơ thất bại? (Why do naive approaches fail?)}{4}Xét hai đề xuất: giữ lại $1\,000$ sự kiện đầu tiên từ mỗi thị trường, hoặc giữ lại mỗi sự kiện đến một cách độc lập với xác suất cố định $p > 0$. Giải thích mỗi đề xuất có thể vi phạm những yêu cầu nào và vì sao không có đề xuất nào đáp ứng đồng thời mọi yêu cầu khi lưu lượng các thị trường chưa biết trước.
+
+\ask{b}{Thiết kế thuật toán (Algorithm design)}{8}Thiết kế một thuật toán thỏa mãn các yêu cầu trên. Đưa ra mã giả cho bước khởi tạo và bước xử lý khi một sự kiện mới đến. Nêu rõ mọi lựa chọn ngẫu nhiên và giải thích cách cài đặt nó. Phân tích thời gian xử lý trên mỗi sự kiện và dung lượng bộ nhớ sử dụng.
+
+\ask{c}{Tính đúng đắn (Correctness)}{5}Chứng minh rằng mẫu trong từng thị trường là đồng đều tại mọi tiền tố của luồng, bao gồm cả giai đoạn trước khi mẫu của thị trường đó đầy. Lập luận phải thiết lập tính đồng đều trên các \emph{tập con}, không chỉ dừng ở việc chứng minh xác suất có mặt của từng phần tử riêng lẻ là bằng nhau.
+
+\ask{d}{Chọn đơn vị lấy mẫu (Choosing the sampling unit)}{3}Giải thích vì sao một mẫu đồng đều các sự kiện nói chung không cho ra một mẫu đồng đều các người dùng phân biệt khi người dùng tạo ra số lượng sự kiện khác nhau. Minh họa sự khác biệt này bằng một ví dụ nhỏ và xác định thuật toán ở ý (b) đại diện cho tổng thể nào.

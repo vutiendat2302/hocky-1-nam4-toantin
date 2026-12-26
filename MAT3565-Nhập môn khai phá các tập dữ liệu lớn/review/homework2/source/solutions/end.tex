@@ -1,0 +1,70 @@
+% !TeX root = main.tex
+\clearpage\gdef\running{Phụ lục\quad/\quad Tra nhanh}
+\hypertarget{formula}{}\pdfbookmark[0]{Bảng công thức tổng hợp Homework 2}{congthuc}
+\tagline{TRA NHANH\quad / \quad 01}
+\titleline{Nhúng đỉnh và Mạng nơ-ron đồ thị (GNN)}
+\hd{1. Bước đi ngẫu nhiên và Nhúng đỉnh (Node Embedding)}
+Trên đồ thị vô hướng $G = (V, E)$ không có khuyên, xác suất chuyển một bước từ đỉnh $u$ sang đỉnh kề $v \in N(u)$ là $P(v \mid u) = 1/\deg(u)$. Với bước đi độ dài $2$ bắt đầu từ $u_0$:
+\[
+P_1(v) = P(v \mid u_0),\qquad
+P_2(v) = \sum_{w \in N(u_0)} P_1(w)\,P(v \mid w),\qquad
+P_{\mathrm{ctx}}(v) = \frac{1}{2}P_1(v) + \frac{1}{2}P_2(v).
+\]
+Mục tiêu tối ưu (DeepWalk/node2vec): tối đa hóa log-hợp lý đồng xuất hiện $\sum_{u \in V}\sum_{v \in N_R(u)} \ln P(v \mid z_u)$, xấp xỉ hiệu quả bằng lấy mẫu âm (negative sampling).
+\tstart{lp{9.0cm}}
+Đặc trưng cặp $(u,v)$ & Biểu thức đối xứng cho dự đoán liên kết trên đồ thị vô hướng\\
+Hadamard & $z_u \odot z_v$ (tích từng tọa độ; phổ biến nhất cho link prediction).\\
+Tích vô hướng / Cosine & $z_u^\top z_v$ hoặc $\frac{z_u^\top z_v}{\|z_u\|_2\|z_v\|_2}$ (điểm vô hướng trực tiếp).\\
+Trung bình / $L_1$ / $L_2$ & $\frac{z_u + z_v}{2}$, $|z_u - z_v|$, $(z_u - z_v)^{\odot 2}$.\tend
+\textbf{Chống rò rỉ dữ liệu:} Loại bỏ hoàn toàn cạnh dương của tập kiểm định/kiểm thử khỏi đồ thị trước khi huấn luyện $z_v$. Nhúng nông (shallow lookup) có $O(|V|d)$ tham số và mang tính \textbf{transductive} (không sinh trực tiếp vector cho nút mới $G$).
+
+\hd{2. Quy tắc cập nhật Mạng nơ-ron đồ thị (GNN)}
+Khởi tạo $h_v^{(0)} = x_v$. Tại mỗi tầng $\ell = 1, \dots, L$:
+\[
+m_v^{(\ell)} = \frac{1}{|N(v)|}\sum_{u \in N(v)} h_u^{(\ell-1)},\qquad
+h_v^{(\ell)} = \ReLU\!\left(W_s h_v^{(\ell-1)} + W_n m_v^{(\ell)}\right),
+\]
+trong đó $\ReLU(a)_j = \max(0, a_j)$.
+\begin{itemize}
+  \item \textbf{Bất biến hoán vị:} Toán tử trung bình $\frac{1}{|N(v)|}\sum$ đối xứng theo mọi thứ tự liệt kê $N(v)$.
+  \item \textbf{Vùng tiếp nhận (receptive field):} Tầng $\ell$ chỉ nhận thông tin từ các đỉnh cách $v$ tối đa $\ell$ bước. Đỉnh cách $d$ bước có thể ảnh hưởng từ tầng sớm nhất $\ell = d$ (nhưng có thể bị bão hòa $\ReLU$ triệt tiêu).
+  \item \textbf{Tính quy nạp (inductive):} Trọng số $(W_s, W_n)$ dùng chung cho mọi đỉnh nên sinh được $h_G^{(\ell)}$ cho nút mới $G$ ngay lập tức từ $x_G$ và lân cận $\ell$-bước mà không phải tối ưu lại tham số riêng cho $G$.
+\end{itemize}
+\take{\hyperlink{b1}{Bài 1. Nhúng đỉnh}\qquad\hyperlink{b2}{Bài 2. Mạng nơ-ron đồ thị}}
+
+\clearpage\tagline{TRA NHANH\quad / \quad 02}
+\titleline{Luồng dữ liệu và Tối ưu hóa Submodular}
+\hd{3. Thuật toán trên luồng dữ liệu (Data Streams)}
+\textbf{Lấy mẫu Reservoir phân tầng (Algorithm R theo thị trường $c$):} Khi sự kiện thứ $n_c$ của thị trường $c$ đến:
+\begin{itemize}
+  \item Nếu $n_c \le k$: lưu ngay vào vị trí $n_c$.
+  \item Nếu $n_c > k$: rút đều $j \sim \Uniform\{1, \dots, n_c\}$; nếu $j \le k$, thay thế phần tử tại vị trí $j$.
+\end{itemize}
+Đảm bảo mọi tập con kích thước $s = \min(k, n_c)$ có xác suất chính xác bằng $1/\binom{n_c}{s}$ tại mọi tiền tố; thời gian $O(1)$ mỗi sự kiện, bộ nhớ $O(Mk)$ cho $M$ thị trường.
+
+\textbf{Bộ lọc Bloom ($m$ bit, $n$ phần tử phân biệt, $k$ hàm băm độc lập):}
+\[
+p \approx \left(1 - e^{-kn/m}\right)^k,\qquad
+k^* = \frac{m}{n}\ln 2 \approx 0.6931\,\frac{m}{n},\qquad
+p_{\min} \approx \left(\frac{1}{2}\right)^{k^*} \approx (0.6185)^{m/n}.
+\]
+Không bao giờ có âm tính giả (khi không xóa phần tử); dương tính giả phải được kiểm tra lại trên tập chính xác. Với $m = 12\text{ MiB} = 100\,663\,296\text{ bit}$, $n = 10^7$: $k^* \approx 6.9774 \Rightarrow k = 7$, $p \approx 0.007936$ ($0.7936\% \le 1\%$).
+
+\textbf{Phác thảo Flajolet--Martin:} Với hàm băm đều $64$-bit và $\rho(x)$ là số bit $0$ cuối, $R = \max_i \rho(x_i)$, $\widehat{D} = 2^R$ (và $\widehat{D} = 0$ nếu luồng rỗng):
+\[
+\Pr(\rho(x) \ge r) = 2^{-r},\qquad
+\Pr(R < r) = \left(1 - 2^{-r}\right)^D \approx \exp\!\left(-\frac{D}{2^r}\right).
+\]
+Dùng $s = g \cdot b$ bản phác thảo độc lập theo \textbf{trung vị của các trung bình nhóm} để chống ngoại lai đuôi $0$ dài; bộ nhớ và thời gian mỗi sự kiện đều tăng tuyến tính $O(s)$.
+
+\hd{4. Cực đại hóa hàm Submodular đơn điệu (Maximum Coverage)}
+Với $f(S) = \left|\bigcup_{i \in S} R_i\right|$, lợi ích biên là $\Delta(i \mid S) = f(S \cup \{i\}) - f(S) = \left|R_i \setminus \bigcup_{j \in S} R_j\right|$.
+\begin{itemize}
+  \item \textbf{Tính chất:} Chuẩn hóa ($f(\emptyset)=0$), không âm, đơn điệu ($S \subseteq T \Rightarrow f(S) \le f(T)$), và submodular ($S \subseteq T,\ i \notin T \Rightarrow \Delta(i \mid T) \le \Delta(i \mid S)$).
+  \item \textbf{Cận bảo đảm tham lam (Nemhauser--Wolsey--Fisher, 1978):}
+  \[
+  f(S_{\mathrm{greedy}}) \ge \left(1 - \left(1 - \frac{1}{k}\right)^k\right) f(S^*) \ge \left(1 - \frac{1}{e}\right) f(S^*) \approx 0.6321\,f(S^*).
+  \]
+  \item \textbf{Lazy Greedy (CELF):} Nhờ $S_{t_1} \subseteq S_{t_2} \Rightarrow \Delta(i \mid S_{t_2}) \le \Delta(i \mid S_{t_1})$, lợi ích biên cũ luôn là chặn trên hợp lệ trong hàng đợi ưu tiên cực đại (max-heap), giúp chọn đúng nghiệm tham lam mà chỉ cần tính lại phần nhỏ ứng viên đứng đầu.
+\end{itemize}
+\take{\hyperlink{b3}{Bài 3. Reservoir}\qquad\hyperlink{b4}{Bài 4. Bloom}\qquad\hyperlink{b5}{Bài 5. Flajolet--Martin}\qquad\hyperlink{b6}{Bài 6. Submodular}}

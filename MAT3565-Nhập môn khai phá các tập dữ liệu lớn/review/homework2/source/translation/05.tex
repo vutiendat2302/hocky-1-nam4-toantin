@@ -1,0 +1,25 @@
+% !TeX root = main.tex
+\problem{5}{Ước lượng số phần tử phân biệt trên luồng (Estimating distinct elements in a stream)}{Thuật toán luồng dữ liệu}{15}
+Một nền tảng video muốn ước lượng số lượng $D$ các mã người dùng phân biệt đã xuất hiện kể từ đầu ngày. Luồng sự kiện chứa rất nhiều mã ID lặp lại, và bộ nhớ không đủ để lưu toàn bộ các mã phân biệt.
+
+Xét một bản phác thảo kiểu Flajolet--Martin đơn giản. Một hàm băm ổn định $h$ ánh xạ các mã phân biệt một cách độc lập và đều vào các chuỗi nhị phân $64$-bit. Ký hiệu $\rho(x)$ là số chữ số $0$ liên tiếp ở cuối (trailing zeros) của $h(x)$, với quy ước $\rho(x) = 64$ nếu chuỗi băm gồm toàn bit $0$. Bản phác thảo chỉ lưu lại giá trị lớn nhất quan sát được $R$. Đối với một luồng khác rỗng, nó trả về ước lượng thô
+\[
+\widehat{D} = 2^R.
+\]
+Ước lượng một thanh ghi này không được giả định là không chệch.
+
+\ask{a}{Trực giác xác suất (Probability intuition)}{4}Với $1 \le r \le 64$, hãy suy ra $\Pr(\rho(x) \ge r)$. Sau đó suy ra $\Pr(R < r)$ khi luồng chứa $D > 0$ mã ID phân biệt. Sử dụng kết quả này để giải thích vì sao $R$ cung cấp thông tin về bậc độ lớn (scale) của $D$, ngay cả khi một số ID xuất hiện lặp lại rất nhiều lần.
+
+\ask{b}{Thuật toán luồng (Streaming algorithm)}{4}Viết mã giả cho bước khởi tạo, bước cập nhật bản phác thảo khi một ID đến, và bước trả về ước lượng tại bất kỳ tiền tố nào của luồng. Xử lý trường hợp luồng rỗng một cách tường minh. Giải thích vì sao lần xuất hiện tiếp theo của một ID đã thấy trước đó không làm thay đổi bản phác thảo, đồng thời phân tích thời gian xử lý và bộ nhớ sử dụng.
+
+\ask{c}{Tính vết bằng tay (Hand-worked trace)}{4}Chỉ riêng cho phần tính vết này, thay các chuỗi băm $64$-bit bằng các giá trị $8$-bit dưới đây và xử lý dãy đến $u_1, u_2, u_1, u_3, u_4, u_2, u_5, u_4, u_1$.
+\tstart{cc}
+Mã người dùng & Giá trị băm\\
+$u_1$ & \code{10110101}\\
+$u_2$ & \code{01101100}\\
+$u_3$ & \code{11010010}\\
+$u_4$ & \code{10001000}\\
+$u_5$ & \code{10101110}\tend
+Trình bày $R$ và $\widehat{D}$ sau mỗi lượt đến. So sánh ước lượng cuối cùng với số phần tử phân biệt thực tế $D$ và tính sai số tương đối $|\widehat{D} - D|/D$.
+
+\ask{d}{Cải thiện độ tin cậy (Improving reliability)}{3}Giải thích vì sao một hậu tố gồm toàn số $0$ dài bất thường có thể khiến ước lượng trở nên thiếu ổn định. Mô tả cách kết hợp nhiều bản phác thảo độc lập để giảm độ nhạy cảm với các giá trị ngoại lai như vậy, và nêu rõ số lượng bản phác thảo làm thay đổi bộ nhớ và thời gian xử lý như thế nào.

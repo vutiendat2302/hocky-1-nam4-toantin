@@ -1,0 +1,75 @@
+% !TeX root = solutions/main.tex
+\usepackage[margin=20mm,top=21mm,bottom=21mm,headheight=16pt,headsep=7mm,footskip=11mm]{geometry}
+\usepackage{fontspec,amsmath,amssymb,mathtools}
+\setmainfont{Noto Serif}
+\setsansfont{Noto Sans}
+\setmonofont{Noto Sans Mono}[Scale=.86]
+\usepackage[table]{xcolor}
+\usepackage{booktabs,array,tabularx,graphicx,fancyhdr,enumitem,needspace,tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\definecolor{ink}{HTML}{172F48}
+\definecolor{teal}{HTML}{006F68}
+\definecolor{ice}{HTML}{E8F5F2}
+\definecolor{grayblue}{HTML}{456078}
+\definecolor{amber}{HTML}{AC481A}
+\definecolor{sand}{HTML}{FFF1E7}
+\definecolor{faint}{HTML}{F0F4F8}
+\usepackage{hyperref}
+\hypersetup{unicode=true,colorlinks=true,linkcolor=teal,urlcolor=teal,pdfauthor={MAT3565},bookmarksopen=true,bookmarksopenlevel=0}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{teal}\bfseries MAT3565\quad\textcolor{grayblue}{/}\quad Khai phá các tập dữ liệu lớn (Homework 2)}
+\fancyhead[R]{\sffamily\small\color{grayblue}\running}
+\fancyfoot[L]{\sffamily\footnotesize\color{grayblue}\edition}
+\fancyfoot[R]{\sffamily\bfseries\color{teal}\thepage}
+\renewcommand{\headrule}{\color{teal}\hrule height 0.7pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\setlist{nosep,leftmargin=1.5em}
+\setlength{\emergencystretch}{4em}
+\raggedbottom
+\newcommand{\running}{Tổng quan}
+\newcommand{\hd}[1]{\par\needspace{3\baselineskip}\vspace{4pt}{\sffamily\bfseries\large\color{teal}#1\par}\nopagebreak}
+\newcommand{\titleline}[1]{{\sffamily\bfseries\fontsize{19}{24}\selectfont\color{ink}#1\par}}
+\newcommand{\tagline}[1]{{\sffamily\bfseries\small\color{teal}#1\par}}
+\newcommand{\panel}[3]{\par\smallskip\begingroup\setlength{\fboxsep}{8pt}\noindent\colorbox{#1}{\parbox{\dimexpr\linewidth-16pt}{\sffamily\small\color{#2}#3}}\par\endgroup\smallskip}
+\newcommand{\take}[1]{\panel{ice}{teal}{#1}}
+\newcommand{\warn}[1]{\panel{sand}{amber}{#1}}
+\newcommand{\note}[1]{\panel{faint}{ink}{#1}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\tstart}[1]{\par\smallskip\begingroup\centering\sffamily\fontsize{9.5}{12.7}\selectfont\renewcommand{\arraystretch}{1.15}\setlength{\tabcolsep}{5.5pt}\rowcolors{2}{faint}{white}\begin{tabular}{#1}\toprule\rowcolor{ice}}
+\newcommand{\tend}{\\\bottomrule\end{tabular}\par\endgroup\smallskip}
+\newcommand{\flow}[4]{\par\begin{center}\begin{tikzpicture}[node distance=5mm,every node/.style={font=\sffamily\small,align=center,rounded corners=3pt,minimum height=12mm,text width=32mm,inner sep=2pt,fill=ice,text=teal}]
+\node(a){#1};\node[right=of a](b){#2};\node[right=of b,fill=faint,text=ink](c){#3};\node[right=of c,fill=ink,text=white](d){#4};
+\draw[-{Stealth},teal,thick](a)--(b);\draw[-{Stealth},teal,thick](b)--(c);\draw[-{Stealth},teal,thick](c)--(d);\end{tikzpicture}\end{center}}
+\newcommand{\problem}[4]{\clearpage\gdef\hw{#1}\gdef\running{Bài #1\quad/\quad Đề bài}\hypertarget{b#1}{}\label{trang#1}\pdfbookmark[0]{Bài #1. #2}{hw#1}\tagline{BÀI #1\quad / \quad #3\quad • \quad #4 điểm}\titleline{#2}}
+\newcommand{\ask}[3]{\par{\sffamily\bfseries\color{teal}(#1) #2 \textcolor{grayblue}{(#3 điểm)}\quad}}
+\newcommand{\sheet}[1]{\begingroup\linespread{1}\sffamily\fontsize{10.3}{13.9}\selectfont\setlength{\parskip}{5pt}\input{\srcdir/translation/#1.tex}\par\endgroup}
+\newcommand{\page}[2]{\clearpage\gdef\running{Bài \hw\quad/\quad Lời giải}\tagline{BÀI \hw\quad / \quad #1}\titleline{#2}\vspace{3pt}}
+\newcommand{\sol}[3]{\page{Ý (#1)\quad • \quad #2 điểm}{#3}\hypertarget{q\hw-#1}{}\pdfbookmark[1]{\hw(#1). #3}{sol\hw-#1}}
+\newcommand{\subsol}[3]{\hd{Ý (#1)\quad ·\quad #3\quad (#2 điểm)}\hypertarget{q\hw-#1}{}\pdfbookmark[1]{\hw(#1). #3}{sol\hw-#1}}
+\newcommand{\refslide}[1]{{\sffamily\small\color{grayblue}\textbf{Đọc cùng}\quad #1\par}}
+\newcommand{\ans}[1]{\sheet{#1}\linespread{1.12}\selectfont\input{\srcdir/solutions/#1.tex}\linespread{1}\selectfont}
+% Khung mã giả (pseudocode) gọn, hỗ trợ tiếng Việt và không nhảy trang bất ngờ
+\newcommand{\kw}[1]{\text{\sffamily\bfseries\color{teal}#1}}
+\newcommand{\fn}[1]{\text{\ttfamily\color{ink}#1}}
+\newcommand{\cmt}[1]{{\sffamily\itshape\color{grayblue}\small // #1}}
+\newcommand{\ind}{\hspace*{1.4em}}
+\newenvironment{pseudo}[1]{%
+  \par\needspace{5\baselineskip}\smallskip
+  \begingroup\sffamily\small
+  \noindent{\color{teal}\rule{\linewidth}{0.9pt}}\par\vspace{2pt}
+  \noindent{\bfseries\color{ink}#1}\par\vspace{1pt}
+  \noindent{\color{grayblue!50}\rule{\linewidth}{0.4pt}}\par\vspace{2pt}
+  \begin{enumerate}[label=\footnotesize\color{grayblue}\arabic*.,leftmargin=2.1em,itemsep=1.5pt,topsep=1pt,parsep=0pt]
+}{%
+  \end{enumerate}\vspace{-2pt}
+  \noindent{\color{teal}\rule{\linewidth}{0.9pt}}\par
+  \endgroup\smallskip
+}
+\DeclareMathOperator{\ReLU}{ReLU}
+\DeclareMathOperator{\Uniform}{Uniform}
+\DeclareMathOperator{\Binomial}{Binomial}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\Pr}

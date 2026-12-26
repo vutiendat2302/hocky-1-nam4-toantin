@@ -1,0 +1,98 @@
+% !TeX root = report.tex
+% Kế thừa giao diện chuẩn HUS từ review/homework1 (theme_latex).
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[fontsize=13pt]{scrextend}
+\usepackage[english,vietnamese]{babel}
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=3cm,right=2cm]{geometry}
+\usepackage{mathptmx,amsmath,amssymb,mathtools,graphicx,booktabs,fancyhdr,enumitem,needspace,tikz}
+\usetikzlibrary{calc,arrows.meta,positioning,shapes.geometric}
+\usepackage[unicode,hidelinks]{hyperref}
+\setlength{\headheight}{18pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape MAT3565 --- Nhập môn khai phá các tập dữ liệu lớn}
+\fancyhead[R]{\small\itshape Homework 2 --- Bài \exno}
+\fancyfoot[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\thesection}{(\alph{section})}
+\raggedbottom
+\linespread{1.12}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{4em}
+\setlist{nosep,leftmargin=1.5em}
+\newcommand{\subhead}[1]{\par\needspace{3\baselineskip}\addvspace{6pt}\textbf{#1}\par\nopagebreak}
+\newenvironment{bang}[1]{%
+  \par\smallskip\begingroup\small\setlength{\tabcolsep}{3.5pt}%
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#1@{}}\toprule
+}{\bottomrule\end{tabular*}\par\endgroup\smallskip}
+
+% Khung mã giả (pseudocode) tương thích hoàn toàn pdfLaTeX + babel tiếng Việt
+\newcommand{\kw}[1]{\text{\textbf{#1}}}
+\newcommand{\fn}[1]{\text{\texttt{#1}}}
+\newcommand{\cmt}[1]{{\itshape\color{grayblue}\small // #1}}
+\newcommand{\ind}{\hspace*{1.4em}}
+\newenvironment{pseudo}[1]{%
+  \par\needspace{5\baselineskip}\smallskip
+  \begingroup\small
+  \noindent\rule{\linewidth}{0.7pt}\par\vspace{2pt}
+  \noindent\textbf{#1}\par\vspace{1pt}
+  \noindent\rule{\linewidth}{0.35pt}\par\vspace{2pt}
+  \begin{enumerate}[label=\footnotesize\arabic*.,leftmargin=2.1em,itemsep=1.5pt,topsep=1pt,parsep=0pt]
+}{%
+  \end{enumerate}\vspace{-2pt}
+  \noindent\rule{\linewidth}{0.7pt}\par
+  \endgroup\smallskip
+}
+
+\newcommand{\cover}[2]{%
+\gdef\exno{#1}
+\begin{titlepage}
+\newgeometry{margin=2.6cm}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \draw[line width=2.2pt] ($(current page.north west)+(2cm,-2cm)$)
+    rectangle ($(current page.south east)+(-2cm,2cm)$);
+  \draw[line width=0.8pt] ($(current page.north west)+(2.18cm,-2.18cm)$)
+    rectangle ($(current page.south east)+(-2.18cm,2.18cm)$);
+\end{tikzpicture}
+\begin{center}
+  ĐẠI HỌC QUỐC GIA HÀ NỘI\\[0.2cm]
+  {\fontsize{14pt}{17pt}\selectfont\bfseries TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN}\\[0.2cm]
+  {\fontsize{13.5pt}{16pt}\selectfont\bfseries KHOA TOÁN -- CƠ -- TIN HỌC}\par
+  \vspace{0.9cm}
+  \includegraphics[width=0.22\linewidth]{logo_hus.png}\par
+  \vspace{1.2cm}
+  {\bfseries Homework 2 -- Question #1\par}
+  \vspace{0.55cm}
+  {\fontsize{17pt}{23pt}\selectfont\bfseries #2\par}
+  \vspace{1.2cm}
+  {\bfseries MAT3565\par}
+  Nhập môn khai phá các tập dữ liệu lớn\par
+  \vspace{1.5cm}
+  \renewcommand{\arraystretch}{1.38}
+  \begin{tabular}{@{}l@{\hspace{1.1cm}}l@{}}
+    \textbf{Sinh viên thực hiện} & Vũ Tiến Đạt\\
+    \textbf{Mã sinh viên} & 23000111\\
+    \textbf{Ngành} & Toán Tin
+  \end{tabular}
+  \vfill
+  \textbf{Hà Nội -- 2026}
+\end{center}
+\restoregeometry
+\end{titlepage}}
+
+\colorlet{ink}{black}
+\colorlet{grayblue}{black!70}
+\colorlet{ice}{black!4}
+\colorlet{faint}{black!14}
+\colorlet{sand}{black!20}
+\colorlet{amber}{black!65}
+\colorlet{teal}{black}
+\DeclareMathOperator{\ReLU}{ReLU}
+\DeclareMathOperator{\Uniform}{Uniform}
+\DeclareMathOperator{\Binomial}{Binomial}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}

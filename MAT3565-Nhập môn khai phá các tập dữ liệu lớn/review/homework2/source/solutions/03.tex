@@ -1,0 +1,113 @@
+% !TeX root = main.tex
+\sol{a}{4}{Vì sao hai cách tiếp cận ngây thơ thất bại?}
+\refslide{16-streams.pdf, trang 11--18 (Giới hạn của lấy mẫu tiền tố và lấy mẫu tỉ lệ cố định).}
+\hd{Đề xuất 1: Giữ lại $1\,000$ sự kiện đầu tiên từ mỗi thị trường}
+\begin{itemize}
+  \item \textbf{Yêu cầu bị vi phạm:} Vi phạm nghiêm trọng yêu cầu \textbf{đồng đều trên mọi tập con}.
+  \item \textbf{Giải thích:} Ngay khi thị trường $c$ vượt quá $k = 1\,000$ sự kiện ($n_c > 1\,000$), tập gồm $1\,000$ sự kiện đầu tiên có xác suất được chọn bằng $1$, còn mọi tập con chứa ít nhất một sự kiện từ thứ $1\,001$ trở đi đều có xác suất bằng $0$. Trong thực tế giám sát độ trễ, cách này gây \textbf{thiên lệch thời gian} nghiêm trọng: mẫu chỉ phản ánh vài phút đầu ngày (lúc ít tải) và bỏ qua hoàn toàn giờ cao điểm hoặc sự cố hạ tầng xảy ra muộn hơn.
+\end{itemize}
+
+\hd{Đề xuất 2: Giữ độc lập từng sự kiện với xác suất cố định $p > 0$}
+Với thị trường $c$ có $n_c$ sự kiện, kích thước mẫu thu được là biến ngẫu nhiên $S_c \sim \Binomial(n_c, p)$ có kỳ vọng $\E[S_c] = p\,n_c$.
+\begin{itemize}
+  \item \textbf{Vi phạm kích thước chính xác $\min(k, n_c)$:} Khi $n_c \le 1\,000$ (ví dụ thị trường mới khởi động hoặc lưu lượng thấp), đề bài yêu cầu giữ đủ tất cả $n_c$ sự kiện, nhưng với $p < 1$ đề xuất này lại bỏ rơi trung bình $(1-p)n_c$ sự kiện. Khi $n_c > 1\,000$, $S_c$ dao động ngẫu nhiên và hầu như không bao giờ bằng đúng $1\,000$.
+  \item \textbf{Vi phạm giới hạn bộ nhớ $4\,000$ bản ghi (khi lưu lượng lớn):} Vì lưu lượng $n_c$ chưa biết trước, nếu chọn $p$ hơi lớn (ví dụ $p = 0.01$) và một thị trường bùng nổ lên $n_c = 10^6$, kích thước mẫu kỳ vọng lên tới $10\,000 > 4\,000$, tràn ngân sách bộ nhớ.
+  \item \textbf{Thất bại khi chênh lệch lưu lượng lớn giữa các thị trường:} Nếu chọn $p$ rất nhỏ (ví dụ $p = 10^{-4}$) để thị trường lớn nhất ($10^7$ sự kiện) không tràn bộ nhớ, thì thị trường nhỏ ($2\,000$ sự kiện) chỉ kỳ vọng giữ được $0.2$ sự kiện — gần như rỗng và mất hoàn toàn tính đại diện.
+\end{itemize}
+\take{Khi tổng lưu lượng $n_c$ chưa biết và chênh lệch lớn giữa 4 thị trường, không tồn tại xác suất cố định $p > 0$ nào đồng thời giữ đúng kích thước $\min(1\,000, n_c)$, không tràn $4\,000$ bản ghi và bảo đảm tính đồng đều.}
+
+\sol{b}{8}{Thiết kế thuật toán: Lấy mẫu Reservoir phân tầng (Stratified Reservoir Sampling)}
+\refslide{16-streams.pdf, trang 17--21; pratice/lab08/reservoir\_sampling.ipynb.}
+\begin{center}
+\begin{tikzpicture}[>=Stealth,thick,
+  box/.style={rectangle,rounded corners=3pt,draw=teal,fill=ice,align=center,font=\sffamily\footnotesize,minimum height=8mm,inner sep=4pt}]
+\node[box,fill=ink,text=white,text width=30mm](in){Luồng trộn\\$(e_{\mathrm{id}}, u_{\mathrm{id}}, c, \mathrm{lat})$};
+\node[box,fill=faint,text=ink,right=8mm of in,text width=26mm](router){Phân luồng\\theo $c$, tăng $n_c$};
+\node[box,right=10mm of router,yshift=16.5mm,text width=46mm](vn){VN: $R[\mathrm{VN}]$ ($\le 1\,000$), $n_{\mathrm{VN}}$};
+\node[box,right=10mm of router,yshift=5.5mm,text width=46mm](th){TH: $R[\mathrm{TH}]$ ($\le 1\,000$), $n_{\mathrm{TH}}$};
+\node[box,right=10mm of router,yshift=-5.5mm,text width=46mm](my){MY: $R[\mathrm{MY}]$ ($\le 1\,000$), $n_{\mathrm{MY}}$};
+\node[box,right=10mm of router,yshift=-16.5mm,text width=46mm](sg){SG: $R[\mathrm{SG}]$ ($\le 1\,000$), $n_{\mathrm{SG}}$};
+\draw[->,teal](in)--(router);
+\foreach \t in {vn,th,my,sg}{\draw[->,teal](router.east)--(\t.west);}
+\end{tikzpicture}
+\end{center}
+Ý tưởng cốt lõi là vận hành \textbf{bốn bộ lấy mẫu hồ chứa độc lập (Vitter's Algorithm R)}, mỗi bộ gắn với một thị trường $c \in \mathcal{C} = \{\text{VN}, \text{TH}, \text{MY}, \text{SG}\}$ với cùng kích thước mục tiêu $k = 1\,000$.
+
+\begin{pseudo}{Thuật toán 3.1: Stratified Reservoir Sampling cho 4 thị trường ($k = 1\,000$)}
+\item \kw{Thủ tục} \fn{Initialize}():
+\item \ind $\mathcal{C} \leftarrow \{\text{VN}, \text{TH}, \text{MY}, \text{SG}\}$; $k \leftarrow 1\,000$
+\item \ind \kw{Với mỗi} $c \in \mathcal{C}$:
+\item \ind\ind $R[c] \leftarrow$ mảng rỗng sức chứa $k$ phần tử \cmt{đánh chỉ số $1 \dots k$}
+\item \ind\ind $n[c] \leftarrow 0$ \cmt{bộ đếm số sự kiện đã thấy từ thị trường $c$}
+\item \kw{Thủ tục} \fn{ProcessEvent}($e = (\text{event\_id}, \text{user\_id}, c, \text{latency\_ms})$):
+\item \ind $n[c] \leftarrow n[c] + 1$
+\item \ind \kw{Nếu} $n[c] \le k$:
+\item \ind\ind $R[c][n[c]] \leftarrow e$ \cmt{giữ toàn bộ khi mẫu chưa đầy}
+\item \ind \kw{Ngược lại}:
+\item \ind\ind Rút ngẫu nhiên số nguyên $j \sim \Uniform\{1, 2, \dots, n[c]\}$
+\item \ind\ind \kw{Nếu} $j \le k$:
+\item \ind\ind\ind $R[c][j] \leftarrow e$ \cmt{ghi đè phần tử tại vị trí $j$}
+\end{pseudo}
+
+\hd{Đặc tả lựa chọn ngẫu nhiên và cách cài đặt không thiên lệch}
+Tại dòng 11, chỉ có \textbf{một phép rút ngẫu nhiên duy nhất} khi $n_c > k$: rút số nguyên $j$ phân phối đều rời rạc trên $\{1, 2, \dots, n_c\}$.
+\begin{itemize}
+  \item \textbf{Ý nghĩa gộp:} Xác suất sự kiện mới $e$ được chấp nhận là $\Pr(j \le k) = k/n_c$. Khi đã chấp nhận ($j \in \{1, \dots, k\}$), vị trí bị thay thế $j$ phân phối đều trên $\{1, \dots, k\}$ với xác suất $1/k$ mỗi vị trí. Do đó xác suất sự kiện mới thế đúng chỗ một phần tử cụ thể là $\frac{k}{n_c}\cdot\frac{1}{k} = \frac{1}{n_c}$.
+  \item \textbf{Cách cài đặt chính xác (tránh modulo bias):} Sử dụng bộ sinh số giả ngẫu nhiên chất lượng cao (như PCG64 / Mersenne Twister) sinh $b = \lceil \log_2 n_c \rceil$ bit ngẫu nhiên đều tạo số nguyên $r \in \{0, \dots, 2^b - 1\}$; lặp lại nếu $r \ge n_c$ (lấy mẫu loại bỏ --- rejection sampling, như cách \code{random.randrange(n)} hoạt động trong \code{lab08}), rồi lấy $j = r + 1$. Kỳ vọng số lần rút bit nhỏ hơn $2$ nên chi phí kỳ vọng vẫn là $O(1)$.
+\end{itemize}
+
+\hd{Phân tích thời gian xử lý và bộ nhớ}
+\begin{itemize}
+  \item \textbf{Thời gian mỗi sự kiện:} Tra cứu thị trường $c$ trong bảng cố định $4$ mục tốn $O(1)$, tăng bộ đếm $n[c]$ tốn $O(1)$, sinh số nguyên đều $j$ tốn $O(1)$ kỳ vọng và ghi đè mảng $R[c][j]$ tốn $O(1)$. Mỗi sự kiện đi qua đúng một lần (single-pass), tổng thời gian cho $N$ sự kiện là $O(N)$.
+  \item \textbf{Bộ nhớ sử dụng:} Lưu tối đa $4 \times 1\,000 = 4\,000$ bản ghi sự kiện trong bốn mảng $R[c]$ (đúng giới hạn $4\,000$ bản ghi), cộng thêm $4$ bộ đếm nguyên $64$-bit $n[c]$ ($1$ bộ đếm mỗi thị trường) và bộ nhớ hằng $O(1)$ cho biến tạm cùng trạng thái PRNG.
+\end{itemize}
+
+\sol{c}{5}{Chứng minh tính đúng đắn: Đồng đều trên các tập con}
+\refslide{16-streams.pdf, trang 19--21 (mở rộng chứng minh quy nạp từ xác suất biên sang xác suất tập con).}
+Vì nhãn thị trường $c$ là thuộc tính xác định của từng sự kiện và các phép rút ngẫu nhiên cho các thị trường hoàn toàn độc lập nhau, luồng con của từng thị trường $c$ tương đương với một luồng độc lập $e_1, e_2, \dots, e_{n_c}$. Ta cố định một thị trường $c$, bỏ chỉ số $c$ cho gọn, gọi $R_m$ là tập hợp các phần tử nằm trong mảng $R$ sau khi xử lý $m$ sự kiện đầu tiên ($m \ge 1$). Ta chứng minh bằng quy nạp theo $m$ mệnh đề:
+\[
+\mathcal{P}(m): \quad |R_m| = \min(k, m) \quad\text{và}\quad \Pr(R_m = T) = \frac{1}{\binom{m}{\min(k, m)}}
+\quad \forall\, T \subseteq \{e_1, \dots, e_m\},\; |T| = \min(k, m).
+\]
+
+\hd{Giai đoạn 1: Trước và tại thời điểm mẫu đầy ($1 \le m \le k$)}
+Khi $1 \le m \le k$, nhánh \kw{Nếu} $m \le k$ luôn được thực thi nên thuật toán giữ tất cả $m$ sự kiện đã thấy: $R_m = \{e_1, \dots, e_m\}$ với xác suất $1$. Do chỉ tồn tại duy nhất $\binom{m}{m} = 1$ tập con cỡ $m$ của $\{e_1, \dots, e_m\}$, mệnh đề $\mathcal{P}(m)$ đúng hiển nhiên với mọi $1 \le m \le k$, đặc biệt đúng tại cơ sở quy nạp $m = k$.
+
+\hd{Giai đoạn 2: Bước quy nạp sau khi mẫu đã đầy ($m \ge k \implies m + 1$)}
+Giả sử $\mathcal{P}(m)$ đúng với một $m \ge k$, tức mọi tập con $S \subseteq \{e_1, \dots, e_m\}$ cỡ $k$ đều có $\Pr(R_m = S) = 1/\binom{m}{k}$. Xét sự kiện thứ $m+1$ là $e_{m+1}$ đến và một tập con bất kỳ $T \subseteq \{e_1, \dots, e_{m+1}\}$ có $|T| = k$. Có hai trường hợp loại trừ nhau:
+
+\textbf{Trường hợp 1: $e_{m+1} \notin T$.} Khi đó $T \subseteq \{e_1, \dots, e_m\}$. Sự kiện $R_{m+1} = T$ xảy ra khi và chỉ khi $R_m = T$ \emph{và} $e_{m+1}$ bị từ chối (tức $j > k$, có xác suất $\frac{m+1-k}{m+1}$ độc lập với $R_m$). Do đó:
+\begin{align*}
+\Pr(R_{m+1} = T) &= \Pr(R_m = T)\cdot\Pr(j > k)
+= \frac{1}{\binom{m}{k}}\cdot\frac{m+1-k}{m+1}\\
+&= \frac{k!\,(m-k)!}{m!}\cdot\frac{m+1-k}{m+1}
+= \frac{k!\,(m+1-k)!}{(m+1)!}
+= \frac{1}{\binom{m+1}{k}}.
+\end{align*}
+
+\textbf{Trường hợp 2: $e_{m+1} \in T$.} Đặt $T' = T \setminus \{e_{m+1}\}$, khi đó $|T'| = k - 1$ và $T' \subseteq \{e_1, \dots, e_m\}$. Sự kiện $R_{m+1} = T$ xảy ra khi và chỉ khi tồn tại một phần tử bị loại $x \in \{e_1, \dots, e_m\} \setminus T'$ sao cho $R_m = T' \cup \{x\}$, \emph{đồng thời} ở bước $m+1$ chỉ số ngẫu nhiên $j$ rơi trúng đúng vị trí duy nhất đang chứa $x$ trong mảng $R_m$. Có đúng $m - (k - 1) = m + 1 - k$ cách chọn $x$, tạo thành các biến cố xung khắc đôi một. Với mỗi $x$ cố định, xác suất $j$ trúng đúng ô của $x$ là $\frac{1}{m+1}$ (độc lập với cấu hình $R_m$). Vậy:
+\[
+\Pr(R_{m+1} = T)
+= \sum_{x \in \{e_1,\dots,e_m\}\setminus T'} \Pr(R_m = T' \cup \{x\})\cdot\frac{1}{m+1}
+= (m + 1 - k)\cdot\frac{1}{\binom{m}{k}}\cdot\frac{1}{m+1}
+= \frac{1}{\binom{m+1}{k}}.
+\]
+Trong cả hai trường hợp, $|R_{m+1}| = k$ và mọi tập con cỡ $k$ đều có xác suất đúng bằng $1/\binom{m+1}{k}$. Theo nguyên lý quy nạp toán học, $\mathcal{P}(m)$ đúng với mọi $m \ge 1$. \hfill$\square$
+
+\warn{\textbf{Vì sao chỉ chứng minh xác suất biên $k/m$ là chưa đủ?} Xét luồng gồm $4$ phần tử $\{1, 2, 3, 4\}$ cần chọn $k=2$: thuật toán tung đồng xu chọn $\{1, 2\}$ với xác suất $1/2$ hoặc $\{3, 4\}$ với xác suất $1/2$ bảo đảm mọi phần tử có xác suất biên bằng đúng $2/4 = 1/2$, nhưng các tập con như $\{1, 3\}$ có xác suất $0$ nên mẫu không đồng đều trên tập con.}
+
+\sol{d}{3}{Chọn đơn vị lấy mẫu: Sự kiện vs Người dùng phân biệt}
+\refslide{16-streams.pdf, trang 13--16 (Lấy mẫu theo khóa người dùng vs theo bản ghi truy vấn).}
+\hd{Vì sao mẫu đồng đều sự kiện không tạo ra mẫu đồng đều người dùng?}
+Khi mỗi người dùng $u$ tạo ra một số lượng sự kiện $a_u$ khác nhau trong tổng số $N = \sum_u a_u$ sự kiện, việc chọn đồng đều theo sự kiện sẽ lấy mẫu người dùng tỉ lệ với mức độ hoạt động $a_u$ của họ (lấy mẫu thiên vị theo kích thước --- size-biased sampling). Người dùng hoạt động mạnh xuất hiện với tần suất áp đảo, còn người dùng ít thao tác dễ bị bỏ sót.
+
+\hd{Ví dụ minh họa nhỏ}
+Giả sử một thị trường chỉ có $2$ người dùng phân biệt: người dùng $U_1$ tạo $9$ sự kiện click và người dùng $U_2$ tạo $1$ sự kiện click (tổng $N = 10$ sự kiện), và ta lấy mẫu cỡ $k = 1$ sự kiện:
+\begin{itemize}
+  \item Theo mẫu đồng đều \textbf{sự kiện}: $\Pr(U_1\text{ được chọn}) = \frac{9}{10} = 0.9000$, còn $\Pr(U_2\text{ được chọn}) = \frac{1}{10} = 0.1000$.
+  \item Theo mẫu đồng đều \textbf{người dùng phân biệt}: mỗi người dùng phải có xác suất chọn bằng nhau là $\frac{1}{2} = 0.5000$.
+\end{itemize}
+Ngay cả với $k = 2$, xác suất $U_2$ xuất hiện trong mẫu chỉ là $1 - \frac{\binom{9}{2}}{\binom{10}{2}} = 0.2000$, còn $U_1$ gần như chắc chắn xuất hiện với xác suất $1.0000$.
+
+\hd{Tổng thể mà thuật toán ở ý (b) đại diện}
+Thuật toán ở ý (b) đại diện cho \textbf{tổng thể các sự kiện nhấp chuột (click events)} trong từng thị trường (mỗi sự kiện có trọng số ngang nhau). Điều này phù hợp với bài toán giám sát \emph{độ trễ trên mỗi yêu cầu/lượt click}; ngược lại, nếu muốn đo độ trễ trung bình trên mỗi người dùng phân biệt, cần đổi đơn vị lấy mẫu sang \code{user_id} (ví dụ dùng băm theo \code{user_id} như trong slide \code{16-streams.pdf}, trang 15--16).

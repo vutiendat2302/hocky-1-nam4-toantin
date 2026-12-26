@@ -1,0 +1,100 @@
+% !LW recipe = latexmk
+% !TeX program = pdflatex
+\documentclass{article}
+\input{theme}
+\hypersetup{pdftitle={Homework 2 Question 2 - Principle of a graph neural network},
+            pdfauthor={Vũ Tiến Đạt}}
+
+\begin{document}
+\pagenumbering{alph}
+\cover{2}{Principle of a graph neural network}
+\pagenumbering{arabic}
+
+\section{Why combine features and neighborhoods? (7 marks).}
+\subhead{Sự bổ trợ giữa đặc trưng đỉnh và thông tin lân cận}
+Trong mạng xã hội, biểu diễn chất lượng cao cho người dùng $v$ đòi hỏi kết hợp đồng thời hai nguồn tín hiệu bổ trợ lẫn nhau:
+\begin{itemize}
+  \item \textbf{Đặc trưng riêng $x_v$:} Cung cấp thông tin nội tại của từng người dùng (tuổi, sở thích khai báo, hành vi mua sắm, tần suất tương tác) mà riêng cấu trúc kết bạn không thể suy luận được.
+  \item \textbf{Thông tin lân cận $N(v)$:} Cung cấp ngữ cảnh xã hội, vị trí cộng đồng, vai trò cấu trúc (đỉnh lõi, cầu nối) và tín hiệu đồng chất (homophily: bạn bè thường có xu hướng tương đồng) mà riêng hồ sơ cá nhân dễ bỏ sót hoặc thiếu nhiễu.
+\end{itemize}
+
+\subhead{Hạn chế khi chỉ dùng đặc trưng: Minh họa qua đỉnh $A$ và đỉnh $F$}
+Từ bảng dữ liệu đề bài, hai đỉnh $A$ và $F$ có vector đặc trưng khởi tạo \textbf{hoàn toàn trùng nhau}:
+\[
+  x_A = \begin{bmatrix} 1 \\ 0 \end{bmatrix} = x_F.
+\]
+Bất kỳ mô hình nào chỉ dựa vào đặc trưng riêng $x_v$ (như một MLP chạy độc lập trên từng đỉnh) đều buộc phải ánh xạ $A$ và $F$ sang cùng một biểu diễn và đưa ra dự đoán giống hệt nhau. Tuy nhiên trên đồ thị, $A$ và $F$ thuộc \textbf{hai cộng đồng tách biệt} (cách nhau $3$ bước qua cầu $CD$) với lân cận khác hẳn:
+\begin{itemize}
+  \item $A$ nằm trong cụm $\{A, B, C\}$, có $N(A) = \{B, C\}$ với $m_A^{(1)} = \frac{1}{2}\big((0,1)^\top + (1,1)^\top\big) = (0.5, 1)^\top$.
+  \item $F$ nằm trong cụm $\{D, E, F\}$, có $N(F) = \{D, E\}$ với $m_F^{(1)} = \frac{1}{2}\big((2,0)^\top + (0,2)^\top\big) = (1, 1)^\top$.
+\end{itemize}
+Nhờ gộp thông tin hàng xóm, sau tầng $1$ mạng GNN tách biệt được ngay $A$ và $F$: $h_A^{(1)} = (1.5, 0)^\top$ còn $h_F^{(1)} = (2, 0)^\top$.
+
+\subhead{Hạn chế khi chỉ dùng cấu trúc đồ thị (ví dụ cụ thể)}
+Xét hai người dùng có vùng lân cận đồ thị tương đồng (thậm chí đối xứng hoàn toàn, như hai đỉnh $A$ và $B$ trong tam giác $\{A, B, C\}$ đều có bậc $2$, nối với nhau và cùng nối nút cầu $C$). Trong ứng dụng thực tế, hãy xét hai sinh viên cùng lớp có danh sách bạn bè gần như trùng khớp (cùng cụm lân cận), nhưng sinh viên thứ nhất có lịch sử tương tác mạnh với danh mục công nghệ và chi tiêu cao, còn sinh viên thứ hai chỉ quan tâm thể thao và hầu như không mua sắm trực tuyến. Một mô hình chỉ dùng cấu trúc đồ thị (bỏ qua $x_v$) sẽ tạo biểu diễn giống hệt nhau cho hai người do tính đối xứng cấu trúc, dẫn tới dự đoán sai lệch về nhu cầu hay hành vi cá nhân.
+
+\subhead{Liên hệ với hai số hạng trong quy tắc cập nhật GNN}
+Xét quy tắc cập nhật tại tầng $\ell$:
+\[
+  h_v^{(\ell)} = \ReLU\!\Big(\underbrace{W_s h_v^{(\ell-1)}}_{\text{tự đặc trưng}} \;+\; \underbrace{W_n m_v^{(\ell)}}_{\text{thông điệp lân cận}}\Big),
+  \qquad m_v^{(\ell)} = \frac{1}{|N(v)|}\sum_{u \in N(v)} h_u^{(\ell-1)}.
+\]
+Số hạng tự đặc trưng $W_s h_v^{(\ell-1)}$ giữ lại và biến đổi thuộc tính riêng của đỉnh $v$ từ tầng trước, giúp phân biệt các đỉnh có cấu trúc đối xứng như $A$ với $B$ (hoặc hai sinh viên cùng nhóm bạn). Số hạng lân cận $W_n m_v^{(\ell)}$ tổng hợp thông tin từ các đỉnh kề $N(v)$, giúp phân biệt các đỉnh có cùng đặc trưng nhưng nằm ở hai cộng đồng khác nhau như $A$ và $F$. Hai ma trận trọng số tách biệt $W_s, W_n$ cho phép mô hình học cách cân bằng giữa thông tin tự thân và ngữ cảnh xã hội.
+
+\newpage
+\section{Neighborhood information (4 marks).}
+\subhead{Ảnh hưởng của đặc trưng ban đầu $x_E$ tới biểu diễn của $C$}
+\begin{itemize}
+  \item \textbf{Tầng 1 ($h_C^{(1)}$): Không thể ảnh hưởng.} Vì cập nhật là đồng bộ, $h_C^{(1)}$ chỉ dùng $h_C^{(0)} = x_C$ và $m_C^{(1)} = \frac{1}{3}(x_A + x_B + x_D)$ với $N(C) = \{A, B, D\}$. Do $E \notin N(C)$ (khoảng cách đồ thị $d(C, E) = 2$), việc thay đổi $x_E$ hoàn toàn không đi vào phép tính $h_C^{(1)}$.
+  \item \textbf{Tầng sớm nhất có thể ảnh hưởng:} \textbf{Tầng $\ell = 2$ ($h_C^{(2)}$)}, thông qua đường đi ngắn nhất duy nhất độ dài $2$ là $\mathbf{E \to D \to C}$. Cụ thể, ở tầng $1$ vì $E \in N(D) = \{C, E, F\}$ nên $x_E$ đi vào $m_D^{(1)}$ và có thể làm đổi $h_D^{(1)}$; sau đó ở tầng $2$ vì $D \in N(C)$ nên $h_D^{(1)}$ đi vào $m_C^{(2)}$ và có thể làm đổi $h_C^{(2)}$.
+  \item \textbf{Lưu ý về khả năng ảnh hưởng:} Có đường lan truyền không đồng nghĩa mọi biến thiên của $x_E$ đều làm thay đổi giá trị số của $h_C^{(2)}$. Chẳng hạn với ma trận $W_s, W_n$ của đề, tọa độ thứ hai trước $\ReLU$ của $D$ ở tầng $1$ là $0 - \frac{1}{3}(1 + x_{E,2} + 0) = -\frac{1+x_{E,2}}{3}$; tăng $x_{E,2}$ từ $2$ lên $100$ vẫn cho số âm bị $\ReLU$ cắt về $0$, nên $h_D^{(1)}$ và $h_C^{(2)}$ giữ nguyên giá trị số.
+\end{itemize}
+
+\subhead{Vì sao đổi thứ tự các đỉnh kề không làm đổi đầu ra mô hình?}
+Trong biểu thức gộp lân cận $m_v^{(\ell)} = \frac{1}{|N(v)|}\sum_{u \in N(v)} h_u^{(\ell-1)}$, phép cộng vector có tính giao hoán và kết hợp, còn mẫu số $|N(v)|$ chỉ phụ thuộc số lượng phần tử của tập kề. Do đó $m_v^{(\ell)}$ là một hàm \textbf{bất biến theo hoán vị (permutation-invariant)} đối với tập các vector hàng xóm. Vì số hạng $W_s h_v^{(\ell-1)}$ và hàm $\ReLU$ theo từng tọa độ cũng không phụ thuộc thứ tự liệt kê hàng xóm, đầu ra $h_v^{(\ell)}$ ở mọi tầng hoàn toàn không đổi khi sắp xếp lại danh sách đỉnh kề.
+
+\section{A new node (4 marks).}
+\begin{center}
+\begin{tikzpicture}[>=Stealth,thick,
+  vnode/.style={circle,draw=black,fill=ice,minimum size=7.8mm,font=\bfseries\small},
+  nnode/.style={circle,draw=black,line width=1.2pt,fill=faint,minimum size=7.8mm,font=\bfseries\small}]
+\node[vnode](A) at (0,1.0){A};
+\node[vnode](B) at (0,-1.0){B};
+\node[vnode](C) at (2.0,0){C};
+\node[vnode](D) at (4.2,0){D};
+\node[vnode](E) at (6.2,1.0){E};
+\node[vnode](F) at (6.2,-1.0){F};
+\node[nnode](G) at (3.1,2.05){G};
+\draw (A)--(B) (A)--(C) (B)--(C) (C)--(D) (D)--(E) (D)--(F) (E)--(F);
+\draw[very thick,dashed] (G)--(A) (G)--(E);
+\node[font=\footnotesize,above right=0pt and 2pt of G]{$x_G=(1,2)^\top$};
+\node[font=\footnotesize,left=2pt of A]{$(1,0)^\top$};
+\node[font=\footnotesize,right=2pt of E]{$(0,2)^\top$};
+\end{tikzpicture}
+\end{center}
+
+\subhead{Tính $h_G^{(1)}$ trên đồ thị mở rộng}
+Đỉnh mới $G$ có $h_G^{(0)} = x_G = (1, 2)^\top$ và tập đỉnh kề $N(G) = \{A, E\}$ ($|N(G)| = 2$), với $h_A^{(0)} = (1, 0)^\top$ và $h_E^{(0)} = (0, 2)^\top$.
+\begin{align*}
+  m_G^{(1)} &= \frac{1}{|N(G)|}\big(h_A^{(0)} + h_E^{(0)}\big)
+  = \frac{1}{2}\left(\begin{bmatrix} 1 \\ 0 \end{bmatrix} + \begin{bmatrix} 0 \\ 2 \end{bmatrix}\right)
+  = \begin{bmatrix} 0.5 \\ 1 \end{bmatrix},\\[4pt]
+  W_s h_G^{(0)} + W_n m_G^{(1)} &=
+  \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}\begin{bmatrix} 1 \\ 2 \end{bmatrix}
+  + \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}\begin{bmatrix} 0.5 \\ 1 \end{bmatrix}
+  = \begin{bmatrix} 1 \\ 2 \end{bmatrix} + \begin{bmatrix} 0.5 \\ -1 \end{bmatrix}
+  = \begin{bmatrix} 1.5 \\ 1 \end{bmatrix},\\[4pt]
+  h_G^{(1)} &= \ReLU\!\left(\begin{bmatrix} 1.5 \\ 1 \end{bmatrix}\right)
+  = \begin{bmatrix} \max(0, 1.5) \\ \max(0, 1) \end{bmatrix}
+  = \begin{bmatrix} 1.5000 \\ 1.0000 \end{bmatrix}.
+\end{align*}
+
+\subhead{Khả năng quy nạp và thông tin cần thiết}
+Khác với phương pháp bảng tra cứu ở Bài 1, GNN không học một vector tham số riêng gắn với từng định danh đỉnh mà học \textbf{các ma trận trọng số dùng chung $(W_s, W_n)$} áp dụng đồng nhất cho mọi đỉnh trong đồ thị. Nhờ cơ chế chia sẻ tham số mang tính \textbf{quy nạp (inductive)} này, khi nút mới $G$ xuất hiện, GNN chỉ cần thực hiện phép truyền xuôi trực tiếp trên vùng lân cận của $G$ mà không cần tối ưu lại hay khớp một vector tham số mới.
+
+Thông tin cần thiết gồm:
+\begin{itemize}
+  \item \textbf{Cho tầng $1$ ($h_G^{(1)}$):} Vector đặc trưng của bản thân $G$ là $x_G$, danh sách đỉnh kề bậc $1$ là $N(G) = \{A, E\}$, và vector đặc trưng ban đầu của chúng $\{x_A, x_E\}$.
+  \item \textbf{Cho tầng $2$ ($h_G^{(2)}$):} Ngoài các thông tin trên, cần thêm vùng lân cận bậc $2$ (tập kề của $A$ và $E$) cùng đặc trưng ban đầu của các đỉnh đó để tính trước $h_A^{(1)}$ và $h_E^{(1)}$.
+\end{itemize}
+\end{document}

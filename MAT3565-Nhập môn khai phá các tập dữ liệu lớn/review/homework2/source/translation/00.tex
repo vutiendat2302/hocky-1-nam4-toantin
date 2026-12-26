@@ -1,0 +1,20 @@
+% !TeX root = main.tex
+\pdfbookmark[0]{Tổng quan và hướng dẫn}{overview}
+\tagline{MINING MASSIVE DATASETS\quad / \quad HOMEWORK 2}
+\titleline{Khai phá các tập dữ liệu lớn — Bài tập lớn 2}
+{\large Nhúng đỉnh, Mạng nơ-ron đồ thị, Thuật toán luồng dữ liệu và Tối ưu Submodular\par}
+\textbf{Tổng điểm: 100 điểm.} Trả lời đầy đủ cả sáu bài. Trình bày chi tiết các phép tính và lập luận chứng minh cho mọi kết luận. Với các câu hỏi thiết kế thuật toán, cung cấp mã giả (pseudocode), giải thích/chứng minh tính đúng đắn, và phân tích độ phức tạp thời gian xử lý cùng bộ nhớ sử dụng. Không yêu cầu nộp chương trình cài đặt chạy thực tế. Sử dụng logarit tự nhiên ($\ln$) và báo cáo các giá trị xấp xỉ số học đến bốn chữ số thập phân ở những chỗ thích hợp.
+\hd{Tổng quan 6 bài tập}
+\newcommand{\go}[2]{\hyperlink{b#1}{#2}}
+\tstart{cllc}
+Bài & Nội dung & Chủ đề & Điểm\\
+01 & \go{1}{Nguyên lý nhúng đỉnh (Principle of node embedding)} & Học biểu diễn đồ thị & 20\\
+02 & \go{2}{Nguyên lý mạng nơ-ron đồ thị (Principle of a GNN)} & Mạng nơ-ron đồ thị & 15\\
+03 & \go{3}{Lấy mẫu luồng nhấp chuột theo khu vực (Reservoir sampling)} & Luồng dữ liệu & 20\\
+04 & \go{4}{Bộ lọc Bloom cho tiếp nhận sự kiện (Bloom filtering)} & Luồng dữ liệu & 15\\
+05 & \go{5}{Ước lượng số phần tử phân biệt trên luồng (Flajolet--Martin)} & Luồng dữ liệu & 15\\
+06 & \go{6}{Tối ưu hóa submodular cho chọn chiến dịch (Max Coverage)} & Tối ưu rời rạc & 15\tend
+\hd{Quy ước đọc và làm bài}
+\textbf{Ký hiệu và làm tròn.} Giữ nguyên giá trị chính xác (phân số hoặc biểu thức đại số) trong suốt các bước tính trung gian; khi báo cáo số thập phân thì làm tròn đến $4$ chữ số sau dấu phẩy. Quy ước $1\text{ MiB} = 2^{20}\text{ byte}$ và dùng logarit tự nhiên $\ln(\cdot)$ trong các tính toán bộ lọc Bloom và ước lượng.
+
+\textbf{Đối chiếu tài liệu môn học.} Sáu bài tập bám trực tiếp bốn nhóm bài giảng trong thư mục \code{theory/} (\code{12-graphemb.pdf}, \code{13-GNNs.pdf}, \code{16-streams.pdf}, \code{18-submodular.pdf}) và bốn sổ tay thực hành tương ứng trong \code{pratice/} (\code{lab07}--\code{lab10}).
