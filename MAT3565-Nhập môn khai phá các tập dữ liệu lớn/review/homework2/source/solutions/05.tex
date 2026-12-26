@@ -47,7 +47,9 @@ Do xác suất chuyển gấp từ gần $0$ sang gần $1$ xung quanh mốc $2^
 \item \ind \kw{Trả về} $2^R$
 \end{pseudo}
 
-\hd{Vì sao lặp lại một ID đã thấy không làm thay đổi bản phác thảo?}
+\hd{Tính đúng đắn và bất biến trước lần xuất hiện lặp lại}
+Tại mọi tiền tố luồng, thuật toán bảo toàn bất biến: nếu luồng rỗng thì $R = -1$ và \fn{Estimate}() trả về đúng $0$; nếu luồng khác rỗng với tập ID phân biệt $\mathcal{D}$ thì $R = \max_{x \in \mathcal{D}} \rho(h(x))$ (gồm cả nhánh biên $h(x)=0 \mapsto r=64$) và \fn{Estimate}() trả về đúng $\widehat{D} = 2^R$.
+
 Giả sử mã $x$ đã xuất hiện trước đó tại thời điểm $t_1$. Do hàm băm $h$ ổn định (tất định), tại thời điểm $t_1$ thuật toán đã tính $r = \rho(h(x))$ và cập nhật $R \leftarrow \max(R, r)$, suy ra tại mọi thời điểm $t > t_1$ ta luôn có $R \ge r$ (vì $R$ đơn điệu không giảm). Khi $x$ xuất hiện lại, $h(x)$ vẫn trả về đúng giá trị cũ nên $\rho(h(x)) = r \le R$, phép gán $\max(R, r) = R$ giữ nguyên hoàn toàn trạng thái thanh ghi (tính lũy đẳng của phép lấy cực đại).
 
 \hd{Phân tích thời gian xử lý và bộ nhớ}

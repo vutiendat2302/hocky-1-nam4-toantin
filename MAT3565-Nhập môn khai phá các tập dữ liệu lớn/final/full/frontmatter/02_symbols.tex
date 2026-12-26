@@ -1,0 +1,94 @@
+% ==============================================================================
+% DANH MỤC KÝ HIỆU TOÁN HỌC VÀ CHỮ VIẾT TẮT
+% (Được mở rộng dần khi bổ sung các chương lý thuyết chi tiết)
+% ==============================================================================
+
+\phantomsection
+\section*{Danh mục ký hiệu và chữ viết tắt}
+\addcontentsline{toc}{section}{Danh mục ký hiệu và chữ viết tắt}
+
+\subsection*{1. Danh mục ký hiệu toán học}
+
+{\small
+\linespread{1.15}\selectfont
+\renewcommand{\arraystretch}{1.22}
+\renewcommand{\theHtable}{symA.\arabic{table}}
+\begin{longtable}{@{} >{\centering\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{9.3cm} >{\raggedright\arraybackslash}p{2.8cm} @{}}
+    \toprule
+    \textbf{Ký hiệu} & \textbf{Ý nghĩa} & \textbf{Chuyên đề} \\
+    \midrule
+    \endfirsthead
+    \toprule
+    \textbf{Ký hiệu} & \textbf{Ý nghĩa} & \textbf{Chuyên đề} \\
+    \midrule
+    \endhead
+    \bottomrule
+    \endfoot
+
+    \multicolumn{3}{@{}l}{\color{husnavy}Nhóm 1: Tập mục phổ biến, Luật kết hợp và LSH} \\*[2pt]
+    $N,\, s$ & Tổng số giao dịch (giỏ hàng) và ngưỡng độ hỗ trợ tối thiểu & Luật kết hợp \\
+    $\supp(X)$ & Độ hỗ trợ của tập mục $X$: tỉ lệ giỏ chứa $X$ & Luật kết hợp \\
+    $\conf(X \to Y)$ & Độ tin cậy của luật $X \to Y$: $\supp(X\cup Y)/\supp(X)$ & Luật kết hợp \\
+    $\lift(X \to Y)$ & Độ nâng: $\conf(X \to Y)/\supp(Y)$ (mốc độc lập $= 1$) & Luật kết hợp \\
+    $J(A, B)$ & Độ tương đồng Jaccard: $|A \cap B| / |A \cup B|$ & MinHash / LSH \\
+    $b,\, r$ & Số dải (bands) và số hàng mỗi dải trong LSH ($m_{\mathrm{sig}} = br$) & LSH Banding \\
+    \midrule
+
+    \multicolumn{3}{@{}l}{\color{husnavy}Nhóm 2: Hệ gợi ý và PageRank} \\*[2pt]
+    $R = (r_{ui})$ & Ma trận điểm đánh giá người dùng $u$ -- mục $i$ (thường rất thưa) & Hệ gợi ý \\
+    $P_u,\, Q_i \in \R^k$ & Vector nhân tố ẩn bậc $k$ của người dùng $u$ và mục $i$ & Matrix Fact. \\
+    $M,\, \beta,\, v$ & Ma trận chuyển trạng thái theo cột, hệ số theo liên kết và vector dịch chuyển (teleport) & PageRank \\
+    $r^{(t)},\, \pi$ & Vector PageRank ở bước lặp $t$ và phân phối dừng thỏa $\pi = \beta M\pi + (1-\beta)v$ & PageRank \\
+    \midrule
+
+    \multicolumn{3}{@{}l}{\color{husnavy}Nhóm 3: Đồ thị, Nhúng đỉnh và Mạng nơ-ron đồ thị (GNN)} \\*[2pt]
+    $G = (V, E)$ & Đồ thị với tập đỉnh $V$ và tập cạnh $E$; $N(v)$ là tập lân cận của $v$ & Đồ thị / GNN \\
+    $z_v \in \R^d$ & Vector nhúng $d$-chiều học được của đỉnh $v$ ($d \ll |V|$) & Node Emb. \\
+    $\mathcal{N}_R(u)$ & Đa tập ngữ cảnh các đỉnh gặp trên bước đi ngẫu nhiên chiến lược $R$ từ $u$ & Node Emb. \\
+    $x_v,\, h_v^{(\ell)}$ & Đặc trưng ban đầu và biểu diễn ẩn của đỉnh $v$ tại tầng GNN thứ $\ell$ & GNN \\
+    $m_v^{(\ell)},\, W_s,\, W_n$ & Thông điệp tổng hợp từ lân cận $N(v)$ và các ma trận trọng số dùng chung & GNN \\
+    \midrule
+
+    \multicolumn{3}{@{}l}{\color{husnavy}Nhóm 4: Luồng dữ liệu và Tối ưu hóa Submodular} \\*[2pt]
+    $k,\, n_c$ & Kích thước hồ chứa mục tiêu và số sự kiện đã thấy ở phân tầng $c$ & Reservoir \\
+    $m,\, n,\, k$ & Số bit mảng Bloom, số phần tử phân biệt tối đa và số hàm băm độc lập & Bloom Filter \\
+    $\rho(x),\, R,\, \widehat{D}$ & Số bit $0$ cuối của $h(x)$, giá trị cực đại $R = \max \rho(x)$ và ước lượng $2^R$ & Flajolet--Martin \\
+    $f(S),\, \Delta(i \mid S)$ & Hàm mục tiêu tập hợp và lợi ích biên $f(S \cup \{i\}) - f(S)$ & Submodular \\
+\end{longtable}
+\addtocounter{table}{-1}
+}
+
+\subsection*{2. Danh mục chữ viết tắt}
+
+{\small
+\linespread{1.15}\selectfont
+\renewcommand{\arraystretch}{1.20}
+\renewcommand{\theHtable}{symB.\arabic{table}}
+\begin{longtable}{@{} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.4cm} @{}}
+    \toprule
+    \textbf{Chữ viết tắt} & \textbf{Tên tiếng Anh và ý nghĩa} \\
+    \midrule
+    \endfirsthead
+    \toprule
+    \textbf{Chữ viết tắt} & \textbf{Tên tiếng Anh và ý nghĩa} \\
+    \midrule
+    \endhead
+    \bottomrule
+    \endfoot
+
+    CELF & Cost-Effective Lazy Forward --- Kỹ thuật tăng tốc thuật toán tham lam submodular bằng hàng đợi ưu tiên (Lazy Greedy). \\
+    CF / MF & Collaborative Filtering / Matrix Factorization --- Lọc cộng tác và phân rã ma trận trong hệ gợi ý. \\
+    FM & Flajolet--Martin --- Phác thảo ước lượng số phần tử phân biệt trên luồng dữ liệu. \\
+    FPR & False Positive Rate --- Tỉ lệ dương tính giả (trọng tâm trong thiết kế bộ lọc Bloom). \\
+    GNN / GCN / GAT & Graph Neural Network / Graph Convolutional Network / Graph Attention Network. \\
+    LSH & Locality-Sensitive Hashing --- Băm nhạy cục bộ cho tìm kiếm lân cận gần nhất ở không gian chiều cao. \\
+    MAE / RMSE & Mean Absolute Error / Root Mean Squared Error --- Sai số đánh giá dự đoán điểm số. \\
+    MMDS & Mining of Massive Datasets --- Giáo trình chuẩn của J. Leskovec, A. Rajaraman và J. D. Ullman. \\
+    PCY / SON & Park--Chen--Yu / Savasere--Omiecinski--Navathe --- Thuật toán khai phá tập mục phổ biến bộ nhớ nhỏ / phân tán. \\
+    RDL & Relational Deep Learning --- Học sâu trên dữ liệu quan hệ đa bảng. \\
+    ROC-AUC & Area Under the Receiver Operating Characteristic Curve --- Thước đo xếp hạng nhị phân trong dự đoán liên kết. \\
+    SGD & Stochastic Gradient Descent --- Thuật toán tối ưu hạ gradient ngẫu nhiên. \\
+    SVD & Singular Value Decomposition --- Phân tích giá trị suy biến. \\
+\end{longtable}
+\addtocounter{table}{-1}
+}

@@ -1,0 +1,83 @@
+% ==============================================================================
+% MAIN.TEX — TỔNG HỢP LÝ THUYẾT, THUẬT TOÁN VÀ ÔN THI HỌC PHẦN MAT3565
+% Sinh viên: Vũ Tiến Đạt (23000111) | Ngành Toán Tin — ĐHKHTN (ĐHQGHN)
+% Thiết kế mô-đun để bổ sung cuốn chiếu từng chương
+% ==============================================================================
+
+\documentclass{article}
+
+\input{preamble}
+
+\begin{document}
+
+% ------------------------------------------------------------------------------
+% TRANG BÌA (KHÔNG ĐÁNH SỐ TRANG)
+% ------------------------------------------------------------------------------
+\pagenumbering{alph}
+\input{frontmatter/01_cover}
+
+% ------------------------------------------------------------------------------
+% PHẦN MỞ ĐẦU & DANH MỤC (SỐ TRANG LA MÃ: I, II, III, ...)
+% ------------------------------------------------------------------------------
+\pagenumbering{Roman}
+\setcounter{page}{1}
+
+% Mục lục
+\tableofcontents
+\clearpage
+
+% Danh mục hình vẽ
+\phantomsection
+\addcontentsline{toc}{section}{Danh mục hình vẽ}
+\listoffigures
+\clearpage
+
+% Danh mục bảng biểu
+\phantomsection
+\addcontentsline{toc}{section}{Danh mục bảng biểu}
+\listoftables
+\clearpage
+
+% Danh mục ký hiệu và chữ viết tắt
+\input{frontmatter/02_symbols}
+\clearpage
+
+% ------------------------------------------------------------------------------
+% NỘI DUNG CHÍNH (SỐ TRANG Ả RẬP: 1, 2, 3, ...)
+% Mở khóa từng chương bằng cách bỏ dấu % khi biên soạn tiếp
+% ------------------------------------------------------------------------------
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% Chương 1: Tổng quan học phần, nội dung cần học, điểm số & ma trận đề thi
+\input{chapters/01_course_overview}
+\clearpage
+
+% --- CÁC CHƯƠNG BỔ SUNG CUỐN CHIẾU (SẼ MỞ DẦN THEO TỪNG ĐỢT) ---
+% \input{chapters/02_mapreduce_assoc}
+% \clearpage
+% \input{chapters/03_lsh_minhash}
+% \clearpage
+% \input{chapters/04_recsys_mf}
+% \clearpage
+% \input{chapters/05_pagerank}
+% \clearpage
+% \input{chapters/06_node_embeddings}
+% \clearpage
+% \input{chapters/07_gnns}
+% \clearpage
+% \input{chapters/08_data_streams}
+% \clearpage
+% \input{chapters/09_submodular}
+% \clearpage
+% \input{chapters/10_extended_topics}
+% \clearpage
+% \input{chapters/11_exam_solutions}
+% \clearpage
+
+% ------------------------------------------------------------------------------
+% TÀI LIỆU THAM KHẢO
+% ------------------------------------------------------------------------------
+\input{backmatter/01_references}
+
+\end{document}

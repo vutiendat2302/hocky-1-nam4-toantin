@@ -1,0 +1,227 @@
+% ==============================================================================
+% PREAMBLE — TỔNG HỢP LÝ THUYẾT & ÔN THI MAT3565 (HUS - ĐHQGHN)
+% Thống nhất 1 phông chữ chính (Times) cho toàn bộ nội dung
+% và 1 phông chữ monospace (\ttfamily) chỉ dùng riêng cho mã giả / code.
+% Biên dịch: pdfLaTeX + Biber (chạy qua python3 build.py)
+% ==============================================================================
+
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[fontsize=13pt]{scrextend}
+\usepackage[english, vietnamese]{babel}
+\usepackage[a4paper, top=2.5cm, bottom=2.5cm, left=3.0cm, right=2.0cm]{geometry}
+
+\usepackage{mathptmx}
+\usepackage{indentfirst}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{needspace}
+\usepackage{url}
+\urlstyle{same}
+
+% Toán học và trích dẫn
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{mathtools}
+\usepackage{csquotes}
+\setquotestyle{english}
+
+% Đồ họa vector TikZ & hộp kiến thức học thuật
+\usepackage{tikz}
+\usetikzlibrary{calc, arrows.meta, positioning, shapes.geometric, fit, backgrounds}
+\usepackage[most]{tcolorbox}
+
+% Bảng màu học thuật thanh lịch (in ấn rõ nét cả bản màu và đen trắng)
+\definecolor{husnavy}{HTML}{122B45}
+\definecolor{husteal}{HTML}{005F5B}
+\definecolor{huslight}{HTML}{F2F6F9}
+\definecolor{husice}{HTML}{EDF6F5}
+\definecolor{husamber}{HTML}{9A3E15}
+\definecolor{hussand}{HTML}{FCF4EE}
+\definecolor{husgray}{HTML}{4A5B6B}
+\definecolor{husborder}{HTML}{7A8C99}
+
+% Định dạng đoạn văn và danh sách
+\raggedbottom
+\setlength{\parindent}{1.1cm}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{4em}
+\linespread{1.32}
+
+\usepackage{enumitem}
+\setlist[itemize,1]{label=--, leftmargin=1.4cm, itemsep=2.5pt, topsep=3pt}
+\setlist[itemize,2]{label=+, leftmargin=0.9cm, itemsep=2pt}
+\setlist[enumerate,1]{leftmargin=1.4cm, itemsep=2.5pt, topsep=3pt}
+
+% Chuẩn hóa tên các danh mục
+\addto\captionsvietnamese{%
+    \renewcommand{\contentsname}{Mục lục}%
+    \renewcommand{\listfigurename}{Danh mục hình vẽ}%
+    \renewcommand{\listtablename}{Danh mục bảng biểu}%
+}
+
+% Tùy chỉnh Mục lục, Danh mục hình vẽ và bảng biểu
+\usepackage{tocloft}
+\setlength{\cftbeforesecskip}{7pt}
+\setlength{\cftbeforesubsecskip}{2.5pt}
+\setlength{\cftbeforesubsubsecskip}{1.5pt}
+\setlength{\cftbeforefigskip}{6pt}
+\setlength{\cftbeforetabskip}{6pt}
+
+% Header & Footer (cùng phông chính, không in nghiêng)
+\usepackage{fancyhdr}
+\setlength{\headheight}{18pt}
+\pagestyle{fancy}
+\tocloftpagestyle{fancy}
+
+\fancyhf{}
+\fancyhead[L]{\small MAT3565 --- Nhập môn khai phá các tập dữ liệu lớn}
+\fancyhead[C]{}
+\fancyhead[R]{\small Tổng hợp lý thuyết và ôn thi}
+\fancyfoot[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Chú thích hình vẽ và bảng biểu (đứng thẳng cùng phông chính, không in nghiêng)
+\usepackage{caption}
+\captionsetup{
+    justification=centering,
+    font=small,
+    labelfont=bf,
+    skip=6pt
+}
+\captionsetup[table]{position=top}
+\captionsetup[figure]{position=bottom}
+
+% Tài liệu tham khảo (BibLaTeX + Biber, chuẩn IEEE)
+\usepackage[backend=biber, style=ieee, language=english, autolang=none, sorting=none]{biblatex}
+\appto\bibsetup{\raggedright}
+\DeclareFieldFormat{url}{URL:\space\url{#1}}
+\DeclareLanguageMapping{vietnamese}{english}
+\addbibresource{reference.bib}
+
+% Siêu liên kết (nạp sau biblatex)
+\usepackage[plainpages=false, pdfpagelabels=true]{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=husnavy,
+    citecolor=husteal,
+    urlcolor=husteal,
+    pdftitle={MAT3565 - Tổng hợp lý thuyết, thuật toán và bài tập ôn thi},
+    pdfauthor={Vũ Tiến Đạt}
+}
+
+% Đánh số hình vẽ, bảng biểu và hộp theo Chương
+\makeatletter
+\@addtoreset{figure}{section}
+\@addtoreset{table}{section}
+\makeatother
+\renewcommand{\thefigure}{\arabic{section}.\arabic{figure}}
+\renewcommand{\thetable}{\arabic{section}.\arabic{table}}
+
+% Tiền tố "Hình " và "Bảng " trong Danh mục
+\renewcommand{\cftfigpresnum}{Hình\ }
+\renewcommand{\cftfigaftersnum}{.}
+\setlength{\cftfignumwidth}{5.2em}
+\renewcommand{\cfttabpresnum}{Bảng\ }
+\renewcommand{\cfttabaftersnum}{.}
+\setlength{\cfttabnumwidth}{5.2em}
+
+% Định dạng cấp mục Chương 1., 1.1., 1.1.1.
+\renewcommand{\thesection}{Chương \arabic{section}.}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}.}
+\renewcommand{\thesubsubsection}{\arabic{section}.\arabic{subsection}.\arabic{subsubsection}.}
+
+\setlength{\cftsecnumwidth}{6.2em}
+\setlength{\cftsubsecnumwidth}{2.6em}
+\setlength{\cftsubsubsecnumwidth}{3.5em}
+
+% Macro khung viền đôi trang bìa HUS
+\newcommand{\drawcoverborder}{%
+    \begin{tikzpicture}[overlay, remember picture]
+        \draw[line width=2.2pt, color=husnavy]
+            ($ (current page.north west) + (2.0cm, -2.0cm) $)
+            rectangle
+            ($ (current page.south east) + (-2.0cm, 2.0cm) $);
+        \draw[line width=0.8pt, color=husnavy]
+            ($ (current page.north west) + (2.18cm, -2.18cm) $)
+            rectangle
+            ($ (current page.south east) + (-2.18cm, 2.18cm) $);
+    \end{tikzpicture}%
+}
+
+% Các hộp học thuật chuẩn cho sách giáo trình / ôn thi
+\tcbset{
+    husbox/.style={
+        enhanced,
+        breakable,
+        boxrule=0.6pt,
+        arc=2pt,
+        left=8pt, right=8pt, top=6pt, bottom=6pt,
+        before skip=8pt, after skip=8pt,
+        fonttitle=\bfseries\small,
+    }
+}
+
+\newtcolorbox[auto counter, number within=section]{dinhnghia}[1]{%
+    husbox,
+    colback=huslight, colframe=husnavy, coltitle=white, colbacktitle=husnavy,
+    title={Định nghĩa~\thetcbcounter.\ #1}
+}
+
+\newtcolorbox[auto counter, number within=section]{dinhly}[1]{%
+    husbox,
+    colback=husice, colframe=husteal, coltitle=white, colbacktitle=husteal,
+    title={Định lý / Mệnh đề~\thetcbcounter.\ #1}
+}
+
+\newtcolorbox{luuy}[1][Lưu ý ôn thi]{%
+    husbox,
+    colback=hussand, colframe=husamber, coltitle=white, colbacktitle=husamber,
+    title={#1}
+}
+
+% Môi trường bảng chuẩn
+\newenvironment{bang}[1]{%
+    \par\smallskip\begingroup\small\linespread{1.15}\selectfont\setlength{\tabcolsep}{4pt}%
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#1@{}}\toprule
+}{\bottomrule\end{tabular*}\par\endgroup\smallskip}
+
+% Phông chữ riêng duy nhất cho mã giả / code (\ttfamily, không pha trộn phông khác)
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\kw}[1]{\text{\ttfamily\color{husnavy}#1}}
+\newcommand{\fn}[1]{\text{\ttfamily#1}}
+\newcommand{\cmt}[1]{{\ttfamily\color{husgray}\footnotesize // #1}}
+\newcommand{\ind}{\hspace*{1.4em}}
+\newenvironment{pseudo}[1]{%
+    \par\needspace{5\baselineskip}\smallskip
+    \begingroup\small\linespread{1.15}\selectfont
+    \noindent{\color{husnavy}\rule{\linewidth}{0.8pt}}\par\vspace{2pt}
+    \noindent{\color{husnavy}#1}\par\vspace{1pt}
+    \noindent{\color{husborder}\rule{\linewidth}{0.4pt}}\par\vspace{2pt}
+    \ttfamily\footnotesize
+    \begin{enumerate}[label=\footnotesize\ttfamily\color{husgray}\arabic*.,leftmargin=2.2em,itemsep=1.5pt,topsep=1pt,parsep=0pt]
+}{%
+    \end{enumerate}\vspace{-2pt}
+    \noindent{\color{husnavy}\rule{\linewidth}{0.8pt}}\par
+    \endgroup\smallskip
+}
+
+% Toán tử và ký hiệu dùng chung
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\conf}{conf}
+\DeclareMathOperator{\lift}{lift}
+\DeclareMathOperator{\ReLU}{ReLU}
+\DeclareMathOperator{\Uniform}{Uniform}
+\DeclareMathOperator{\Binomial}{Binomial}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\nrm}[1]{\left\lVert #1\right\rVert_1}

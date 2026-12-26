@@ -55,7 +55,9 @@ Dùng giá trị canh $R = -1$ để phân biệt tường minh \textbf{luồng 
 \item \ind \kw{Trả về} $2^R$
 \end{pseudo}
 
-\subhead{Bất biến trước các lần xuất hiện lặp lại}
+\subhead{Tính đúng đắn và bất biến trước các lần xuất hiện lặp lại}
+Tại mọi tiền tố của luồng, thuật toán duy trì bất biến: nếu luồng rỗng thì $R = -1$ và \fn{Estimate}() trả về đúng $0$; nếu luồng khác rỗng với tập ID phân biệt $\mathcal{D}$ thì $R = \max_{x \in \mathcal{D}} \rho(h(x))$ (xử lý chính xác cả trường hợp biên $h(x) = 0 \mapsto r = 64$) và \fn{Estimate}() trả về đúng $2^R$ theo định nghĩa.
+
 Nếu mã $x$ đã xuất hiện trước đó, thuật toán đã tính $r = \rho(h(x))$ và cập nhật $R \ge r$ (và $R$ chỉ tăng không giảm theo thời gian). Khi $x$ xuất hiện lại, hàm băm ổn định cho đúng cùng chuỗi $h(x)$ và cùng giá trị $\rho(h(x)) = r \le R$, do đó phép gán $\max(R, r) = R$ giữ nguyên trạng thái bản phác thảo.
 
 \subhead{Phân tích thời gian xử lý và bộ nhớ}

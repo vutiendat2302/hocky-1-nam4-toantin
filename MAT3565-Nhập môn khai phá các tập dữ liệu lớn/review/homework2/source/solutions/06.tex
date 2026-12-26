@@ -80,6 +80,13 @@ Vòng & Lợi ích biên các trang còn lại & Trang chọn & Các nhóm đã 
 $1$ & $A:8,\; B:6,\; C:6,\; D:4,\; E:4$ & $\mathbf{A}$ & $\{1,2,3,4,7,8,9,10\}$ ($8$)\\
 $2$ & $B:2,\; C:2,\; D:2,\; E:2$ (hòa $\to$ chọn $B$) & $\mathbf{B}$ & $\{1,2,3,4,5,6,7,8,9,10\}$ ($10$)\tend
 
+\hd{Tính đúng đắn, thời gian xử lý và bộ nhớ của \fn{GreedySelect}}
+\begin{itemize}
+  \item \textbf{Tính đúng đắn:} Ở mỗi vòng lặp, thuật toán duy trì bất biến $C = \bigcup_{j \in S} R_j$ và $|S| \le k$; việc duyệt $V \setminus S$ theo thứ tự bảng chữ cái và chỉ cập nhật khi $\Delta > \Delta_{\max}$ bảo đảm chọn đúng trang cực đại hóa $\Delta(i \mid S)$ kèm phá hòa bảng chữ cái (dừng sớm nếu $\Delta_{\max} = 0$).
+  \item \textbf{Thời gian xử lý:} Lưu tập đã phủ $C$ dưới dạng mảng bit hoặc bảng băm kích thước $|U|$ để kiểm tra thành viên trong $O(1)$. Mỗi vòng duyệt toàn bộ trang chưa chọn tốn $O\big(\sum_{i \in V} |R_i|\big)$, tổng thời gian cho tối đa $k$ vòng là $O\big(k\sum_{i \in V}|R_i|\big) = O(k|V|\bar{r})$ (với $\bar{r}$ là số nhóm trung bình mỗi trang, gồm $O(k|V|)$ lần tính lợi ích biên).
+  \item \textbf{Bộ nhớ sử dụng:} $O(|U| + k)$ cho tập đã phủ $C$ và tập đã chọn $S$ (chưa kể không gian đầu vào $O\big(\sum_{i \in V}|R_i|\big)$).
+\end{itemize}
+
 \sol{c}{3}{So sánh với nghiệm tối ưu (Comparison with the optimum)}
 \refslide{18-submodular.pdf, trang 12--17 (Ví dụ kinh điển Greedy chọn $A$ nên bỏ lỡ cặp tối ưu $\{B, C\}$).}
 \begin{center}
@@ -153,8 +160,9 @@ Với $|V|$ lên tới hàng triệu trang, Greedy chuẩn ở ý (b) đòi hỏ
 \item \ind\ind \kw{Ngược lại}: chèn $(\Delta_{\mathrm{new}}, i, t)$ trở lại $H$
 \end{pseudo}
 
-\hd{Vì sao Lazy Greedy bảo toàn đúng lựa chọn tham lam và tiết kiệm chi phí?}
+\hd{Vì sao Lazy Greedy bảo toàn đúng lựa chọn tham lam và phân tích độ phức tạp?}
 \begin{itemize}
-  \item \textbf{Tính đúng đắn tuyệt đối:} Khi một ứng viên $i$ được chọn tại dòng 7 hoặc dòng 10, lợi ích biên chính xác hiện tại $\Delta(i \mid S_{t-1})$ của nó lớn hơn hoặc bằng (và thắng phá hòa bảng chữ cái so với) chặn trên $u_j$ của phần tử đứng đầu heap $H$, tức lớn hơn hoặc bằng $u_j$ của \emph{mọi} ứng viên $j$ còn lại trong $H$. Vì $u_j \ge \Delta(j \mid S_{t-1})$ theo tính submodular, suy ra $\Delta(i \mid S_{t-1}) \ge \Delta(j \mid S_{t-1})$ với mọi $j \in V \setminus S_{t-1}$. Do đó Lazy Greedy luôn chọn \textbf{chính xác cùng một phần tử} (và cùng nghiệm $S_{\mathrm{greedy}}$) như Greedy chuẩn.
-  \item \textbf{Hiệu quả trên quy mô lớn:} Đa số hàng triệu trang có chặn trên ban đầu rất nhỏ không bao giờ ngoi lên đỉnh heap ở các vòng $t \ge 2$ nên \textbf{không cần tính lại lợi ích biên}. Trên thực tế mỗi vòng thường chỉ cần đánh giá lại một số rất nhỏ phần tử đứng đầu (giảm hàng trăm lần số phép tính hàm mục tiêu $f$).
+  \item \textbf{Tính đúng đắn tuyệt đối:} Khi một ứng viên $i$ được chọn tại dòng 7 hoặc dòng 10 (nếu lợi ích biên bằng $0$ thì có thể dừng sớm), lợi ích biên chính xác hiện tại $\Delta(i \mid S_{t-1})$ của nó lớn hơn hoặc bằng (và thắng phá hòa bảng chữ cái so với) chặn trên $u_j$ của phần tử đứng đầu heap $H$, tức lớn hơn hoặc bằng $u_j$ của \emph{mọi} ứng viên $j$ còn lại trong $H$. Vì $u_j \ge \Delta(j \mid S_{t-1})$ theo tính submodular, suy ra $\Delta(i \mid S_{t-1}) \ge \Delta(j \mid S_{t-1})$ với mọi $j \in V \setminus S_{t-1}$. Do đó Lazy Greedy luôn chọn \textbf{chính xác cùng một phần tử} (và cùng nghiệm $S_{\mathrm{greedy}}$) như Greedy chuẩn.
+  \item \textbf{Thời gian xử lý:} Dựng max-heap ban đầu tốn $O(|V|)$ (qua \code{heapify} sau một lượt đọc $|R_i|$); mỗi thao tác pop/push tốn $O(\log|V|)$ và mỗi lần tính lại $\Delta_{\mathrm{new}} = |R_i \setminus C|$ tốn $O(|R_i|)$. Trường hợp xấu nhất lý thuyết là $O\big(k|V|(\log|V| + \bar{r})\big)$, nhưng thực tế trên hàng triệu trang, đa số ứng viên có chặn trên cũ rất nhỏ không bao giờ ngoi lên đỉnh heap nên số lần tính lại mỗi vòng $c_t \ll |V|$ rất nhỏ, đưa thời gian thực về gần $O\big(|V| + \sum_{t=1}^k c_t(\log|V| + \bar{r})\big)$ (giảm hàng trăm lần số phép tính $f$).
+  \item \textbf{Bộ nhớ sử dụng:} $O(|V|)$ cho hàng đợi ưu tiên $H$ cộng $O(|U| + k)$ cho tập đã phủ $C$ và tập đã chọn $S$ (ngoài lưu trữ đầu vào $\{R_i\}$).
 \end{itemize}

@@ -69,6 +69,13 @@ $1$ & $A:8,\; B:6,\; C:6,\; D:4,\; E:4$ & $\mathbf{A}$ & $\{1,2,3,4,7,8,9,10\}$ 
 $2$ & $B:2,\; C:2,\; D:2,\; E:2$ (hòa $\to B$) & $\mathbf{B}$ & $\{1,2,3,4,5,6,7,8,9,10\}$ ($10$)\\
 \end{bang}
 
+\subhead{Tính đúng đắn, thời gian xử lý và bộ nhớ của \fn{GreedySelect}}
+\begin{itemize}
+  \item \textbf{Tính đúng đắn:} Ở mỗi vòng lặp, thuật toán duy trì bất biến $C = \bigcup_{j \in S} R_j$ và $|S| \le k$; việc duyệt $V \setminus S$ theo thứ tự bảng chữ cái và chỉ cập nhật khi $\Delta > \Delta_{\max}$ đảm bảo chọn đúng trang đạt cực đại $\Delta(i \mid S)$ với phá hòa theo bảng chữ cái (dừng sớm nếu $\Delta_{\max} = 0$ vì không còn nhóm mới nào có thể phủ thêm).
+  \item \textbf{Thời gian xử lý:} Lưu $C$ bằng mảng bit hoặc bảng băm kích thước $|U|$ để kiểm tra thành viên trong $O(1)$. Mỗi vòng lặp duyệt toàn bộ các trang còn lại tốn $O\big(\sum_{i \in V} |R_i|\big)$, nên tổng thời gian cho tối đa $k$ vòng là $O\big(k\sum_{i \in V} |R_i|\big) = O(k|V|\bar{r})$ (với $\bar{r}$ là số nhóm trung bình mỗi trang tiếp cận, tương ứng $O(k|V|)$ lượt đánh giá lợi ích biên).
+  \item \textbf{Bộ nhớ sử dụng:} $O(|U|)$ cho tập đã phủ $C$ và $O(k)$ cho tập trang đã chọn $S$ (ngoài bộ nhớ $O\big(\sum_{i \in V}|R_i|\big)$ lưu dữ liệu đầu vào $\{R_i\}$).
+\end{itemize}
+
 \section{Comparison with the optimum (3 marks).}
 \begin{center}
 \begin{tikzpicture}[x=0.92cm,y=0.6cm,font=\footnotesize]
@@ -125,5 +132,7 @@ Thay vì tính lại $\Delta(i \mid S_{t-1})$ cho toàn bộ hàng triệu trang
 \item \ind\ind \kw{Ngược lại}: chèn $(\Delta_{\mathrm{new}}, i, t)$ trở lại $H$
 \end{pseudo}
 
-\textbf{Bảo toàn nghiệm tham lam và giảm chi phí:} Tại thời điểm trang $i$ được chọn, lợi ích biên \emph{chính xác} $\Delta(i \mid S_{t-1})$ của nó lớn hơn hoặc bằng (và thắng phá hòa bảng chữ cái so với) chặn trên $u_j$ của mọi ứng viên $j$ còn lại trong heap. Do $u_j \ge \Delta(j \mid S_{t-1})$ theo tính submodular, ta suy ra $\Delta(i \mid S_{t-1}) \ge \Delta(j \mid S_{t-1})$ với mọi $j \in V \setminus S_{t-1}$, nên Lazy Greedy chọn \textbf{đúng hệt} phần tử của thuật toán tham lam chuẩn. Phần lớn hàng triệu trang có chặn trên cũ nhỏ không bao giờ ngoi lên đầu heap nên không phải tính lại ở các vòng sau, giúp tăng tốc vượt bậc trong thực tế.
+\textbf{Bảo toàn nghiệm tham lam:} Tại thời điểm trang $i$ được chọn (nếu $\Delta_{\mathrm{new}} = 0$ thì có thể dừng sớm vì không còn nhóm mới nào phủ thêm được), lợi ích biên \emph{chính xác} $\Delta(i \mid S_{t-1})$ của nó lớn hơn hoặc bằng (và thắng phá hòa bảng chữ cái so với) chặn trên $u_j$ của mọi ứng viên $j$ còn lại trong heap. Do $u_j \ge \Delta(j \mid S_{t-1})$ theo tính submodular, suy ra $\Delta(i \mid S_{t-1}) \ge \Delta(j \mid S_{t-1})$ với mọi $j \in V \setminus S_{t-1}$, nên Lazy Greedy chọn \textbf{đúng hệt} phần tử của thuật toán tham lam chuẩn.
+
+\textbf{Thời gian và bộ nhớ:} Khởi tạo heap tốn $O(|V|)$ (qua \texttt{heapify} sau $1$ lượt đọc $|R_i|$); mỗi thao tác pop/push tốn $O(\log |V|)$ và mỗi lần tính lại $\Delta_{\mathrm{new}} = |R_i \setminus C|$ tốn $O(|R_i|)$. Trường hợp xấu nhất lý thuyết là $O\big(k|V|(\log|V| + \bar{r})\big)$, nhưng thực tế trên hàng triệu trang, đa số ứng viên có chặn trên cũ nhỏ không bao giờ ngoi lên đầu heap nên số lần tính lại mỗi vòng $c_t \ll |V|$ rất nhỏ, chi phí thực chỉ xấp xỉ $O\big(|V| + \sum_{t=1}^k c_t(\log|V| + \bar{r})\big)$. Bộ nhớ phụ là $O(|V|)$ cho max-heap $H$ cộng $O(|U| + k)$ cho $C$ và $S$.
 \end{document}

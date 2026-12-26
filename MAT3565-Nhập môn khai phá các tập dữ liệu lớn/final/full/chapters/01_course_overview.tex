@@ -1,0 +1,182 @@
+% ==============================================================================
+% CHƯƠNG 1: TỔNG QUAN HỌC PHẦN, NỘI DUNG CẦN HỌC, ĐIỂM SỐ VÀ MA TRẬN ĐỀ THI
+% ==============================================================================
+
+\section{Tổng quan học phần, nội dung cần học và cấu trúc đánh giá}
+
+% ------------------------------------------------------------------------------
+\subsection{Thông tin học phần và tài liệu tham chiếu chuẩn}
+
+MAT3565 xây dựng bám sát khóa CS246: Mining Massive Data Sets \cite{cs246_2026} và giáo trình Mining of Massive Datasets \cite{leskovec2020mmds}.
+
+Cấu trúc kho tài liệu đã chuẩn hóa trong dự án gồm bốn thư mục chính:
+\begin{enumerate}
+    \item Thư mục theory/: gồm 20 bộ slide bài giảng CS246, 3 ấn bản sách MMDS, 7 bài báo gốc kinh điển về GNN và Submodular, handouts và bài tập CS246 2026, ngân hàng đề thi HUS và CS246, cùng tài liệu bài tập trên lớp.
+    \item Thư mục pratice/: gồm 10 buổi thực hành Python từ Apriori, LSH, Hệ gợi ý đến Bloom Filter, Reservoir Sampling, Flajolet--Martin và Maximum Coverage.
+    \item Thư mục review/: trọn bộ lời giải chi tiết cho homework1 và homework2.
+\end{enumerate}
+
+% ------------------------------------------------------------------------------
+\subsection{Cơ cấu điểm số và lịch trình triển khai học phần}
+
+\begin{table}[H]
+\centering
+\caption{Cơ cấu điểm đánh giá học phần MAT3565 (HUS).}
+\label{tab:grading}
+\begin{bang}{>{\raggedright\arraybackslash}p{4.4cm}c>{\raggedright\arraybackslash}p{7.4cm}}
+\textbf{Thành phần đánh giá} & \textbf{Trọng số} & \textbf{Hình thức và ghi chú tại HUS} \\
+\midrule
+Bài tập lớn (Homeworks) & 20\% & 2 bài tập lớn $\times 10\%$ \\
+Thi giữa kỳ (Midterm) & 30\% & Tự luận 90 phút trên giấy \\
+Thi cuối kỳ (Final Exam) & 50\% & Tự luận 90 phút \\
+\end{bang}
+\end{table}
+
+Diễn biến trên Google Classroom (aqcmi5nk) chia làm hai chặng:
+\begin{itemize}
+    \item Chặng 1: Thực hành Luật kết hợp (lab01--lab02), Shingling--MinHash--LSH trên tập 20 Newsgroups (lab03--lab05), Hệ gợi ý và Matrix Factorization cho Explicit Ratings (lab06), lý thuyết PageRank, và Thi giữa kỳ.
+    \item Chặng 2: Giao Homework 1 (25/11), tiếp nối bằng  Bloom Filter (lab07), Image Search (LSH) và Reservoir Sampling (lab08), Thuật toán Flajolet--Martin (lab09), Maximum Coverage và Submodular Optimization (lab10), cùng chuyên đề Đồ thị (Node Embedding, GNN) và Homework 2.
+\end{itemize}
+
+% ------------------------------------------------------------------------------
+\subsection{Nội dung cần học theo ba tầng}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth, thick, scale=0.92, transform shape,
+    box/.style={rectangle, rounded corners=3pt, draw=husnavy, align=center, font=\footnotesize, minimum height=11.5mm, inner sep=4pt}]
+    % Hàng 1: Tầng 2 (Giữa kỳ)
+    \node[box, fill=huslight, text width=31mm] (m1) at (0, 2.8) {\textbf{Luật kết hợp}\\Apriori, PCY, SON\\(Slide 01--02)};
+    \node[box, fill=huslight, text width=31mm] (m2) at (3.8, 2.8) {\textbf{LSH}\\MinHash, SimHash\\(Slide 03--04)};
+    \node[box, fill=huslight, text width=31mm] (m3) at (7.6, 2.8) {\textbf{Hệ gợi ý}\\CF, Matrix Fact.\\(Slide 07--08)};
+    \node[box, fill=huslight, text width=31mm] (m4) at (11.4, 2.8) {\textbf{PageRank}\\Teleport, Hội tụ\\(Slide 09--10)};
+
+    % Hàng 2: Tầng 1 (Trọng tâm Cuối kỳ)
+    \node[box, fill=husice, draw=husteal, text width=31mm] (f1) at (0, 0) {\textbf{Node Embedding}\\Random Walk, Link Pred\\(Slide 12)};
+    \node[box, fill=husice, draw=husteal, text width=31mm] (f2) at (3.8, 0) {\textbf{Mạng GNN}\\GCN, GraphSAGE, GIN\\(Slide 13)};
+    \node[box, fill=husice, draw=husteal, text width=31mm] (f3) at (7.6, 0) {\textbf{Luồng dữ liệu}\\Reservoir, Bloom, FM\\(Slide 16)};
+    \node[box, fill=husice, draw=husteal, text width=31mm] (f4) at (11.4, 0) {\textbf{Submodular}\\Max Cover, CELF\\(Slide 18)};
+
+    % Hàng 3: Tầng 3 (Mở rộng / Bổ trợ)
+    \node[box, fill=hussand, draw=husamber, text width=145mm, minimum height=9mm] (ext) at (5.7, -2.55) {Tầng 3 --- Bổ trợ và Mở rộng: RDL (Slide 14), Decision Trees (Slide 15), Graphs/Ads/Bandits (11, 17, 19); Clustering (05) và SVD (06)};
+
+    % Mũi tên dòng chảy
+    \draw[->, husnavy] (m1)--(m2);
+    \draw[->, husnavy] (m2)--(m3);
+    \draw[->, husnavy] (m3)--(m4);
+    \draw[->, husteal] (m4.south) -- (11.4, 1.4) -- (0, 1.4) -- (f1.north);
+    \draw[->, husteal] (f1)--(f2);
+    \draw[->, husteal] (f2)--(f3);
+    \draw[->, husteal] (f3)--(f4);
+
+    % Nhãn bên trái
+    \node[font=\scriptsize, color=husnavy, rotate=90] at (-2.1, 2.8) {CHẶNG 1 (GK)};
+    \node[font=\scriptsize, color=husteal, rotate=90] at (-2.1, 0) {CHẶNG 2 (CK)};
+\end{tikzpicture}
+\caption{Nội dung ôn tập}
+\label{fig:course_map}
+\end{figure}
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{} p{1.3cm} >{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}p{6.6cm} >{\raggedright\arraybackslash}p{3.8cm} @{}}
+    \caption{Tổng hợp nội dung học phần, thuật toán và tài liệu tương ứng.}
+    \label{tab:syllabus_map} \\
+    \toprule
+    \textbf{Slide} & \textbf{Chuyên đề} & \textbf{Nội dung và Thuật toán} & \textbf{Lab, HW và Tài liệu} \\
+    \midrule
+    \endfirsthead
+    \toprule
+    \textbf{Slide} & \textbf{Chuyên đề} & \textbf{Nội dung và Thuật toán} & \textbf{Lab, HW và Tài liệu} \\
+    \midrule
+    \endhead
+    \bottomrule
+    \endfoot
+
+    \multicolumn{4}{@{}l}{\textbf{Tầng 1 --- Trọng tâm cuối kỳ}} \\
+    12 & Nhúng đỉnh đồ thị (Node Embeddings) & Encoder--Decoder, Random Walk, DeepWalk, node2vec, Negative Sampling, Link Prediction & HW2 B1; CK 25--26 C1; Slide 12 \\
+    13 & Mạng nơ-ron đồ thị (GNNs) & Đồ thị tính toán, bất biến hoán vị, GCN, GraphSAGE, GAT, GIN, P-GNN, ID-GNN, Graphormer, SignNet & HW2 B2; Slide 13; 6 bài báo GNN \\
+    16 & Khai phá luồng dữ liệu (Data Streams) & Lấy mẫu theo khóa, Reservoir Sampling, Bloom Filter, Flajolet--Martin, cửa sổ suy giảm hàm mũ & Lab 07--09; HW2 B3--B5; CK 25--26 C2; MMDS Ch. 4 \\
+    18 & Tối ưu hóa Submodular & Maximum Coverage, hàm submodular đơn điệu, Greedy, Lazy Greedy, CELF & Lab 10; HW2 B6; CK 25--26 C3; Slide 18; El-Arini 2009 \\
+    \midrule
+
+    \multicolumn{4}{@{}l}{\textbf{Tầng 2 --- Nền tảng giữa kỳ}} \\
+    01--02 & MapReduce/Spark và Luật kết hợp & MapReduce, Spark, Support, Confidence, Lift, Interest, Apriori, PCY, SON & Lab 01--02; HW1 B1, B2, B10; GK C1; MMDS Ch. 2, 6 \\
+    03--04 & Tìm kiếm tương tự và LSH & Shingling, Jaccard, MinHash, Random Hyperplanes, SimHash, LSH Banding & Lab 03--05, 08; HW1 B3--B5, B10; GK C2; MMDS Ch. 3 \\
+    07--08 & Hệ gợi ý (Recommender Systems) & Content-based, User-based CF, Item-based CF, Matrix Factorization, SGD, MAE, RMSE, NDCG & Lab 06; HW1 B6, B7, B10; GK C3; MMDS Ch. 9 \\
+    09--10 & Phân tích liên kết và PageRank & Ma trận chuyển trạng thái, đỉnh treo, bẫy nhện, Teleportation, Power Iteration, Topic-Specific PageRank & HW1 B8--B10; GK C4; MMDS Ch. 5; class\_notes \\
+    \midrule
+
+    \multicolumn{4}{@{}l}{\textbf{Tầng 3 --- Mở rộng và tham khảo}} \\
+    14--15 & RDL và Decision Trees & Relational Deep Learning, Cây quyết định quy mô lớn, PLANET, Gini, Entropy & Slide 14--15; MMDS Ch. 12; Đề CS246 \\
+    11, 17, 19, 20 & Cộng đồng đồ thị, Ads, Bandits, Deduplication & Spectral Clustering, AdWords, BALANCE, A/B Testing, Multi-Armed Bandits, Deduplication & HW1 B2, B5, B7, B10; MMDS Ch. 8, 10; Slide 11, 17, 19, 20 \\
+    05--06 & Clustering và Dim. Reduction (SVD) & Phân cụm dữ liệu lớn, BFR, CURE, SVD, liên hệ SVD với Matrix Factorization & Không có Lab/HW; MMDS Ch. 7, 11; Đề CS246 \\
+\end{longtable}
+}
+
+\begin{luuy}[Bài 5 (Clustering), Bài 6 (SVD) và Bài 14--15 (RDL, Decision Trees) xem qua]
+Mấy phần này không học trên lớp, nó chỉ có liên quan trong các phần đã học. 
+\end{luuy}
+
+% ------------------------------------------------------------------------------
+\subsection{Phân tích cấu trúc đề thi thực tế (HUS và Stanford CS246)}
+
+Đối chiếu trực tiếp đề (Giữa kỳ 2026 và Cuối kỳ I 2025--2026) cùng thi Stanford CS246 cho thấy một cấu trúc ra đề rất nhất quán.
+
+\begin{table}[H]
+\centering
+\caption{Ma trận phân tích nội dung các đề thi thực tế}
+\label{tab:exam_matrix}
+\begin{bang}{>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{6.6cm}>{\raggedright\arraybackslash}p{4.3cm}}
+\textbf{Đề thi} & \textbf{Cấu trúc câu hỏi} & \textbf{Dạng kiểm tra} \\
+\midrule
+Giữa kỳ HUS &
+C1 (2.5đ): Khai phá luật kết hợp trên nền tảng học trực tuyến.\newline
+C2 (2.5đ): Thiết kế kiến trúc LSH Random Projection cho 10 triệu video và vai trò $b, r$.\newline
+C3 (2.5đ): Tính tay User-based CF (5 users $\times$ 10 bài hát, cosine, top-2).\newline
+C4 (2.5đ): Viết công thức lặp PageRank với teleport $\beta = 0.15$ (6 đỉnh). &
+50\% thiết kế hệ thống và tham số (C1, C2); 50\% tính tay và thiết lập công thức (C3, C4). \\
+\midrule
+Cuối kỳ HUS 2025--2026 &
+C1 (3.0đ): Hàm mất mát softmax của Node Embedding: giải thích tối thiểu hóa và phân tích độ phức tạp $O(|V|^2)$.\newline
+C2 (3.0đ): Reservoir Sampling: chứng minh xác suất bằng nhau và chỉ ra lỗi trên luồng (user, query, time).\newline
+C3 (4.0đ): Độ phủ trọng số $f(S) = \sum_{v \in C(S)} w(v)$ với $C(S) = \bigcup_{u \in S}(\{u\} \cup N(u))$: chứng minh submodular, đề xuất Greedy và cận $(1 - 1/e)$. &
+100\% rơi đúng Tầng 1 (Chặng 2 / HW2): chứng minh toán học, giải thích bản chất thuật toán, phân tích độ phức tạp và thiết kế mẫu. \\
+\midrule
+Stanford CS246 Exams\newline (2023, 2024, 2025) &
+Phủ đầy đủ cả Chặng 1, Chặng 2 lẫn các chủ đề mở rộng (LSH, SVD, Clustering, RecSys, PageRank, GNN, Bloom/FM, Decision Trees, Bandits, Submodular). &
+Câu hỏi ngắn kết hợp chứng minh chặt chẽ, đánh giá phản ví dụ và biến thể thuật toán. \\
+\end{bang}
+\end{table}
+
+Từ ma trận trên, bốn nhóm kỹ năng cốt lõi:
+\begin{enumerate}
+    \item Chứng minh toán học: chứng minh hàm submodular, chứng minh quy nạp tính đồng đều trên tập con của Reservoir Sampling, chứng minh hội tụ chuẩn $L_1$ của PageRank, và chứng minh bất biến đúng đắn của Bloom Filter / Flajolet--Martin.
+    \item Phân tích bản chất thuật toán và độ phức tạp: lý giải vì sao softmax đầy đủ của Node Embedding tốn $O(|V|^2)$ và cách Negative Sampling giảm chi phí; giải thích vì sao chọn sai đơn vị mẫu (event so với user) gây thiên lệch; phân tích thời gian và bộ nhớ một lượt ($O(1)$, $O(k)$, $O(s)$).
+    \item Tính tay chính xác đến 4 chữ số thập phân: xác suất bước đi ngẫu nhiên 2 bước, truyền xuôi GNN với $\ReLU$, định cỡ Bloom Filter bằng $\ln 2$, bảng vết Flajolet--Martin, bảng vết Greedy phá hòa bảng chữ cái, User-based CF và lặp PageRank.
+    \item Thiết kế kiến trúc ở quy mô lớn: chống rò rỉ dữ liệu trong Link Prediction, kiến trúc LSH tìm kiếm hàng triệu đối tượng, tăng tốc Greedy trên hàng triệu trang bằng Lazy Greedy (CELF).
+\end{enumerate}
+
+% ------------------------------------------------------------------------------
+\subsection{Lộ trình các chương tiếp theo}
+
+\begin{table}[H]
+\centering
+\caption{Lộ trình các chương của bộ tài liệu MAT3565.}
+\label{tab:roadmap}
+\begin{bang}{>{\centering\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{12.8cm}}
+\textbf{Chương} & \textbf{Tên chương dự kiến} \\
+\midrule
+Chương 1 & Tổng quan học phần, nội dung, điểm số và ma trận đề thi \\
+Chương 2 & MapReduce/Spark, Tập mục phổ biến và Luật kết hợp \\
+Chương 3 & Tìm kiếm tương tự, MinHash, Random Hyperplanes và LSH \\
+Chương 4 & Hệ gợi ý, Lọc cộng tác và Matrix Factorization (kèm SVD) \\
+Chương 5 & Phân tích liên kết, PageRank và Chứng minh hội tụ \\
+Chương 6 & Nhúng đỉnh đồ thị (Node Embeddings và Link Prediction) \\
+Chương 7 & Mạng nơ-ron đồ thị (GNNs: GCN, GraphSAGE, GAT, GIN) \\
+Chương 8 & Khai phá luồng dữ liệu (Reservoir, Bloom, Flajolet--Martin) \\
+Chương 9 & Tối ưu hóa Submodular (Maximum Coverage và Lazy Greedy) \\
+Chương 10 & Chủ đề mở rộng (RDL, Decision Trees, Ads và Bandits) \\
+Chương 11 & Ngân hàng giải chi tiết Đề thi HUS và Đề chọn lọc CS246 \\
+\end{bang}
+\end{table}
